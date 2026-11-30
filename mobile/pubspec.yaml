@@ -35,13 +35,13 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   flutter_localizations:
     sdk: flutter
-  cupertino_icons: ^1.0.8
-  flutter_webrtc: 1.6.3
+  cupertino_icons: ^2.0.0
+  flutter_webrtc: 1.7.0
   crypto: ^3.0.8
   mobile_scanner: ^7.5.0
   image_picker: ^1.2.1
   local_auth: ^3.0.2
-  flutter_slidable: ^4.0.3
+  flutter_slidable: ^5.2.0
   shared_preferences: ^2.5.6
   flutter_svg: ^2.5.0
   file_picker: ^13.4.1

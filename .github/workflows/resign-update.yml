@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  TAN_VERSION: v0.2.1
+  TAN_VERSION: v0.4.0 # github.com/tangoui/tango/cmd/tan
 
 jobs:
   resign:
