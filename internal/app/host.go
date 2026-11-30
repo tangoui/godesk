@@ -1367,6 +1367,9 @@ func (h *Host) wireInput(p *session.Peer, lockInput func(input.Event) bool) (ref
 		defer mu.Unlock()
 		stopped = true
 		clearKeys()
+		if closer, ok := any(inj).(interface{ Close() }); ok && inj != nil {
+			closer.Close()
+		}
 	}
 	return refresh, release, releaseKeys
 }
