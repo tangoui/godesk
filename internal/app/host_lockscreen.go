@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"runtime"
 	"sync"
 	"time"
 
@@ -66,6 +67,9 @@ func (d *hostDesktop) refresh(ctx context.Context) error {
 			return nil
 		}
 		if help := d.h.cfg.captureHelp(); help != "" {
+			if runtime.GOOS == "linux" {
+				return errors.New(help)
+			}
 			d.h.setPeerErr(d.video.peer, help)
 			return errCapturePermission
 		}

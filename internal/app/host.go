@@ -522,6 +522,9 @@ func (h *Host) State() HostState {
 	s := HostState{Phase: h.phase, Addrs: h.addrs, Port: Port, Password: h.password, Err: h.errMsg, Notice: h.notice,
 		FileAccess: h.fileAccess.Load(), ClipboardAccess: h.clipAccess.Load(), Enabled: h.wantOn, PasswordSince: h.pwSince, Rotate: h.cfg.Rotate,
 		HasFixed: h.cfg.Fixed != "", AutoAccept: h.cfg.AutoAccept, PairingCancellation: h.mobile.cancellation, LockScreenFailure: h.lockScreenFailure}
+	if runtime.GOOS == "linux" && s.Enabled && s.Err == "" {
+		s.Err = CaptureHelp()
+	}
 	if h.privacy != nil {
 		state := h.privacy.state()
 		s.PrivacyScreen, s.PrivacyRequest, s.PrivacyDeadline = state.on, state.request, state.deadline
