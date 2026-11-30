@@ -11,8 +11,10 @@ import (
 	"time"
 )
 
-// ErrUnsupported is returned by NewEncoder/NewDecoder on platforms (or builds
-// without cgo) that have no implementation yet.
+// ErrDecoderUnavailable marks a decoder initialization failure on Linux.
+var ErrDecoderUnavailable = errors.New("无法初始化 H.264 解码器")
+
+// ErrUnsupported is returned by NewEncoder/NewDecoder on platforms without a backend.
 var ErrUnsupported = errors.New("codec: not supported on this platform")
 
 // Frame is one raw video frame to encode.
@@ -40,7 +42,8 @@ type EncodeOutput func(nal []byte, captureAt time.Time, keyframe bool)
 // call; the receiver must CVPixelBufferRetain it to keep it. On windows pix
 // is a decoder-owned NV12 ID3D11Texture2D* (a single texture, not an array
 // slice, cropped to the visible size) on winmedia.Device(), also only valid
-// during the call. It is called on a decoder-owned thread (windows: the
+// during the call. On Linux pix is a GstSample borrowed during the call.
+// It is called on a decoder-owned thread (windows: the
 // Decode caller's), before the corresponding Decode call returns.
 type DecodeOutput func(pix uintptr, captureAt time.Time)
 

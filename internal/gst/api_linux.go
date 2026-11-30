@@ -295,3 +295,22 @@ func (a *API) Size(sample uintptr) (int, int) {
 	a.fieldInt(s, "height", &h)
 	return int(w), int(h)
 }
+
+// RawSample wraps a copy of a software-decoded frame with its raw video caps.
+func (a *API) RawSample(data []byte, desc string, pts uint64) (uintptr, error) {
+	caps := a.caps(desc)
+	if caps == 0 {
+		return 0, errors.New("invalid GStreamer raw video caps")
+	}
+	defer a.CapsUnref(caps)
+	buffer, err := a.Buffer(data, pts, ClockNone)
+	if err != nil {
+		return 0, err
+	}
+	defer a.bufferUnref(buffer)
+	sample := a.NewSample(buffer, caps, 0, 0)
+	if sample == 0 {
+		return 0, errors.New("GStreamer sample allocation failed")
+	}
+	return sample, nil
+}

@@ -7,6 +7,7 @@ import (
 	"io"
 	"log"
 	"net"
+	"runtime"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -127,13 +128,15 @@ type Viewer struct {
 	since         time.Time // connected at
 
 	// video goroutine only
-	dec          codec.Decoder
-	recvAt       time.Time
-	lastPLI      time.Time
-	seq          uint64
-	gotFrame     atomic.Bool
-	diagLogs     atomic.Int32 // decode/display failures logged so far (maxDiagLogs)
-	noViewLogged atomic.Bool
+	dec              codec.Decoder
+	recvAt           time.Time
+	linuxReceives    [64]struct{ capture, received time.Time }
+	linuxReceiveNext uint
+	lastPLI          time.Time
+	seq              uint64
+	gotFrame         atomic.Bool
+	diagLogs         atomic.Int32 // decode/display failures logged so far (maxDiagLogs)
+	noViewLogged     atomic.Bool
 }
 
 // NewViewer returns a viewer for cfg. notify is called from any goroutine
@@ -577,16 +580,24 @@ func (v *Viewer) requestKeyframe() {
 // video runs on the session's single video goroutine.
 func (v *Viewer) video(frame []byte, captureAt time.Time) {
 	v.recvAt = time.Now()
+	if runtime.GOOS == "linux" {
+		v.linuxReceives[v.linuxReceiveNext%64] = struct{ capture, received time.Time }{captureAt, v.recvAt}
+		v.linuxReceiveNext++
+	}
 	v.rec.AddBytes(len(frame))
 	if v.dec == nil {
-		d, err := codec.NewDecoder(v.decoded)
+		d, err := codec.NewSessionDecoder(v.peerDone(), v.decoded)
 		if err != nil {
 			log.Printf("kkdesk viewer: decoder: %v", err)
-			v.Close()
+			if runtime.GOOS == "linux" {
+				go v.end(err.Error())
+			} else {
+				v.Close()
+			}
 			return
 		}
 		v.dec = d
-		if in, ok := d.(interface{ Info() string }); ok {
+		if in, ok := d.(interface{ Info() string }); ok && runtime.GOOS != "linux" {
 			log.Printf("kkdesk viewer: decoder: %s", in.Info())
 		}
 		go func() { <-v.peerDone(); d.Close() }()
@@ -603,6 +614,10 @@ func (v *Viewer) video(frame []byte, captureAt time.Time) {
 		}()
 	}
 	if err := v.dec.Decode(frame, captureAt); err != nil {
+		if errors.Is(err, codec.ErrDecoderUnavailable) {
+			go v.end(err.Error())
+			return
+		}
 		if n := v.diagLogs.Add(1); n <= maxDiagLogs {
 			log.Printf("kkdesk viewer: decode %d bytes: %v", len(frame), err)
 		}
@@ -646,8 +661,17 @@ func (v *Viewer) decoded(pix uintptr, captureAt time.Time) {
 	if peer != nil {
 		clk.Offset, clk.RTT, clk.Synced = peer.ClockOffset()
 	}
+	received := v.recvAt
+	if runtime.GOOS == "linux" {
+		for _, stamp := range v.linuxReceives {
+			if stamp.capture.Equal(captureAt) {
+				received = stamp.received
+				break
+			}
+		}
+	}
 	v.rec.Frame(stats.FrameTimes{
-		Seq: v.seq, Capture: captureAt, Received: v.recvAt, Decoded: decodedAt,
+		Seq: v.seq, Capture: captureAt, Received: received, Decoded: decodedAt,
 		Enqueued: enq, Presented: view.NextVsync(enq), Clock: clk,
 	})
 	if !v.gotFrame.Swap(true) {
