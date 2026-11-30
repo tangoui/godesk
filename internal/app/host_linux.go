@@ -11,6 +11,7 @@ import (
 
 // PrepareProcess selects XWayland before GTK initializes.
 func PrepareProcess() {
+	linuxx11.Init()
 	if linuxx11.RequireX11() != nil {
 		os.Setenv("GDK_BACKEND", "x11")
 	}

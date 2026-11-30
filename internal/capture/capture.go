@@ -23,6 +23,8 @@ type Frame struct {
 	// CVPixelBufferRetain to keep it longer, on Windows copy the texture
 	// (the capture reuses it after the callback returns).
 	Pixels uintptr
+	// BGRA is tightly packed Linux pixel data, valid during the out callback.
+	BGRA []byte
 	// CaptureAt is the capture time used for latency measurement: the
 	// earlier of the frame's SCK display time and the moment the capture
 	// callback received it (ArrivedAt), so it never lies in the future of

@@ -1428,7 +1428,7 @@ func (v *videoSender) frame(f capture.Frame) {
 		v.display[f.CaptureAt.UnixNano()] = f.DisplayAt
 		v.dispMu.Unlock()
 	}
-	if err := v.enc.Encode(codec.Frame{Pixels: f.Pixels, CaptureAt: f.CaptureAt}, v.forceKey.Swap(false)); err != nil {
+	if err := v.enc.Encode(codec.Frame{Pixels: f.Pixels, BGRA: f.BGRA, CaptureAt: f.CaptureAt}, v.forceKey.Swap(false)); err != nil {
 		log.Printf("kkdesk host: encode: %v", err)
 	}
 }

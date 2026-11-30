@@ -257,7 +257,7 @@ func selftestEncode(p func(string, ...any), cfg SelftestConfig, bps int) bool {
 				mu.Lock()
 				submitted[capAt.UnixNano()] = time.Now()
 				mu.Unlock()
-				if err := e.Encode(codec.Frame{Pixels: f.Pixels, CaptureAt: capAt}, i == 0 || i == 30); err != nil {
+				if err := e.Encode(codec.Frame{Pixels: f.Pixels, BGRA: f.BGRA, CaptureAt: capAt}, i == 0 || i == 30); err != nil {
 					mu.Lock()
 					encErrs++
 					if encErr == nil {

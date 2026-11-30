@@ -23,6 +23,8 @@ type Frame struct {
 	// long as it needs it). On windows it is an NV12 ID3D11Texture2D* on
 	// winmedia.Device(); the encoder copies it before Encode returns.
 	Pixels uintptr
+	// BGRA is tightly packed Linux pixel data, valid for the Encode call.
+	BGRA []byte
 	// CaptureAt is when the frame was captured. It is passed through to the
 	// encoder output unchanged.
 	CaptureAt time.Time
