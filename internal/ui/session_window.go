@@ -451,6 +451,12 @@ func (w *sessionWin) screen(c *ui.Context, st app.ViewerState, viewport ui.ID, f
 	}
 	if err := nh.Err(); err != nil {
 		screenError(c, err)
+	} else if view := w.v.View(); view != nil {
+		if state, ok := any(view).(interface{ DisplayError() error }); ok {
+			if err := state.DisplayError(); err != nil {
+				screenError(c, err)
+			}
+		}
 	}
 	if st.Phase == app.ViewerClosed || w.unlockOpen {
 		return
