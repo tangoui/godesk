@@ -3,6 +3,7 @@
 package codec
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"log"
@@ -23,16 +24,24 @@ func decoderPipeline(name string) string {
 	return fmt.Sprintf("%s caps=%s ! h264parse ! %s%s ! video/x-raw ! %s", codecSource, h264Caps, name, options, codecSink)
 }
 
+type ciscoInstallation struct {
+	path string
+	err  error
+}
+
 type linuxDecoder struct {
-	mu     sync.Mutex
-	api    *gst.API
-	out    DecodeOutput
-	done   <-chan struct{}
-	gst    *gstCodec
-	cisco  *openh264.Decoder
-	info   string
-	clock  sampleClock
-	closed bool
+	mu            sync.Mutex
+	api           *gst.API
+	out           DecodeOutput
+	done          <-chan struct{}
+	gst           *gstCodec
+	cisco         *openh264.Decoder
+	install       <-chan ciscoInstallation
+	cancelInstall context.CancelFunc
+	ciscoPath     string
+	info          string
+	clock         sampleClock
+	closed        bool
 }
 
 func NewDecoder(out DecodeOutput) (Decoder, error) { return NewSessionDecoder(nil, out) }
@@ -45,13 +54,20 @@ func NewSessionDecoder(done <-chan struct{}, out DecodeOutput) (Decoder, error) 
 	return &linuxDecoder{api: a, out: out, done: done}, nil
 }
 
-func (d *linuxDecoder) choose(au []byte, pts uint64) (uintptr, error) {
-	var idr bool
+func isIDR(au []byte) bool {
 	for _, nal := range splitAnnexB(au) {
-		idr = idr || nalType(nal) == nalIDR
+		if nalType(nal) == nalIDR {
+			return true
+		}
 	}
-	if !idr {
-		return 0, errors.New("waiting for an H.264 keyframe")
+	return false
+}
+
+var errWaitingForIDR = errors.New("waiting for an H.264 keyframe")
+
+func (d *linuxDecoder) choose(au []byte, pts uint64) (uintptr, error) {
+	if !isIDR(au) {
+		return 0, errWaitingForIDR
 	}
 	var sample uintptr
 	c, err := chooseElement(decoderElements[:], d.api.HasCodec, func(name string) (gstCodec, error) {
@@ -79,11 +95,39 @@ func (d *linuxDecoder) choose(au []byte, pts uint64) (uintptr, error) {
 	}
 	log.Printf("kkdesk codec: system decoder unavailable: %v", err)
 	ctx, cancel := cancelOnDone(d.done)
-	defer cancel()
-	path, err := openh264.Library(ctx, confirmOpenH264)
-	if err == nil {
-		d.cisco, err = openh264.NewDecoder(path)
+	d.cancelInstall = cancel
+	result := make(chan ciscoInstallation, 1)
+	d.install = result
+	confirm := confirmOpenH264
+	go func() {
+		defer cancel()
+		path, err := openh264.Library(ctx, confirm)
+		result <- ciscoInstallation{path, err}
+	}()
+	return 0, nil
+}
+
+func (d *linuxDecoder) finishCiscoInstall(au []byte, pts uint64) (uintptr, error) {
+	select {
+	case res := <-d.install:
+		if res.err != nil {
+			return 0, fmt.Errorf("%w: %v", ErrDecoderUnavailable, res.err)
+		}
+		// Continue receiving while waiting for a fresh keyframe with SPS/PPS.
+		d.ciscoPath = res.path
+		d.install = nil
+		return d.openCisco(au, pts)
+	default:
+		return 0, nil
 	}
+}
+
+func (d *linuxDecoder) openCisco(au []byte, pts uint64) (uintptr, error) {
+	if !isIDR(au) {
+		return 0, errWaitingForIDR
+	}
+	var err error
+	d.cisco, err = openh264.NewDecoder(d.ciscoPath)
 	if err != nil {
 		return 0, fmt.Errorf("%w: %v", ErrDecoderUnavailable, err)
 	}
@@ -120,6 +164,10 @@ func (d *linuxDecoder) Decode(au []byte, at time.Time) error {
 		}
 	case d.cisco != nil:
 		sample, err = d.decodeCisco(au, pts)
+	case d.install != nil:
+		sample, err = d.finishCiscoInstall(au, pts)
+	case d.ciscoPath != "":
+		sample, err = d.openCisco(au, pts)
 	default:
 		sample, err = d.choose(au, pts)
 	}
@@ -162,6 +210,10 @@ func (d *linuxDecoder) Info() string {
 func (d *linuxDecoder) Close() {
 	d.mu.Lock()
 	defer d.mu.Unlock()
+	if d.cancelInstall != nil {
+		d.cancelInstall()
+		d.cancelInstall = nil
+	}
 	if d.gst != nil {
 		d.gst.close()
 		d.gst = nil
