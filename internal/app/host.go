@@ -1201,7 +1201,9 @@ func (h *Host) stream(p *session.Peer, forceCtx context.Context) error {
 	}()
 	_ = p.SendLockScreen(state)
 	var cursor cursorPublisher
-	sampleCursor := func() { cursor.sample(hostCursor, p.SendCursor) }
+	readCursor, closeCursor := openHostCursor()
+	defer closeCursor()
+	sampleCursor := func() { cursor.sample(readCursor, p.SendCursor) }
 	sampleCursor()
 	cursorTick := time.NewTicker(time.Second / 30)
 	defer cursorTick.Stop()
