@@ -1169,7 +1169,7 @@ func (h *Host) stream(p *session.Peer, forceCtx context.Context) error {
 	if mbps > 0 {
 		bps = mbps * 1_000_000
 	}
-	vs := &videoSender{peer: p, rec: rec, fps: fps, bps: bps}
+	vs := &videoSender{peer: p, rec: rec, fps: fps, bps: bps, onError: func(err error) { h.setPeerErr(p, err.Error()) }}
 	vs.forceKey.Store(true)
 	p.OnKeyframeRequest(func() { vs.forceKey.Store(true) })
 
@@ -1376,6 +1376,7 @@ type videoSender struct {
 	peer     *session.Peer
 	rec      *stats.Recorder
 	forceKey atomic.Bool
+	onError  func(error)
 	seq      atomic.Uint64
 
 	mu       sync.Mutex
@@ -1408,11 +1409,16 @@ func (v *videoSender) frame(f capture.Frame) {
 		if v.enc != nil {
 			v.enc.Close()
 		}
-		enc, err := codec.NewEncoder(f.Width, f.Height, v.fps, v.bps, v.encoded)
+		enc, err := codec.NewSessionEncoder(v.peer.Done(), f.Width, f.Height, v.fps, v.bps, v.encoded)
 		if err != nil {
 			log.Printf("kkdesk host: encoder: %v", err)
 			v.failed = true
-			v.peer.CloseWithReason("被控端无法创建编码器")
+			reason := "被控端无法创建编码器"
+			if runtime.GOOS == "linux" {
+				v.onError(err)
+				reason += "。" + err.Error()
+			}
+			v.peer.CloseWithReason(reason)
 			return
 		}
 		v.enc, v.encW, v.encH = enc, f.Width, f.Height

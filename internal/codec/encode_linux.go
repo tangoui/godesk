@@ -3,6 +3,7 @@
 package codec
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"log"
@@ -54,6 +55,16 @@ type gstEncoder struct {
 }
 
 func NewEncoder(w, h, fps, bps int, out EncodeOutput) (Encoder, error) {
+	return newLinuxEncoder(context.Background(), w, h, fps, bps, out)
+}
+
+func NewSessionEncoder(done <-chan struct{}, w, h, fps, bps int, out EncodeOutput) (Encoder, error) {
+	ctx, cancel := cancelOnDone(done)
+	defer cancel()
+	return newLinuxEncoder(ctx, w, h, fps, bps, out)
+}
+
+func newLinuxEncoder(ctx context.Context, w, h, fps, bps int, out EncodeOutput) (Encoder, error) {
 	if w < 2 || h < 2 || w > 16384 || h > 16384 || w%2 != 0 || h%2 != 0 || out == nil {
 		return nil, errors.New("invalid H.264 encoder dimensions or callback")
 	}
@@ -63,7 +74,12 @@ func NewEncoder(w, h, fps, bps int, out EncodeOutput) (Encoder, error) {
 	if bps <= 0 {
 		bps = 8_000_000
 	}
-	return newGStreamerEncoder(w, h, fps, bps, out)
+	enc, err := newGStreamerEncoder(w, h, fps, bps, out)
+	if err == nil {
+		return enc, nil
+	}
+	log.Printf("kkdesk codec: system encoder unavailable: %v", err)
+	return newCiscoEncoder(ctx, w, h, fps, bps, out)
 }
 
 func newGStreamerEncoder(w, h, fps, bps int, out EncodeOutput) (Encoder, error) {

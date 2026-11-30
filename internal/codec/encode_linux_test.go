@@ -3,6 +3,7 @@
 package codec
 
 import (
+	"context"
 	"errors"
 	"os"
 	"slices"
@@ -73,5 +74,22 @@ func TestLinuxGStreamerEncode(t *testing.T) {
 	}
 	if len(keyframes) != 4 || !keyframes[0] || keyframes[1] || !keyframes[2] {
 		t.Fatalf("keyframes = %v", keyframes)
+	}
+}
+
+func TestLinuxCiscoEncode(t *testing.T) {
+	if os.Getenv("KKDESK_TEST_CISCO") == "" {
+		t.Skip("requires consent to download Cisco OpenH264")
+	}
+	t.Setenv("XDG_DATA_HOME", t.TempDir())
+	var prompts int
+	SetOpenH264Consent(func(context.Context) bool {
+		prompts++
+		return true
+	})
+	t.Cleanup(func() { SetOpenH264Consent(nil) })
+	TestLinuxGStreamerEncode(t)
+	if prompts != 1 {
+		t.Fatalf("Cisco download prompts = %d, expected one", prompts)
 	}
 }

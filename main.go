@@ -122,6 +122,7 @@ func main() {
 func run(o options, handedOff bool) error {
 	keepLoop := false // Host.Close can dispatch native cleanup to the main thread.
 	a := tango.New(tango.Options{Name: "kkdesk", ID: "com.kkdesk.desktop", QuitOnLastClose: &keepLoop})
+	configureCodecConsent(a)
 	devRole := ""
 	if !releaseBuild {
 		devRole = os.Getenv("TANGO_DEV_ROLE")

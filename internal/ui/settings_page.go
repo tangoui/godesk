@@ -395,6 +395,15 @@ func (m *Main) generalSettings(c *ui.Context, f *ui.FormW) {
 			}
 		}, layout.H(formTheme.LabelHeight), layout.Middle(), layout.Gap(12))
 	})
+	if runtime.GOOS == "linux" {
+		f.Item("OpenH264").Body(func() {
+			ui.Text(c, "OpenH264 Video Codec provided by Cisco Systems, Inc.").Size(13)
+			if ui.Button(c, "二进制许可").Small().Clicked() {
+				a := m.o.App
+				a.Post(func() { _ = shell.OpenURL(a, "https://www.openh264.org/BINARY_LICENSE.txt") })
+			}
+		})
+	}
 	reveal := "在访达中显示"
 	if runtime.GOOS == "windows" {
 		reveal = "在资源管理器中显示"
