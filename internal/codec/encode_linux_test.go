@@ -10,6 +10,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/ebitengine/purego"
 )
 
 func TestLinuxEncoderSelection(t *testing.T) {
@@ -91,5 +93,33 @@ func TestLinuxCiscoEncode(t *testing.T) {
 	TestLinuxGStreamerEncode(t)
 	if prompts != 1 {
 		t.Fatalf("Cisco download prompts = %d, expected one", prompts)
+	}
+}
+
+func TestLinuxEncoderUpdatesGOP(t *testing.T) {
+	if os.Getenv("KKDESK_TEST_GSTREAMER") == "" {
+		t.Skip("requires GStreamer H.264 plugins")
+	}
+	enc, err := NewEncoder(320, 192, 30, 1_000_000, func([]byte, time.Time, bool) {})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer enc.Close()
+	e, ok := enc.(*gstEncoder)
+	if !ok || e.name != "x264enc" {
+		t.Skip("requires x264enc")
+	}
+	lib, err := purego.Dlopen("libgobject-2.0.so.0", purego.RTLD_NOW|purego.RTLD_LOCAL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer purego.Dlclose(lib)
+	var get func(uintptr, string, *uint32, uintptr)
+	purego.RegisterLibFunc(&get, lib, "g_object_get")
+	enc.SetFPS(60)
+	var keyInterval uint32
+	get(e.element, "key-int-max", &keyInterval, 0)
+	if keyInterval != 120 {
+		t.Fatalf("x264enc GOP = %d, want 120", keyInterval)
 	}
 }

@@ -51,6 +51,7 @@ type gstEncoder struct {
 	clock     sampleClock
 	sets      paramSets
 	closed    bool
+	startErr  error
 	force     bool
 }
 
@@ -150,6 +151,8 @@ func (e *gstEncoder) SetFPS(fps int) {
 	if e.closed || fps <= 0 || fps == e.fps {
 		return
 	}
+	// Encoder GOP properties can be set only in NULL/READY.
+	e.api.Stop(e.pipe)
 	e.api.SetCaps(e.src, bgraCaps(e.w, e.h, fps))
 	prop := "key-int-max"
 	switch e.name {
@@ -160,6 +163,7 @@ func (e *gstEncoder) SetFPS(fps int) {
 	}
 	e.api.SetProperty(e.element, prop, strconv.Itoa(2*fps))
 	e.fps, e.force = fps, true
+	e.startErr = e.api.Start(e.pipe)
 }
 
 func (e *gstEncoder) Encode(f Frame, forceKey bool) error {
@@ -167,6 +171,9 @@ func (e *gstEncoder) Encode(f Frame, forceKey bool) error {
 	defer e.mu.Unlock()
 	if e.closed {
 		return errors.New("H.264 encoder closed")
+	}
+	if e.startErr != nil {
+		return e.startErr
 	}
 	if len(f.BGRA) != e.w*e.h*4 {
 		return errors.New("invalid BGRA frame length")
