@@ -44,6 +44,7 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
   desktop:
+    # The reusable workflow builds Linux x64 and arm64 on Ubuntu 22.04.
     needs: version
     uses: ./.github/workflows/package-desktop.yml
 

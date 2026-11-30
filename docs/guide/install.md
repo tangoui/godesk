@@ -7,7 +7,7 @@
 | macOS（Apple 芯片） | `kkdesk-<版本>-darwin-arm64.dmg` | 打开 DMG，把 `kkdesk.app` 拖到「应用程序」快捷方式，再从「应用程序」打开。 |
 | macOS（Intel） | `kkdesk-<版本>-darwin-amd64.dmg` | 同上。 |
 | Windows（x64） | `kkdesk-<版本>-windows-amd64-setup.exe` | 双击安装到当前用户目录，默认位置为 `%LOCALAPPDATA%\Programs\kkdesk`，无需管理员权限。 |
-| Linux（x64、arm64） | `kkdesk-<版本>-linux-<架构>.AppImage` 或 `kkdesk-<版本>-linux-<架构>.deb` | 给 AppImage 添加执行权限后打开。Debian 或 Ubuntu 可用 `sudo apt install ./<文件名>.deb` 安装。Linux 版目前**只能传文件**。 |
+| Linux（x64、arm64） | `kkdesk-<版本>-linux-<架构>.AppImage` 或 `kkdesk-<版本>-linux-<架构>.deb` | 给 AppImage 添加执行权限后打开。Debian 或 Ubuntu 可用 `sudo apt install ./<文件名>.deb` 安装。支持远控和文件传输。 |
 
 ::: tip macOS 第一次打开
 发布版还没有用开发者证书签名和公证。第一次打开时，macOS 会提示无法验证开发者：到「系统设置 › 隐私与安全性」，在下方找到 kkdesk，点 **仍要打开**（较早的 macOS 上也可以在「应用程序」里右键点 kkdesk › 打开）。之后正常双击即可；自动更新装上的新版本不会再出现这个提示，但可能要重新授权屏幕录制和辅助功能，见 [自动更新](./update)。
@@ -71,6 +71,23 @@ netsh interface ipv4 show excludedportrange protocol=tcp
 ### 权限限制
 
 以普通权限运行时，对方无法操作「以管理员身份运行」的窗口，也无法操作 UAC 弹窗。
+
+## Linux
+
+适用 Ubuntu 22.04 及以后、统信 UOS V23、麒麟 V11、openKylin 2.x，架构为 x64 或 arm64。
+
+被控电脑需要登录 X11 会话。Ubuntu 用户可在登录界面的齿轮菜单选择 **Ubuntu on Xorg**。统信和麒麟用户选择发行版提供的 X11 会话。可以运行 `echo "$XDG_SESSION_TYPE"` 查看当前类型。Wayland 会话中的控制端会通过 XWayland 打开窗口，需要系统已安装并启用 XWayland。
+
+deb 会安装 X11 和 GStreamer 的基础依赖。AppImage 和 tar.gz 使用系统库。在 Ubuntu 上可运行以下命令补齐依赖。
+
+```sh
+sudo apt install libgtk-3-0 libwebkit2gtk-4.1-0 libx11-6 libxext6 libxtst6 libxfixes3 \
+  libgstreamer1.0-0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
+  gstreamer1.0-plugins-bad gstreamer1.0-gtk3 gstreamer1.0-gl
+sudo apt install gstreamer1.0-plugins-ugly gstreamer1.0-libav gstreamer1.0-vaapi
+```
+
+统信和麒麟用户按系统软件源选用同类包。系统 H.264 编解码器无法使用时，kkdesk 会询问是否从思科下载 OpenH264。下载完成后可离线复用，默认保存在 `~/.local/share/kkdesk/openh264/`。
 
 ## 自检
 

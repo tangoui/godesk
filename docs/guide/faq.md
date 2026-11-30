@@ -35,6 +35,18 @@ netsh interface ipv4 show excludedportrange protocol=tcp
 - 连接的是本机自己：自连会强制仅查看。
 - 被控端是 Windows 且对方在操作管理员窗口或 UAC 弹窗：以普通权限运行的 kkdesk 操作不了它们。
 
+## Linux 提示切换到 X11
+
+要让别人控制这台电脑，请退出桌面会话，在登录界面选择 X11 会话后再登录。Ubuntu 上的选项是「Ubuntu on Xorg」。在 Wayland 会话中发起远控时，kkdesk 会使用 XWayland。
+
+## Linux 提示缺少 H.264 编解码器或画面组件
+
+Ubuntu 上的 GTK sink 由 `gstreamer1.0-gtk3` 提供，GL 元素由 `gstreamer1.0-gl` 提供。软件编码器 x264 来自 `gstreamer1.0-plugins-ugly`，软件解码器 avdec_h264 来自 `gstreamer1.0-libav`。`h264parse` 和系统 OpenH264 元素来自 `gstreamer1.0-plugins-bad`。按系统软件源安装对应包后重启 kkdesk。可以从思科下载 OpenH264 时，kkdesk 会先征求同意。离线安装可预装系统插件。
+
+## Linux 怎么确认使用了硬件编解码
+
+在两边各建立一次远控，再查看配置目录的 `kkdesk.log`。`vah264enc`、`vaapih264enc`、`vah264dec` 和 `vaapih264dec` 表示选中 VA-API。可以用 `vainfo` 检查显卡驱动是否暴露 H.264 编码和解码入口，用 `gst-inspect-1.0 vah264enc` 或 `gst-inspect-1.0 vah264dec` 检查插件。x264enc、avdec_h264 和 OpenH264 使用软件编解码。
+
 ## Windows 锁屏后无法操作
 
 在 Windows「设置 › 安全 › 锁屏时允许远程操作」查看组件状态。安装或更新后，从设置页提示的安装位置启动 kkdesk。复连仍要满足现有的连接批准设置。锁屏界面要求 Ctrl+Alt+Del 时，检查 Windows 是否允许服务模拟该组合键。

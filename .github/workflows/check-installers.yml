@@ -2,7 +2,7 @@ name: Check installers
 
 on:
   push:
-    branches: [feat/installers]
+    branches: [feat/installers, feat/linux-desktop]
   workflow_dispatch:
 
 permissions:

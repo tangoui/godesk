@@ -17,6 +17,18 @@
   "linux": {
     "maintainer": "tango <903300326@qq.com>",
     "homepage": "https://github.com/tangoui/kkdesk",
-    "license": "AGPL-3.0-only"
+    "license": "AGPL-3.0-only",
+    "depends": [
+      "libx11-6",
+      "libxext6",
+      "libxtst6",
+      "libxfixes3",
+      "libgstreamer1.0-0",
+      "gstreamer1.0-plugins-base",
+      "gstreamer1.0-plugins-good",
+      "gstreamer1.0-plugins-bad",
+      "gstreamer1.0-gtk3",
+      "gstreamer1.0-gl"
+    ]
   }
 }

@@ -43,7 +43,7 @@
 
 - macOS：被控端和控制端都可用。屏幕采集用 ScreenCaptureKit，编解码用 VideoToolbox H.264 硬件编解码，画面用 `AVSampleBufferDisplayLayer` 显示。
 - Windows：控制端可用（已实测控制 Mac），被控端实机验证中。采集用 DXGI Desktop Duplication，编解码用 Media Foundation H.264（优先硬件），画面用 D3D11 视频处理器和 flip 交换链显示，注入用 SendInput。
-- Linux（x64、arm64）：目前只能「传文件」，屏幕采集和远程画面显示还没实现。
+- Linux（x64、arm64）支持远控和文件传输。被控端使用 X11，控制端支持 X11 和 XWayland。适用 Ubuntu 22.04 及以后、统信 UOS V23、麒麟 V11、openKylin 2.x，使用系统 GStreamer。
 - 手机（iOS、Android）：可以作为控制端，见 `mobile/`。
 - 传输：Pion WebRTC。视频是 H.264 RTP，输入、画质切换、时钟同步和文件传输走数据通道。连接认证 v2 要求两端都升级到最新版。局域网和跨网设备码连接先验证被控端签名，再通过 DTLS 加密通道验证临时或固定密码。「连接前需要确认」开启时还需由被控端接受。
 - 文件传输：浏览、上传下载文件和文件夹、校验、取消、权限开关；「文件传输」页列出会话和本次运行的传输记录。

@@ -43,7 +43,7 @@ One app, two roles: share this computer's screen, or view and control another on
 | --- | --- | --- | --- |
 | macOS | ✅ | ✅ | ScreenCaptureKit, VideoToolbox H.264, AVSampleBufferDisplayLayer, CGEvent |
 | Windows x64 | ✅ (being verified on real machines) | ✅ | DXGI Desktop Duplication, Media Foundation H.264, D3D11 video processor, SendInput |
-| Linux x64 / arm64 | — | file transfer only | capture and remote display are not implemented yet |
+| Linux x64 / arm64 | X11 | X11 / XWayland | Ubuntu 22.04+, UOS V23, Kylin V11, openKylin 2.x. Uses system GStreamer. |
 | iOS / Android | — | ✅ | Flutter app in `mobile/` |
 
 ## Getting started

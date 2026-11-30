@@ -43,7 +43,7 @@ Go と [Tango](https://github.com/tangoui/tango) で作ったネイティブの�
 | --- | --- | --- | --- |
 | macOS | ✅ | ✅ | ScreenCaptureKit、VideoToolbox H.264、AVSampleBufferDisplayLayer、CGEvent |
 | Windows x64 | ✅（実機で検証中） | ✅ | DXGI Desktop Duplication、Media Foundation H.264、D3D11 ビデオプロセッサー、SendInput |
-| Linux x64 / arm64 | — | ファイル転送のみ | 画面キャプチャとリモート表示は未実装 |
+| Linux x64 / arm64 | X11 | X11 / XWayland | Ubuntu 22.04 以降、UOS V23、Kylin V11、openKylin 2.x。システムの GStreamer を使用。 |
 | iOS / Android | — | ✅ | `mobile/` の Flutter アプリ |
 
 ## はじめかた

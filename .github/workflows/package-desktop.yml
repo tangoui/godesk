@@ -83,11 +83,11 @@ jobs:
       matrix:
         include:
           - arch: amd64
-            runner: ubuntu-24.04
+            runner: ubuntu-22.04
             appimage_arch: x86_64
             appimagetool_sha256: ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0
           - arch: arm64
-            runner: ubuntu-24.04-arm
+            runner: ubuntu-22.04-arm
             appimage_arch: aarch64
             appimagetool_sha256: f0837e7448a0c1e4e650a93bb3e85802546e60654ef287576f46c71c126a9158
     runs-on: ${{ matrix.runner }}
@@ -120,7 +120,13 @@ jobs:
           tan package -platform "linux/$TARGET_ARCH" -format appimage,deb -o build
           mkdir installers
           mv "build/$base.AppImage" "build/$base.deb" installers/
-          test "$(dpkg-deb -f "installers/$base.deb" Architecture)" = "$TARGET_ARCH"
+          bash scripts/add-linux-deb-recommends.sh "installers/$base.deb"
+          bash scripts/check-linux-deb.sh "installers/$base.deb" "$TARGET_ARCH"
+          required_glibc=$(readelf --version-info "build/linux-$TARGET_ARCH/kkdesk" |
+            awk '$3 ~ /^GLIBC_[0-9]/ { sub(/^GLIBC_/, "", $3); print $3 }' | sort -V | tail -1)
+          test -n "$required_glibc"
+          dpkg --compare-versions "$required_glibc" le 2.35
+          "build/linux-$TARGET_ARCH/kkdesk" -help >/dev/null 2>&1
           dpkg-deb -x "installers/$base.deb" "$RUNNER_TEMP/deb"
           cmp "build/linux-$TARGET_ARCH/kkdesk" "$RUNNER_TEMP/deb/usr/bin/kkdesk"
           (cd "$RUNNER_TEMP" && "$GITHUB_WORKSPACE/installers/$base.AppImage" --appimage-extract usr/bin/kkdesk)

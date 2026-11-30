@@ -7,7 +7,7 @@ kkdesk 是一个用 [Tango](https://github.com/tangoui/tango) 写的远程桌面
 - **被控端**：共享本机屏幕，接受别人的键盘鼠标操作。
 - **控制端**：查看或控制别的电脑。
 
-两台电脑都装同一个 kkdesk，谁控制谁只取决于谁去连谁（Windows 的控制端已可用、被控端还在实机验证，Linux 目前只能传文件，见下面的[平台现状](#平台现状)）。
+两台电脑都装同一个 kkdesk，谁控制谁只取决于谁去连谁。各平台的远控角色见下方的平台现状。
 
 ## 界面截图
 
@@ -58,7 +58,7 @@ kkdesk 还在验证原型阶段。
 |---|---|---|---|
 | macOS | ✅ | ✅ | ScreenCaptureKit 采集，VideoToolbox H.264 硬件编解码，CGEvent 注入。 |
 | Windows（x64） | 实机验证中 | ✅ | 被控端：DXGI Desktop Duplication 采集，Media Foundation H.264 编码（优先硬件），SendInput 注入。控制端：Media Foundation H.264 解码（优先硬件），D3D11 视频处理器上屏。 |
-| Linux（x64、arm64） | — | 只能「传文件」 | 屏幕采集、解码和画面显示都还没实现，目前只能用来传文件。 |
+| Linux（x64、arm64） | X11 会话 | X11 或 XWayland | 支持远控、文字剪贴板和文件传输。系统 GStreamer 提供 H.264 编解码。 |
 
 暂不支持：显示对方的鼠标指针（控制端只显示本机指针，看不到对方指针的形状变化）、声音、剪贴板里的图片和文件、真彩（4:4:4）和 HDR、多显示器切换。
 
