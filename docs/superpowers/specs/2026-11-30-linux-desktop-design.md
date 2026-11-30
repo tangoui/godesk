@@ -1,7 +1,7 @@
 # Linux 远程桌面（X11 + GStreamer）设计
 
 日期：2026-11-30
-状态：待用户审阅
+状态：设计已确认，已纳入阶段 0 验证结果
 
 ## 1. 为什么做
 
@@ -36,7 +36,7 @@ kkdesk 的 Linux 版目前只能传文件：`internal/capture`、`internal/codec
   - `codec.NewEncoder(w, h, fps, bps, EncodeOutput)`、`codec.NewDecoder(DecodeOutput)`，输出 Annex-B NAL / 解码后像素（`DecodeOutput(pix uintptr, captureAt)`）。
   - `display.New() (*View, error)`、`View.Handle()`（交给 Tango 原生视图嵌入的句柄）、`Enqueue(pix, captureAt)`、`NextVsync`、`FrameSize`、`Release`。
   - `inject.New()`、`Injector.Apply(input.Event)`、`Bounds()`、`Refresh()`。
-- Tango 在 Linux 上是 GTK 3，**用 purego 动态加载库，不需要 cgo**（`internal/platform/linux`）。原生视图嵌入（`nativeembed_linux.go`）接收应用自己的 **GtkWidget**；"PassInput 让鼠标事件穿透到画布"在 GTK 桌面上**尚未实机验证**（Tango 代码注释原话）。
+- Tango 在 Linux 上是 GTK 3，**用 purego 动态加载库，不需要 cgo**（`internal/platform/linux`）。原生视图嵌入（`nativeembed_linux.go`）接收应用自己的 **GtkWidget**。阶段 0 在 Ubuntu arm64 的 X11 桌面确认 PassInput 可以把嵌入区域的鼠标事件交给 Tango 画布。
 - kkdesk 发版的 Linux 构建是 `tan build -platform linux/{amd64,arm64}`，CI 用 `CGO_ENABLED=0` 在 Linux 上 vet 和测试。
 - 远程光标形状、剪贴板、文件传输等上层逻辑与平台无关，Linux 只需提供平台接口。
 
@@ -45,40 +45,44 @@ kkdesk 的 Linux 版目前只能传文件：`internal/capture`、`internal/codec
 ### 4.1 编解码：系统 GStreamer 1.x，运行时动态加载
 
 - 用 purego 加载 `libgstreamer-1.0.so.0`、`libgstapp-1.0.so.0`、`libgstvideo-1.0.so.0`（1.x ABI 稳定），不引入 cgo。
-- 编码（被控端）：`appsrc → (videoconvert) → <编码器> → h264parse → appsink`，输出 Annex-B、byte-stream、低延迟（无 B 帧、zero-latency 调优、关键帧按需）。编码器按优先级自动选：`vah264enc`/`vaapih264enc`（VA-API 硬件）→ `x264enc`（tune=zerolatency）→ `openh264enc`。码率、帧率可在会话中修改（`SetBitrate`、`SetFPS`），强制关键帧用 force-key-unit 事件。
-- 解码（控制端）：`appsrc(h264) → h264parse → <解码器> → videoconvert → appsink`（或直接接显示，见 4.3），解码器自动选：`vah264dec`/`vaapih264dec` → `avdec_h264`（gst-libav）→ `openh264dec`。
+- 编码（被控端）：`appsrc → (videoconvert) → <编码器> → h264parse → appsink`，输出 Annex-B（`stream-format=byte-stream,alignment=au`，每个 sample 一个完整访问单元）、低延迟（无 B 帧、zero-latency 调优、关键帧按需）。编码器按优先级自动选：`vah264enc`/`vaapih264enc`（VA-API 硬件）→ `x264enc`（tune=zerolatency）→ `openh264enc`。码率、帧率可在会话中修改（`SetBitrate`、`SetFPS`），强制关键帧用 force-key-unit 事件。
+- 解码（控制端）：`appsrc(h264) → h264parse → <解码器> → videoconvert → appsink`（或直接接显示，见 4.3），解码器自动选：`vah264dec`/`vaapih264dec` → `avdec_h264`（gst-libav，使用 `max-threads=2 thread-type=slice`）→ `openh264dec`。输入 caps 同样声明 Annex-B 和 AU 边界。
 - 启动时探测可用元素，日志写明选中了哪个编码器/解码器（与 Mac/Windows 的 EncoderInfo 一致）。都不可用时返回明确错误，界面提示缺哪类插件以及各发行版的安装命令（如 `gstreamer1.0-plugins-ugly`/`gstreamer1.0-libav`/`gstreamer1.0-vaapi`）。
-- deb 包 `Depends` 写 GStreamer 核心与 base/good（显示、格式转换要用，各发行版默认都装）；`Recommends` 写 ugly/libav/vaapi。AppImage 不打包 GStreamer，依赖系统（文档写明）。
+- deb 包 `Depends` 写 GStreamer 核心、base、good、bad、gtk3 和 gl；`Recommends` 写 ugly/libav/vaapi。AppImage 不打包 GStreamer，依赖系统（文档写明）。
 
 ### 4.1.1 兜底：运行时下载思科 OpenH264（用户决定：开箱即用）
 
 Ubuntu/统信/麒麟默认不装 x264/libav，国产显卡的 VA-API 也不可靠。系统 GStreamer 里**找不到可用的 H.264 编码器（被控端）或解码器（控制端）**时：
-- 从思科官方地址下载固定版本的 OpenH264 二进制（`http://ciscobinary.openh264.org/libopenh264-<版本>-linux64.<soversion>.so.bz2`、`linux-arm64` 对应文件），版本和每个架构的 SHA-256 写死在代码里，校验不符即丢弃并报错；存到用户数据目录（如 `~/.local/share/kkdesk/openh264/`），以后直接复用。按思科的专利授权要求，**不随安装包分发**，只在用户机器上下载；第一次下载前在界面告知（"需要下载思科提供的 H.264 编解码器（约 1 MB）"），用户确认后下载，并在关于/设置里注明许可。
+- 从思科官方发布清单取固定版本和架构对应的完整文件名，使用 HTTPS，版本和每个架构的压缩包 SHA-256 写死在代码里，校验不符即丢弃并报错；存到用户数据目录（如 `~/.local/share/kkdesk/openh264/`），以后直接复用。按思科的专利授权要求，**不随安装包分发**，只在用户机器上下载；第一次下载前在界面告知（"需要下载思科提供的 H.264 编解码器（约 1 MB）"），用户确认后下载，并在关于/设置里注明许可。阶段 0 验证了 v2.6.0 的 arm64 编码，正式发布前须确认两个架构的 ABI 和编解码。
+  | 架构 | 官方 HTTPS 地址 | 压缩包 SHA-256 |
+  | --- | --- | --- |
+  | x86_64 | `https://ciscobinary.openh264.org/libopenh264-2.6.0-linux64.8.so.bz2` | `27ab53323c110b76214c1c72222f459d17febbcd1e252136cadc292b0308d75b` |
+  | arm64 | `https://ciscobinary.openh264.org/libopenh264-2.6.0-linux-arm64.8.so.bz2` | `a78aea7970150f46bcd3bb7994c9e6dd90bd7a9ea785920f5a73f6964e3fcda7` |
+
 - 用 purego 加载 OpenH264 的 C 接口（`WelsCreateSVCEncoder`/`WelsCreateDecoder`，经函数指针表调用），在 Go 里实现 `codec.Encoder`/`codec.Decoder`：编码输入 I420（采集的 BGRA 转 I420），输出 Annex-B；解码输出 I420，交给显示管线（`appsrc` 原始视频 → `videoconvert` → gtkglsink，只用 base/good 插件）。
 - 选择顺序：VA-API 硬件 → 系统 x264/openh264/libav → 下载的思科 OpenH264。离线且无可用编解码器时，提示联网或安装插件的命令。
 
 ### 4.2 采集与注入：X11（动态加载 Xlib）
 
-- 采集：`libX11` + `libXext`（MIT-SHM，`XShmGetImage`）抓根窗口；可选 `libXdamage` 只在变化时采（第一期可先定时采，帧率受 `Options.FPS` 控制）。缩放按 `Options.MaxWidth`。像素交给编码器（BGRA→NV12 由 GStreamer `videoconvert` 做，或自行转换，实现者按性能选）。
+- 采集：`libX11` + `libXext`（MIT-SHM，`XShmGetImage`）抓根窗口；可选 `libXdamage` 只在变化时采（第一期可先定时采，帧率受 `Options.FPS` 控制）。显式检查 MIT-SHM 扩展。按 XImage 的 stride、RGB 掩码、字节序与存储位数读像素，将深度 24 常见的 BGRX 规范化为 alpha 255 的 BGRA。按 `Options.MaxWidth` 等比缩放后交给编码器。
 - 光标：用 `libXfixes`（`XFixesGetCursorImage` / 光标名）提供远程光标形状（接入现有 `hostCursor`）。
-- 注入：`libXtst`（`XTestFakeKeyEvent`、`XTestFakeButtonEvent`、`XTestFakeMotionEvent`），键码用 HID→X keysym/keycode 映射（新增 `input` 包的 Linux 映射表，参照 Mac/Windows 表）。滚轮用按钮 4/5/6/7。
-- 会话类型检测：`XDG_SESSION_TYPE=wayland` 或没有 `DISPLAY` 时，采集/注入返回专门的错误，`CaptureHelp` 提示"当前是 Wayland 会话，请在登录界面切换到 X11（如 Ubuntu on Xorg）后再试"。
+- 注入：`libXtst`（`XTestFakeKeyEvent`、`XTestFakeButtonEvent`、`XTestFakeMotionEvent`），键码用 HID→X keysym/keycode 映射（新增 `input` 包的 Linux 映射表，参照 Mac/Windows 表）。滚轮用按钮 4/5/6/7。创建注入器时显式检查 XTEST 扩展。
+- 会话类型检测：只根据 `XDG_SESSION_TYPE` 判断会话类型。Wayland 下采集/注入返回专门的错误，`CaptureHelp` 提示"当前是 Wayland 会话，请在登录界面切换到 X11（如 Ubuntu on Xorg）后再试"。X11 连接失败单独报告。
 - 权限：X11 无需额外授权；`HasPermission` 返回 true。
 
 ### 4.3 显示：嵌入 GStreamer 的 GTK 视频组件
 
 - **Wayland 会话下的控制端**：kkdesk 在 `XDG_SESSION_TYPE=wayland` 时以 `GDK_BACKEND=x11`（XWayland）启动 GTK，嵌入与输入转发按 X11 路径工作。会话类型只看 `XDG_SESSION_TYPE`，不能用 `DISPLAY` 判断（Wayland 下也有 XWayland 的 `DISPLAY`）。
-- **两条管线**：解码与显示是两个对象（解码器在视频 goroutine 懒创建，视图由界面在 GTK 主线程创建、可中途挂上/卸下并请求关键帧），因此用两条管线：解码器经 `appsink` 取出 GstSample（零拷贝），`Enqueue` 推给显示侧 `appsrc → gtkglsink`。允许放宽 `DecodeOutput`"在 Decode 返回前同步回调"的约定（GStreamer 异步出帧），统计时间戳相应调整并写明；需要时可小改 `internal/app/viewer.go`，但不改其他平台的行为。
-
-- 控制端用 GStreamer 的 `gtkglsink`（不可用时 `gtksink`），取它的 `widget` 属性作为 GtkWidget 交给 Tango 原生视图（`View.Handle()` 返回该 widget）。解码管线直接接这个 sink，不经过 Go 拷贝像素。
-- `Enqueue` 的语义在 Linux 上改为"把待解码数据推进管线"，或保持现有接口：解码器输出 GstSample 指针，`Enqueue` 推给显示 appsrc。实现者在不改上层（`internal/app/viewer.go`）调用约定的前提下选择更简单、延迟更低的一种，并在代码中写明。
-- `FrameSize`、`NextVsync`（无精确 vsync 时按 60Hz 估算，与 `display_other` 一致）、统计用的时间戳尽量保持与其他平台同义。
-- **风险**：Tango 的 PassInput（鼠标事件穿透到画布以便转发键鼠）在 GTK 上未实机验证。若不能穿透，需要在 Tango 修复（单独提交到 Tango，遵守 Tango 规则：不加 Claude 署名、推送前交叉 vet、apitxt、gofmt），或在 kkdesk 侧由视频组件自己收鼠标事件再转发。实现计划里把这一项放在最前面验证。
+- **两条管线**：解码器在视频 goroutine 懒创建，视图在 GTK 主线程创建。解码器从 `appsink` 取得带 buffer 与 caps 的 GstSample，交给 `Enqueue`。显示侧用 `gst_app_src_push_sample` 或设置 caps 后推送持有独立引用的 GstBuffer。解码侧在回调后归还样本引用。优先在两条管线之间共享 buffer，控制端阶段验证是否发生像素复制，并核对异步出帧时的统计时间戳。允许小改 `internal/app/viewer.go`。
+- GL 路径使用 `glupload ! glcolorconvert ! gtkglsink`，sink 接受 RGBA GLMemory。GL 元素缺失或初始化失败时用 `videoconvert ! gtksink`，由它接收系统内存中的 BGRx/BGRA。启动时检查实际选用的元素和管线状态。Ubuntu 的两个 GTK sink 来自 `gstreamer1.0-gtk3`，GL 元素来自 `gstreamer1.0-gl`，`h264parse` 来自 `gstreamer1.0-plugins-bad`。
+- 在 NativeHost 的 `Create` 中从 sink 获取并持有 `widget` 属性。等 Tango 挂载 widget 后，在 GTK 主线程让管线进入 PAUSED/PLAYING。释放时停止管线，再归还 widget 和管线的引用。
+- 阶段 0 已确认锁定版 Tango 的 PassInput 能从嵌入区转发移动、按下、释放和滚轮。键盘仍由显式设置的 Tango 焦点接收。
+- `FrameSize` 和统计时间戳延续现有语义。无精确 vsync 时，`NextVsync` 按 60 Hz 估算。
 
 ### 4.4 构建与发版
 
 - **事实更正**：Linux 发版用 `tan.json` 的 `"cgo": true`，即 `CGO_ENABLED=1`；目前在 `ubuntu-24.04` 构建，产物要求 glibc 2.39，Ubuntu 22.04（glibc 2.35）起不来。**改为在 `ubuntu-22.04` / `ubuntu-22.04-arm` 上构建 Linux**（`package-desktop.yml`），最低 glibc 2.35，覆盖第 2 节的发行版。新代码里的系统库（X11、GStreamer、OpenH264）一律 purego 运行时加载，不增加构建期依赖。
-- deb 依赖声明更新；release 的 Linux 产物不变（AppImage、deb、tar.gz）。Tango 的 deb 默认依赖 `libwebkit2gtk-4.1-0`，新版本发行版都有，不需要改 Tango。
+- deb 按 §4.1 声明依赖。release 继续产出 AppImage、deb、tar.gz。Tango 的 deb 默认依赖 `libwebkit2gtk-4.1-0`，新版本发行版都有，不需要改 Tango。
 - CI 增加 Linux 包的单元测试（映射表、管线字符串构造、元素选择逻辑、会话类型判断），实机部分不在 CI。
 
 ### 4.5 文档
@@ -100,7 +104,7 @@ Ubuntu/统信/麒麟默认不装 x264/libav，国产显卡的 VA-API 也不可�
 
 ## 6. 分阶段
 
-1. **验证阶段（先做，做完汇报）**：在 Linux 实机/虚拟机上验证 Tango 原生视图嵌入 + PassInput、`gtkglsink` widget 嵌入、XShm 采集、XTest 注入四件事各自可行（小探测程序，不进正式路径）。
+1. **验证阶段（先做，做完汇报）**：在 Linux 实机/虚拟机上验证 Tango 原生视图嵌入 + PassInput、GTK 视频 widget 嵌入、XShm 采集、XTest 注入、GStreamer H.264 往返和思科 OpenH264 下载及编码。使用独立探测程序。
 2. 被控端：采集 + 编码 + 注入 + 光标。
 3. 控制端：解码 + 显示 + 输入转发。
 4. 打包依赖、文档、CI。
