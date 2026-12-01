@@ -1,0 +1,4 @@
+{
+  "files": { "includes": ["**", "!dist", "!pnpm-lock.yaml"] },
+  "linter": { "enabled": true, "rules": { "recommended": true } }
+}
