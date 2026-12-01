@@ -170,7 +170,7 @@ func run(o options, handedOff bool) error {
 			appLog = l
 			defer l.Close()
 			log.Printf("kkdesk: diagnostic log %s, args %q", l.Path, redactArgs(os.Args[1:]))
-			app.LogSystemInfo()
+			go l.LogSystemInfo()
 		}
 	}
 

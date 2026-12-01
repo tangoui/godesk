@@ -126,10 +126,12 @@ func SystemInfo() []string {
 	return append(out, platformInfo()...)
 }
 
-// LogSystemInfo writes SystemInfo to package log.
-func LogSystemInfo() {
-	for _, l := range SystemInfo() {
-		log.Printf("sysinfo: %s", l)
+// LogSystemInfo gathers the snapshot independently of window and session
+// startup. Use this log's writer even if the global logger has been reset.
+func (l *AppLog) LogSystemInfo() {
+	logger := log.New(fileFirst{file: l, console: os.Stderr}, "", log.Ldate|log.Ltime|log.Lmicroseconds)
+	for _, line := range SystemInfo() {
+		logger.Printf("sysinfo: %s", line)
 	}
 }
 

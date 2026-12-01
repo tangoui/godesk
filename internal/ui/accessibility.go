@@ -88,7 +88,11 @@ func (m *Main) refreshAccessibility(c *ui.Context) {
 		m.accessibility.refresh(inject.HasPermission())
 		m.accessibility.next = now.Add(2 * time.Second)
 	}
-	c.WakeAt(m.accessibility.next)
+	// The window rechecks on focus and during normal rendering. Only the
+	// permission dialog needs to poll while the app is waiting for a grant.
+	if m.accessibility.open {
+		c.WakeAt(m.accessibility.next)
+	}
 }
 
 func (m *Main) permissions(c *ui.Context) {
