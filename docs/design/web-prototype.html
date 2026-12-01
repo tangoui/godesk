@@ -1,0 +1,480 @@
+<title>kkdesk 网页版</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: a long design board — each screen sits in a browser-window frame with a short caption beside it; tokens follow kkdesk's antd 6.7 baseline. */
+:root {
+  --bg: #eef1f5;
+  --layout: #f5f5f5;
+  --surface: #ffffff;
+  --surface-2: #fafafa;
+  --border: #d9d9d9;
+  --split: #f0f0f0;
+  --text: rgba(0, 0, 0, 0.88);
+  --text-2: rgba(0, 0, 0, 0.65);
+  --text-3: rgba(0, 0, 0, 0.45);
+  --primary: #1677ff;
+  --primary-hover: #4096ff;
+  --primary-bg: #e6f4ff;
+  --success: #52c41a;
+  --success-bg: #f6ffed;
+  --warning: #faad14;
+  --warning-bg: #fffbe6;
+  --error: #ff4d4f;
+  --error-bg: #fff2f0;
+  --chrome: #dfe3ea;
+  --chrome-2: #e9ecf1;
+  --hud: rgba(20, 24, 31, 0.86);
+  --hud-text: #f2f4f7;
+  --hud-dim: rgba(242, 244, 247, 0.6);
+  --screen-a: #2b5ea7;
+  --screen-b: #6a3fa0;
+  --shadow: 0 6px 16px 0 rgba(0,0,0,0.08), 0 3px 6px -4px rgba(0,0,0,0.12), 0 9px 28px 8px rgba(0,0,0,0.05);
+  --window-shadow: 0 24px 60px -12px rgba(15, 30, 60, 0.28);
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+  --display: "Space Grotesk", "Inter", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  --radius: 6px;
+  --radius-lg: 8px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0b0d10; --layout: #141414; --surface: #1f1f1f; --surface-2: #262626; --border: #424242; --split: #303030;
+  --text: rgba(255,255,255,0.85); --text-2: rgba(255,255,255,0.65); --text-3: rgba(255,255,255,0.45);
+  --primary: #1668dc; --primary-hover: #3c89e8; --primary-bg: #111a2c;
+  --success: #49aa19; --success-bg: #162312; --warning: #d89614; --warning-bg: #2b2111; --error: #dc4446; --error-bg: #2c1618;
+  --chrome: #2a2d33; --chrome-2: #23262b;
+  --shadow: 0 6px 16px 0 rgba(0,0,0,0.32), 0 3px 6px -4px rgba(0,0,0,0.48), 0 9px 28px 8px rgba(0,0,0,0.2);
+  --window-shadow: 0 24px 60px -12px rgba(0,0,0,0.7);
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0b0d10; --layout: #141414; --surface: #1f1f1f; --surface-2: #262626; --border: #424242; --split: #303030;
+  --text: rgba(255,255,255,0.85); --text-2: rgba(255,255,255,0.65); --text-3: rgba(255,255,255,0.45);
+  --primary: #1668dc; --primary-hover: #3c89e8; --primary-bg: #111a2c;
+  --success: #49aa19; --success-bg: #162312; --warning: #d89614; --warning-bg: #2b2111; --error: #dc4446; --error-bg: #2c1618;
+  --chrome: #2a2d33; --chrome-2: #23262b;
+  --shadow: 0 6px 16px 0 rgba(0,0,0,0.32), 0 3px 6px -4px rgba(0,0,0,0.48), 0 9px 28px 8px rgba(0,0,0,0.2);
+  --window-shadow: 0 24px 60px -12px rgba(0,0,0,0.7);
+  color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 14px; line-height: 1.6; }
+.page { max-width: 1240px; margin: 0 auto; padding-block: 40px 80px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 56px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(28px, 4vw, 40px); }
+h2 { font-size: 22px; }
+h3 { font-size: 16px; }
+p { margin: 0; }
+.eyebrow { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--primary); font-weight: 600; }
+.lead { color: var(--text-2); max-width: 68ch; font-size: 15px; }
+code, .mono { font-family: var(--mono); font-size: 0.92em; }
+
+/* intro */
+.intro { display: flex; flex-direction: column; gap: 14px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 8px; }
+.fact { background: var(--surface); border: 1px solid var(--split); border-radius: var(--radius-lg); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.fact b { font-family: var(--display); font-size: 15px; }
+.fact span { color: var(--text-2); font-size: 13px; }
+
+/* sections */
+.screen { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
+.screen.wide { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 960px) { .screen { grid-template-columns: minmax(0, 1fr); } }
+.note { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.note .num { font-family: var(--mono); color: var(--text-3); font-size: 12px; }
+.note p, .note li { color: var(--text-2); font-size: 13.5px; }
+.note ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+
+/* browser frame */
+.browser { background: var(--surface); border-radius: 10px; box-shadow: var(--window-shadow); overflow: hidden; border: 1px solid var(--split); min-width: 0; }
+.chrome { background: var(--chrome); display: flex; align-items: center; gap: 10px; padding: 9px 12px; }
+.dots { display: flex; gap: 6px; flex: none; }
+.dots i { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; display: block; }
+.dots i:nth-child(2) { background: #febc2e; } .dots i:nth-child(3) { background: #28c840; }
+.url { flex: 1; min-width: 0; background: var(--chrome-2); border-radius: 6px; padding: 4px 10px; font-family: var(--mono); font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.url .lock { color: var(--success); margin-right: 6px; }
+.url .warn { color: var(--warning); margin-right: 6px; }
+.viewport { background: var(--layout); position: relative; }
+
+/* common controls */
+.card { background: var(--surface); border: 1px solid var(--split); border-radius: var(--radius-lg); padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.label { font-size: 13px; color: var(--text-2); }
+.input { border: 1px solid var(--border); border-radius: var(--radius); padding: 7px 11px; font-size: 15px; background: var(--surface); color: var(--text); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.input.focus { border-color: var(--primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 18%, transparent); }
+.input .ph { color: var(--text-3); }
+.hint { font-size: 12.5px; color: var(--text-3); }
+.seg { display: inline-flex; background: var(--layout); border-radius: var(--radius); padding: 2px; gap: 2px; }
+.seg span { padding: 4px 14px; border-radius: 4px; font-size: 13.5px; color: var(--text-2); }
+.seg span.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: var(--radius); padding: 5px 15px; font-size: 14px; font-family: inherit; }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn.block { width: 100%; padding: 9px; font-size: 15px; }
+.btn.danger { color: var(--error); border-color: var(--error); }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.tag { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 1px 8px; border-radius: 4px; background: var(--primary-bg); color: var(--primary); }
+.tag.ok { background: var(--success-bg); color: var(--success); }
+.tag.warn { background: var(--warning-bg); color: var(--warning); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); display: inline-block; flex: none; }
+.dot.off { background: var(--text-3); }
+
+/* screen 1: connect */
+.connect-wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; padding: 28px; }
+@media (max-width: 720px) { .connect-wrap { grid-template-columns: minmax(0, 1fr); padding: 16px; } }
+.brand { display: flex; align-items: center; gap: 10px; padding: 14px 28px 0; }
+.logo { width: 28px; height: 28px; border-radius: 7px; background: linear-gradient(135deg, var(--primary), var(--screen-b)); display: grid; place-items: center; color: #fff; font-weight: 700; font-family: var(--display); font-size: 14px; }
+.brand b { font-family: var(--display); font-size: 16px; }
+.brand .sp { flex: 1; }
+.dev { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--split); }
+.dev:last-child { border-bottom: 0; }
+.dev .os { width: 34px; height: 34px; border-radius: 8px; background: var(--layout); display: grid; place-items: center; color: var(--text-2); flex: none; }
+.dev .meta { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.dev .meta small { color: var(--text-3); font-family: var(--mono); font-size: 12px; }
+.idbox { background: var(--surface-2); border: 1px dashed var(--border); border-radius: var(--radius); padding: 10px 12px; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.idbox .mono { font-size: 15px; letter-spacing: 0.06em; }
+
+/* screen 2: verify dialog */
+.dim { position: relative; padding: 48px 16px; display: grid; place-items: center; background: color-mix(in srgb, var(--layout) 60%, #000 40%); }
+.dialog { background: var(--surface); border-radius: 10px; box-shadow: var(--shadow); width: min(440px, 100%); padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.code-big { font-family: var(--mono); font-size: 26px; letter-spacing: 0.12em; text-align: center; padding: 14px; border-radius: var(--radius); background: var(--primary-bg); color: var(--primary); }
+.dialog .row { justify-content: flex-end; }
+
+/* screen 3: session */
+.remote { aspect-ratio: 16 / 9; max-width: 100%; position: relative; background: linear-gradient(135deg, var(--screen-a), var(--screen-b)); overflow: hidden; }
+.remote .win { position: absolute; left: 12%; top: 18%; width: 46%; height: 52%; background: rgba(255,255,255,0.92); border-radius: 8px; box-shadow: 0 18px 40px -10px rgba(0,0,0,0.45); }
+.remote .win::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 22px; background: rgba(0,0,0,0.06); border-radius: 8px 8px 0 0; }
+.remote .win2 { left: 52%; top: 34%; width: 34%; height: 44%; background: rgba(30,32,38,0.9); }
+.remote .win2::before { background: rgba(255,255,255,0.08); }
+.remote .dock { position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); width: 40%; height: 7%; border-radius: 10px; background: rgba(255,255,255,0.28); }
+.remote .cursor { position: absolute; left: 41%; top: 47%; width: 0; height: 0; border-left: 7px solid #fff; border-right: 7px solid transparent; border-bottom: 12px solid transparent; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.6)); transform: rotate(-8deg); }
+.hud { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); background: var(--hud); color: var(--hud-text); border-radius: 10px; display: flex; align-items: center; gap: 2px; padding: 4px; box-shadow: 0 8px 24px rgba(0,0,0,0.3); max-width: calc(100% - 20px); overflow-x: auto; }
+.hud .it { display: flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 7px; font-size: 12.5px; white-space: nowrap; color: var(--hud-text); }
+.hud .it.on { background: rgba(255,255,255,0.14); }
+.hud .sep { width: 1px; align-self: stretch; background: rgba(255,255,255,0.16); margin: 4px 3px; }
+.hud .stat { color: var(--hud-dim); font-family: var(--mono); font-size: 11.5px; }
+.hud .end { color: #ff8a8a; }
+.hud svg { width: 15px; height: 15px; flex: none; }
+.toast { position: absolute; right: 12px; bottom: 12px; background: var(--hud); color: var(--hud-text); border-radius: 8px; padding: 8px 12px; font-size: 12.5px; max-width: 60%; }
+
+/* screen 4: panels */
+.panel-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 340px; min-height: 360px; }
+@media (max-width: 720px) { .panel-wrap { grid-template-columns: minmax(0, 1fr); } }
+.panel-wrap .remote { aspect-ratio: auto; min-height: 220px; }
+.side { background: var(--surface); border-left: 1px solid var(--split); display: flex; flex-direction: column; min-width: 0; }
+.side .tabs { display: flex; border-bottom: 1px solid var(--split); }
+.side .tabs span { padding: 10px 16px; font-size: 13.5px; color: var(--text-2); border-bottom: 2px solid transparent; }
+.side .tabs span.on { color: var(--primary); border-bottom-color: var(--primary); }
+.side .body { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+.drop { border: 1px dashed var(--border); border-radius: var(--radius); padding: 16px; text-align: center; color: var(--text-3); font-size: 13px; }
+.xfer { display: flex; flex-direction: column; gap: 6px; }
+.xfer .top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.xfer .top span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xfer .top span:last-child { color: var(--text-3); font-variant-numeric: tabular-nums; flex: none; }
+.bar { height: 4px; border-radius: 2px; background: var(--split); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--primary); }
+.clip { background: var(--surface-2); border: 1px solid var(--split); border-radius: var(--radius); padding: 10px 12px; font-size: 13px; color: var(--text-2); }
+
+/* screen 5: host settings */
+.settings { display: grid; grid-template-columns: 180px minmax(0, 1fr); min-height: 380px; }
+@media (max-width: 720px) { .settings { grid-template-columns: minmax(0, 1fr); } .settings .nav { display: none; } }
+.settings .nav { background: var(--surface-2); border-right: 1px solid var(--split); padding: 12px 8px; display: flex; flex-direction: column; gap: 2px; }
+.settings .nav span { padding: 7px 12px; border-radius: var(--radius); color: var(--text-2); font-size: 13.5px; }
+.settings .nav span.on { background: var(--primary-bg); color: var(--primary); }
+.settings .content { padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; }
+.setrow { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: start; padding-bottom: 16px; border-bottom: 1px solid var(--split); }
+.setrow:last-child { border-bottom: 0; }
+@media (max-width: 560px) { .setrow { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
+.setrow > b { font-weight: 500; font-size: 14px; }
+.setrow .ctl { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.switch { width: 40px; height: 22px; border-radius: 11px; background: var(--border); position: relative; flex: none; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+.switch.on { background: var(--primary); }
+.switch.on::after { left: 20px; }
+.addr { font-family: var(--mono); font-size: 13px; background: var(--surface-2); border: 1px solid var(--split); border-radius: var(--radius); padding: 6px 10px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+/* screen 6: phone */
+.phones { display: flex; gap: 28px; flex-wrap: wrap; justify-content: center; }
+.phone { width: 260px; max-width: 100%; border-radius: 34px; background: #111; padding: 10px; box-shadow: var(--window-shadow); }
+.phone .scr { border-radius: 26px; overflow: hidden; background: var(--layout); height: 520px; display: flex; flex-direction: column; }
+.phone .bar-top { height: 34px; flex: none; }
+.phone .url { margin: 0 10px 8px; flex: none; }
+.phone .remote { aspect-ratio: auto; flex: 1; }
+.phone .keys { background: var(--hud); display: flex; justify-content: space-around; padding: 8px 4px 14px; flex: none; }
+.phone .keys span { color: var(--hud-text); font-size: 11.5px; padding: 4px 6px; border-radius: 5px; background: rgba(255,255,255,0.1); }
+.phone .card { margin: 10px; padding: 16px; gap: 12px; }
+
+/* architecture */
+.arch { background: var(--surface); border: 1px solid var(--split); border-radius: var(--radius-lg); padding: 20px; overflow-x: auto; }
+.arch svg { display: block; min-width: 760px; width: 100%; height: auto; }
+.arch text { font-family: var(--font); fill: var(--text); font-size: 13px; }
+.arch .sub { fill: var(--text-3); font-size: 11.5px; }
+.arch .box { fill: var(--surface-2); stroke: var(--border); }
+.arch .box.hl { fill: var(--primary-bg); stroke: var(--primary); }
+.arch .ln { stroke: var(--text-3); stroke-width: 1.5; fill: none; }
+.arch .ln.media { stroke: var(--primary); stroke-width: 2.5; }
+.arch .ln.dash { stroke-dasharray: 5 4; }
+.arch .lbl { fill: var(--text-2); font-size: 11.5px; }
+
+.matrix { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 620px; }
+.matrix-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--split); border-radius: var(--radius-lg); }
+.matrix th, .matrix td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--split); vertical-align: top; }
+.matrix th { font-weight: 600; color: var(--text-2); background: var(--surface-2); font-size: 12.5px; }
+.matrix tr:last-child td { border-bottom: 0; }
+.y { color: var(--success); } .p { color: var(--warning); } .n { color: var(--text-3); }
+footer { color: var(--text-3); font-size: 12.5px; }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+
+<div class="page">
+
+<section class="intro">
+  <span class="eyebrow">设计稿 · 2026-12-01 · 待确认</span>
+  <h1>kkdesk 网页版控制端</h1>
+  <p class="lead">在任何一台电脑或平板的浏览器里控制装了 kkdesk 的电脑，不用安装客户端。视频、键鼠、剪贴板和文件都沿用现有的 WebRTC 会话，连接认证照用 v2。第一期做跨网（自托管服务端提供网页），第二期在被控端提供可选的局域网网页入口。</p>
+  <div class="facts">
+    <div class="fact"><b>入口</b><span>第一期：<span class="mono">https://你的服务端/</span>，设备码 + 密码<br>第二期：<span class="mono">http://被控IP:21119/</span>，默认关闭</span></div>
+    <div class="fact"><b>浏览器</b><span>Chrome / Edge 110+、Safari 16.4+、Firefox 115+；手机和平板浏览器可用</span></div>
+    <div class="fact"><b>功能</b><span>远程控制、仅查看、剪贴板、传文件、画质、全屏和键盘锁定</span></div>
+    <div class="fact"><b>不做</b><span>被控（网页不能共享本机屏幕给别人控制）、锁屏远控解锁、隐私屏开关</span></div>
+  </div>
+</section>
+
+<!-- 1 connect -->
+<section class="screen">
+  <div class="browser">
+    <div class="chrome"><div class="dots"><i></i><i></i><i></i></div><div class="url"><span class="lock">●</span>https://kk.example.com/</div></div>
+    <div class="viewport">
+      <div class="brand"><div class="logo">kk</div><b>kkdesk 网页版</b><span class="sp"></span><span class="tag ok"><span class="dot"></span>已连接服务端</span></div>
+      <div class="connect-wrap">
+        <div class="card">
+          <h3>控制其他电脑</h3>
+          <div class="field"><span class="label">对方设备码</span><div class="input focus"><span class="mono">KD-7Q3MXR2FJ9AB</span></div><span class="hint">在被控电脑 kkdesk 的「连接」页复制「本机跨网设备码」。设备码由对方的身份公钥算出，网页会核对两者一致。</span></div>
+          <div class="field"><span class="label">密码</span><div class="input"><span class="mono">••••••</span><span class="ph">临时密码或固定密码</span></div></div>
+          <div class="row"><span class="label">连接方式</span><div class="seg"><span class="on">远程控制</span><span>仅查看</span><span>传文件</span></div></div>
+          <button class="btn primary block" type="button">连接</button>
+        </div>
+        <div class="card">
+          <h3>最近连接</h3>
+          <div>
+            <div class="dev"><div class="os">⌘</div><div class="meta"><b>Mac mini（书房）</b><small>KD-7Q3MXR2FJ9AB</small></div><span class="dot"></span></div>
+            <div class="dev"><div class="os">⊞</div><div class="meta"><b>办公室 Windows</b><small>KD-H4N8WZT61CQE</small></div><span class="dot off"></span></div>
+          </div>
+          <div class="field"><span class="label">本浏览器的身份码</span><div class="idbox"><span class="mono">K7QF-29XM</span><button class="btn" type="button">清除</button></div><span class="hint">只保存在这个浏览器里，用来让被控端认出你。在公用电脑上用完请清除。</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="note">
+    <span class="num">01 · 连接页</span>
+    <h2>和桌面版一样的连接表单</h2>
+    <ul>
+      <li>网页由自托管的 <span class="mono">kkdesk-server</span> 用 HTTPS 提供，页面和信令同源，不需要额外配置跨域。</li>
+      <li>没有局域网地址这一项：浏览器不能直连 TCP 端口，局域网放到第二期。</li>
+      <li>服务端必须用正规 CA 证书（例如 Let&#39;s Encrypt），浏览器不认自签证书的公钥固定。</li>
+      <li>最近连接只存在本浏览器（IndexedDB），不上传服务端。</li>
+      <li>「本浏览器的身份码」对应桌面版的控制端身份，公用电脑上一键清除。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 2 waiting -->
+<section class="screen">
+  <div class="browser">
+    <div class="chrome"><div class="dots"><i></i><i></i><i></i></div><div class="url"><span class="lock">●</span>https://kk.example.com/</div></div>
+    <div class="dim">
+      <div class="dialog">
+        <h3>等待对方允许</h3>
+        <div class="code-big">KD-7Q3MXR2FJ9AB</div>
+        <div class="row" style="justify-content:flex-start"><span class="tag ok">✓ 身份已核对</span><span class="tag ok">✓ 密码正确</span><span class="tag">对方电脑确认中…</span></div>
+        <p class="hint">对方电脑上会弹出「网页版 · Chrome · macOS 请求控制本机」，对方点允许后自动进入。</p>
+        <div class="row"><button class="btn" type="button">取消</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="note">
+    <span class="num">02 · 连接中</span>
+    <h2>每一步都告诉用户卡在哪</h2>
+    <p>跨网时设备码本身就由对方身份公钥算出，网页校验应答签名和设备码一致即可，不需要人工核对。密码只在 WebRTC 加密通道里证明，连续输错同样会被被控端暂停。</p>
+    <p>网页版没有「无需确认」：被控端每次都弹窗，来源标为网页版。第二期局域网入口按地址连接，第一次连接时才需要人工核对设备码，规则同桌面版。</p>
+  </div>
+</section>
+
+<!-- 3 session -->
+<section class="screen wide">
+  <div class="browser">
+    <div class="chrome"><div class="dots"><i></i><i></i><i></i></div><div class="url"><span class="lock">●</span>https://kk.example.com/s/KD-7Q3MXR2FJ9AB</div></div>
+    <div class="remote">
+      <div class="win"></div><div class="win win2"></div><div class="dock"></div><div class="cursor"></div>
+      <div class="hud" role="toolbar" aria-label="会话工具栏">
+        <span class="it"><span class="dot"></span><span class="stat">直连 · 28 ms · 60 fps</span></span>
+        <span class="sep"></span>
+        <span class="it on"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 3h12v8H2zM6 14h4M8 11v3"/></svg>控制</span>
+        <span class="it"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 8h10M8 3v10"/></svg>画质 自动</span>
+        <span class="it"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="4" width="12" height="8" rx="1"/><path d="M5 7h1M8 7h1M11 7h0M5 9.5h6"/></svg>键盘锁定</span>
+        <span class="it"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 6V3h3M13 6V3h-3M3 10v3h3M13 10v3h-3"/></svg>全屏</span>
+        <span class="it">Ctrl+Alt+Del</span>
+        <span class="sep"></span>
+        <span class="it"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="4" y="3" width="8" height="11" rx="1"/><path d="M6 3V2h4v1"/></svg>剪贴板</span>
+        <span class="it"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 2h6l4 4v8H3z M9 2v4h4"/></svg>文件</span>
+        <span class="sep"></span>
+        <span class="it end">断开</span>
+      </div>
+      <div class="toast">已锁定键盘：Cmd+Tab、Win 键会发给远端。按住 Esc 2 秒退出。</div>
+    </div>
+  </div>
+  <div class="note">
+    <span class="num">03 · 远程会话</span>
+    <h2>画面铺满窗口，工具栏浮在顶部中间</h2>
+    <ul>
+      <li>视频用浏览器原生 <span class="mono">&lt;video&gt;</span> 播放 WebRTC 流，H.264 由浏览器硬件解码。鼠标移到顶部才显示工具栏，3 秒后收起。</li>
+      <li>远程光标形状同步成网页上的 CSS 光标；本地光标隐藏，避免双光标。</li>
+      <li>「键盘锁定」用 Keyboard Lock API（Chrome、Edge 全屏时）把系统快捷键交给远端；Safari、Firefox 隐藏这个按钮，改为工具栏里的组合键菜单。</li>
+      <li>状态区显示直连/中继、延迟和帧率，与桌面版控制中心的口径一致。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 4 panels -->
+<section class="screen">
+  <div class="browser">
+    <div class="chrome"><div class="dots"><i></i><i></i><i></i></div><div class="url"><span class="lock">●</span>https://kk.example.com/s/KD-7Q3MXR2FJ9AB</div></div>
+    <div class="panel-wrap">
+      <div class="remote"><div class="win"></div><div class="dock"></div></div>
+      <div class="side">
+        <div class="tabs"><span class="on">文件</span><span>剪贴板</span></div>
+        <div class="body">
+          <div class="row" style="justify-content:space-between"><span class="label mono">~/Documents/报价</span><button class="btn" type="button">上一级</button></div>
+          <div class="drop">把文件拖到这里上传到对方电脑，或 <span style="color:var(--primary)">选择文件</span></div>
+          <div class="xfer"><div class="top"><span>↑ 合同-终版.pdf</span><span>2.4 / 3.1 MB</span></div><div class="bar"><i style="width:77%"></i></div></div>
+          <div class="xfer"><div class="top"><span>↓ 报价单-12月.xlsx</span><span>已完成</span></div><div class="bar"><i style="width:100%;background:var(--success)"></i></div></div>
+          <div class="label">剪贴板（对方最近复制）</div>
+          <div class="clip">kkdesk 0.1.0 发布说明已更新，请查收。</div>
+          <div class="row"><button class="btn" type="button">复制到本机</button><button class="btn" type="button">粘贴到对方</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="note">
+    <span class="num">04 · 文件与剪贴板</span>
+    <h2>侧边面板，不挡住画面中间</h2>
+    <ul>
+      <li>传文件复用现有 <span class="mono">files</span> 数据通道：下载用浏览器流式保存，大文件不占满内存；上传支持拖放。</li>
+      <li>剪贴板只同步文字。HTTPS 页面里点「复制到本机」写入系统剪贴板；对方→本机不会自动读写，避免浏览器反复弹权限。</li>
+      <li>本机按 Ctrl/Cmd+V 时，网页从粘贴事件拿到文字后发给对方再粘贴，不需要读剪贴板权限。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 5 host settings -->
+<section class="screen">
+  <div class="browser">
+    <div class="chrome"><div class="dots"><i></i><i></i><i></i></div><div class="url">kkdesk · 设置</div></div>
+    <div class="settings">
+      <div class="nav"><span>通用</span><span>画质</span><span class="on">安全</span><span>跨网服务</span><span>手机</span></div>
+      <div class="content">
+        <h3>网页版</h3>
+        <div class="setrow"><b>允许网页版连接</b><div class="ctl"><div class="row"><span class="switch on"></span><span>允许</span></div><span class="hint">关闭后，浏览器无法通过跨网设备码连接本机；桌面版和手机不受影响。</span></div></div>
+        <div class="setrow"><b>局域网网页入口</b><div class="ctl"><div class="row"><span class="switch"></span><span>关闭</span><span class="tag warn">第二期</span></div><div class="addr"><span>http://192.168.3.37:21119/</span><span class="hint">打开后可用</span></div><span class="hint">在同一网络的浏览器里直接打开这个地址连接本机。用的是 http，浏览器不会提供剪贴板读取，只建议在家里或公司内网打开。</span></div></div>
+        <div class="setrow"><b>连接确认</b><div class="ctl"><span>网页版每次连接都要在本机点允许，不能设为免确认。</span><span class="hint">浏览器里的身份密钥没有手机 App 那样的生物识别保护。</span></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="note">
+    <span class="num">05 · 被控端设置</span>
+    <h2>网页版放在「安全」页统一管理</h2>
+    <ul>
+      <li>默认允许跨网网页连接（仍需密码 + 本机确认），可一键关闭。</li>
+      <li>局域网网页入口默认关闭，打开后才监听新端口，并显示可直接复制的地址。</li>
+      <li>打开后被控端在跨网服务上登记「接受网页连接」，服务端只让登记过的电脑接受浏览器加入。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 6 phone -->
+<section class="screen">
+  <div class="phones">
+    <div class="phone"><div class="scr">
+      <div class="bar-top"></div>
+      <div class="url"><span class="lock">●</span>kk.example.com</div>
+      <div class="card">
+        <h3>控制其他电脑</h3>
+        <div class="field"><span class="label">对方设备码</span><div class="input"><span class="mono">KD-7Q3MXR2FJ9AB</span></div></div>
+        <div class="field"><span class="label">密码</span><div class="input"><span class="mono">••••••</span></div></div>
+        <button class="btn primary block" type="button">连接</button>
+        <span class="hint">经常用手机控制，建议安装 kkdesk App，支持扫码配对和 Face ID 免确认。</span>
+      </div>
+    </div></div>
+    <div class="phone"><div class="scr">
+      <div class="bar-top"></div>
+      <div class="remote"><div class="win" style="left:8%;width:70%"></div><div class="cursor" style="left:50%"></div></div>
+      <div class="keys"><span>键盘</span><span>触控板</span><span>右键</span><span>Esc</span><span>更多</span></div>
+    </div></div>
+  </div>
+  <div class="note">
+    <span class="num">06 · 手机和平板浏览器</span>
+    <h2>窄屏自动切换为触控布局</h2>
+    <ul>
+      <li>宽度小于 760 px 时工具栏收到底部，默认触控板模式（单指移动、轻点左键、双指右键和滚动），手势规则与手机 App 一致。</li>
+      <li>「键盘」按钮弹出系统键盘；常用功能键放在底栏。</li>
+      <li>连接页提示安装 App：网页版没有扫码配对和生物识别免确认。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="intro" id="arch">
+  <span class="eyebrow">架构</span>
+  <h2>网页版复用的部分与新增的部分</h2>
+  <div class="arch">
+    <svg viewBox="0 0 960 330" role="img" aria-label="网页版连接架构">
+      <rect class="box hl" x="20" y="40" width="230" height="110" rx="8"/>
+      <text x="38" y="70">浏览器（网页版）</text>
+      <text class="sub" x="38" y="92">TypeScript 协议实现（新）</text>
+      <text class="sub" x="38" y="110">&lt;video&gt; 播放 · 数据通道</text>
+      <text class="sub" x="38" y="128">IndexedDB 身份与最近连接</text>
+
+      <rect class="box" x="365" y="20" width="230" height="150" rx="8"/>
+      <text x="383" y="50">kkdesk-server</text>
+      <text class="sub" x="383" y="72">HTTPS 托管网页（新）</text>
+      <text class="sub" x="383" y="90">WebSocket 信令：设备码（复用）</text>
+      <text class="sub" x="383" y="108">TURN 中继（复用）</text>
+      <text class="sub" x="383" y="126">浏览器加入接口与限流（新）</text>
+      <text class="sub" x="383" y="144">需要 CA 证书（新要求）</text>
+
+      <rect class="box" x="710" y="40" width="230" height="110" rx="8"/>
+      <text x="728" y="70">被控电脑 kkdesk</text>
+      <text class="sub" x="728" y="92">pion WebRTC 会话（复用）</text>
+      <text class="sub" x="728" y="110">登记接受网页、标注来源（新）</text>
+      <text class="sub" x="728" y="128">局域网网页入口（第二期）</text>
+
+      <path class="ln" d="M250 80 H365"/>
+      <text class="lbl" x="262" y="72">wss 信令</text>
+      <path class="ln" d="M595 80 H710"/>
+      <text class="lbl" x="607" y="72">wss 信令</text>
+
+      <path class="ln media" d="M135 150 V250 H825 V150"/>
+      <text class="lbl" x="380" y="242">WebRTC 视频 + 数据通道（直连，打不通走 TURN）</text>
+
+      <path class="ln dash" d="M825 150 V300 H135 V250"/>
+      <text class="lbl" x="330" y="295">第二期：同一局域网时浏览器直接打开被控端的网页入口</text>
+    </svg>
+  </div>
+</section>
+
+<section class="intro">
+  <span class="eyebrow">浏览器差异</span>
+  <h2>各浏览器能做到的程度</h2>
+  <div class="matrix-wrap">
+    <table class="matrix">
+      <thead><tr><th>能力</th><th>Chrome / Edge</th><th>Safari</th><th>Firefox</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>H.264 硬件解码</td><td class="y">支持</td><td class="y">支持</td><td class="y">支持</td><td>被控端已是 Constrained Baseline</td></tr>
+        <tr><td>拦截系统快捷键</td><td class="y">全屏 + 键盘锁定</td><td class="n">不支持</td><td class="n">不支持</td><td>不支持时用组合键菜单</td></tr>
+        <tr><td>写入剪贴板</td><td class="y">支持</td><td class="y">点击时支持</td><td class="y">支持</td><td>需要 HTTPS（第一期满足）</td></tr>
+        <tr><td>读取剪贴板</td><td class="p">弹权限</td><td class="p">每次确认</td><td class="n">不支持</td><td>改用粘贴事件，不主动读</td></tr>
+        <tr><td>大文件下载</td><td class="y">流式保存</td><td class="p">内存缓冲</td><td class="p">内存缓冲</td><td>Safari/Firefox 单文件建议 2 GB 内</td></tr>
+        <tr><td>局域网 http 入口</td><td class="p">可用，无剪贴板读</td><td class="p">同左</td><td class="p">同左</td><td>签名校验改用 JS 加密库</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>kkdesk 网页版设计稿 · 配套设计文档见仓库 docs/superpowers/specs/2026-12-01-web-controller-design.md</footer>
+</div>
