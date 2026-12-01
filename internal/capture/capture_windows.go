@@ -192,7 +192,7 @@ func (s *winSession) run() {
 	}
 	defer ready(errors.New("capture: stopped during start"))
 
-	var lastDeliver time.Time
+	var lastDeliver, lastImageArrival time.Time
 	attempt := 0
 	errLogs := 0
 	for !s.closed.Load() {
@@ -228,8 +228,10 @@ func (s *winSession) run() {
 			continue
 		}
 
-		interval := minFrameInterval(int(s.fps.Load()))
-		if wait := time.Until(lastDeliver.Add(interval)); wait > 0 {
+		interval := dxgiFrameInterval(int(s.fps.Load()), int(st.info.refreshNum), int(st.info.refreshDen))
+		// Count the copy, conversion and callback toward the interval. Starting
+		// the clock after they finish can miss the next display refresh.
+		if wait := time.Until(lastImageArrival.Add(interval)); wait > 0 {
 			if !s.sleep(wait) {
 				return
 			}
@@ -245,6 +247,7 @@ func (s *winSession) run() {
 		switch {
 		case r == C.MMCAP_FRAME:
 			arrival := s.wall(int64(f.arrivalQpc))
+			lastImageArrival = arrival
 			capNs, late := presentCaptureNs(qpcToNs(int64(f.presentQpc), s.qpf), qpcToNs(int64(f.arrivalQpc), s.qpf))
 			if late {
 				s.late.Add(1)

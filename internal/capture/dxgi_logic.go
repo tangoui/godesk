@@ -41,6 +41,19 @@ func rotatedSize(w, h, rotation int) (int, int) {
 	return w, h
 }
 
+// dxgiFrameInterval leaves room for vsync and timer jitter when the display
+// itself limits the frame rate. On faster displays (or without refresh
+// information), use the full interval to enforce the requested cap.
+func dxgiFrameInterval(fps, refreshNum, refreshDen int) time.Duration {
+	if refreshNum > 0 && refreshDen > 0 {
+		refresh := float64(refreshNum) / float64(refreshDen)
+		if refresh <= float64(fps)+0.5 {
+			return minFrameInterval(fps)
+		}
+	}
+	return time.Second / time.Duration(fps)
+}
+
 // acquireTimeoutMs converts the frame interval to the AcquireNextFrame
 // timeout in milliseconds, rounded up, at least 1 and at most 1000 (the
 // capture loop checks for Close between calls).

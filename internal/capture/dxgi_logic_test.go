@@ -51,6 +51,28 @@ func TestAcquireTimeoutMs(t *testing.T) {
 	}
 }
 
+func TestDXGIFrameInterval(t *testing.T) {
+	cases := []struct {
+		name            string
+		fps, refreshNum int
+		refreshDen      int
+		want            time.Duration
+	}{
+		{"60 Hz with a small refresh tolerance", 60, 60001, 1000, 15 * time.Millisecond},
+		{"59.94 Hz at 60 fps", 60, 60000, 1001, 15 * time.Millisecond},
+		{"144 Hz at 60 fps", 60, 144, 1, 16_666_666 * time.Nanosecond},
+		{"60 Hz at 30 fps", 30, 60, 1, 33_333_333 * time.Nanosecond},
+		{"unknown refresh", 60, 0, 0, 16_666_666 * time.Nanosecond},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			if got := dxgiFrameInterval(c.fps, c.refreshNum, c.refreshDen); got != c.want {
+				t.Errorf("frame interval = %v, want %v", got, c.want)
+			}
+		})
+	}
+}
+
 func TestQPCToNs(t *testing.T) {
 	cases := []struct {
 		qpc, freq int64
