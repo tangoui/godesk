@@ -206,6 +206,29 @@ func TestSeparateWebListenerSharesPinnedRegistrations(t *testing.T) {
 	}
 }
 
+func TestWebACMERequiresWritableCache(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "file")
+	if err := os.WriteFile(path, nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	cfg := serverConfig{WebACME: "desk.example.com", WebACMECache: path}
+	if _, _, err := webTLS(cfg); err == nil {
+		t.Fatal("web ACME accepted a file as its cache directory")
+	}
+	cfg.WebACMECache = filepath.Join(dir, "cache")
+	config, matchesHost, err := webTLS(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !matchesHost("DESK.example.com") || matchesHost("other.example.com") || !slices.Contains(config.NextProtos, "acme-tls/1") {
+		t.Fatalf("expected the requested host and TLS-ALPN-01 support")
+	}
+	if info, err := os.Stat(cfg.WebACMECache); err != nil || !info.IsDir() {
+		t.Fatalf("web ACME cache was not created: %v", err)
+	}
+}
+
 func webTestCertificate(t *testing.T) (cert, key string, roots *x509.CertPool) {
 	t.Helper()
 	caKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)

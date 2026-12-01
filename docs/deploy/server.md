@@ -134,7 +134,7 @@ sudo bash install-server.sh desk.example.com 203.0.113.10 --binary ./kkdesk-serv
 
 ## 网页版
 
-使用包含网页版的 `kkdesk-server` 二进制。域名安装可通过 `--binary ./kkdesk-server` 指定该二进制。服务器使用 `-tls-cert` 和 `-tls-key` 时，浏览器可从 HTTPS 首页打开控制端。只配置 `-tls-identity` 时，启动日志会说明网页入口关闭。
+使用包含网页版的 `kkdesk-server` 二进制。域名安装可通过 `--binary ./kkdesk-server` 指定该二进制。主入口使用 `-tls-cert/-tls-key` 或 `-acme` 时，浏览器直接访问同一 HTTPS 地址的首页。
 
 也可以让服务自动管理 Let's Encrypt 证书。将域名 A 记录指向服务器，确保公网 TCP 443 可访问，并将 ACME 目录放在服务可写的持久目录。服务使用 TLS-ALPN-01 验证域名。
 
@@ -145,7 +145,61 @@ kkdesk-server -acme desk.example.com -acme-cache /var/lib/kkdesk-server/acme \
 
 配置中可加 `"web-token": "独立的网页访问口令"`，浏览器会在连接时要求填写。服务密钥 `KKDESK_SERVER_TOKEN` 仍用于被控端登记。网页只能连接已登记并允许网页版接入的电脑，服务按连接来源 IP 限制尝试频率和并发数。
 
-网页客户端会接收 UDP、TCP 和 TLS 的 TURN 地址。TCP 默认与 TURN UDP 使用相同端口，TLS 默认用 5349。默认 TCP 或 TLS 端口被占用时，服务会选择空闲端口并在日志打印实际地址。防火墙只允许出站 TCP 443 时，需要为 TURN 配置可访问的独立 443 监听地址及与之匹配的证书和域名。HTTPS 信令与 TURN TLS 使用各自的 TCP 监听地址。[网页版使用说明](../guide/web.md)
+主入口使用 CA 证书时，网页客户端会接收 UDP、TCP 和 TLS 的 TURN 地址。TCP 默认与 TURN UDP 使用相同端口，TLS 默认用 5349。默认 TCP 或 TLS 端口被占用时，服务会选择空闲端口并在日志打印实际地址。防火墙只允许出站 TCP 443 时，需要为 TURN 配置可访问的独立 443 监听地址及与之匹配的证书和域名。HTTPS 信令与 TURN TLS 使用各自的 TCP 监听地址。[网页版使用说明](../guide/web.md)
+
+### IP 公钥模式与 sslip.io
+
+可以给 `-tls-identity` 部署加一个独立的网页 HTTPS 入口。电脑和手机继续使用原来的 IP 地址、服务器公钥和服务密钥。浏览器使用网页域名，通过同一进程的设备登记表连接从 IP 入口上线的电脑。
+
+在云安全组和服务器防火墙放行 TCP 443，然后使用包含新参数的脚本和二进制。把示例 IP 换成服务器的公网 IPv4。
+
+```sh
+sudo bash install-server.sh --ip 203.0.113.10 --web auto --binary ./kkdesk-server
+```
+
+新装时脚本默认把 IP 信令放在 TCP 8443。升级脚本安装的服务时，`--web auto` 会在原有 `ExecStart` 后追加网页参数，并在重启后检查 IP 入口能否用原公钥访问。以后只换二进制时，可省略 `--web auto`，继续复用现有 unit、配置、私钥和密钥。通过 drop-in 自定义了 `ExecStart` 或使用其他位置的 unit 时，可按下文手工追加参数。
+
+#### 用 systemd 手工升级已有服务
+
+将新版二进制上传到服务器。以下示例沿用安装脚本的二进制路径和服务账号。
+
+```sh
+sudo install -m 0755 ./kkdesk-server /usr/local/bin/kkdesk-server.new
+sudo mv -f /usr/local/bin/kkdesk-server.new /usr/local/bin/kkdesk-server
+sudo install -d -m 0700 -o kkdesk-server -g kkdesk-server /var/lib/kkdesk-server/web-acme
+sudo systemctl cat kkdesk-server.service
+sudo systemctl edit kkdesk-server.service
+```
+
+在 drop-in 中先用空的 `ExecStart=` 清除继承的命令，再复制原来生效的整条 `ExecStart`，末尾加上以下参数。服务账号、二进制路径或状态目录自定义过时，沿用现有值，并确保网页证书缓存可由服务账号写入。绑定 TCP 443 的非 root 服务需要 `CAP_NET_BIND_SERVICE`，安装脚本已配置。
+
+```ini
+[Service]
+ExecStart=
+ExecStart=/usr/local/bin/kkdesk-server -config /etc/kkdesk-server/server.json -listen :8443 -tls-identity /var/lib/kkdesk-server/tls-identity.pem -turn-public-ip 203.0.113.10 -turn-host 203.0.113.10 -turn-tls-listen :5349 -web-listen :443 -web-acme auto -web-acme-cache /var/lib/kkdesk-server/web-acme
+```
+
+```sh
+sudo systemctl daemon-reload
+sudo systemctl restart kkdesk-server.service
+sudo journalctl -u kkdesk-server.service -n 30 --no-pager
+curl -fsS https://203-0-113-10.sslip.io/healthz
+```
+
+`auto` 根据 `-turn-public-ip` 生成域名。首次访问会触发 Let's Encrypt 通过公网 TCP 443 进行 TLS-ALPN-01 验证，服务将账户和证书写入持久缓存。访问 `https://203-0-113-10.sslip.io/` 打开网页。
+
+sslip.io 是共享域名，可能遇到 Let's Encrypt 的签发频率限制。遇到限制时可用自己的域名替换 `-web-acme auto`，先将其 A 记录指向服务器。也可使用现成的 CA 证书，设置 `-web-tls-cert` 和 `-web-tls-key` 并省略 `-web-acme` 和 `-web-acme-cache`。网页地址须使用证书覆盖的主机名。
+
+| 端口 | 协议 | 用途 |
+|---|---|---|
+| 443 | TCP | 网页 HTTPS、浏览器信令、Let's Encrypt TLS-ALPN-01 |
+| 8443 或现有信令端口 | TCP | 电脑、手机的 IP 公钥信令 |
+| 3478 | UDP | STUN、TURN UDP，由 `-turn-listen` 指定 |
+| 3478 或已配置的 TCP 端口 | TCP | 网页和手机的 TURN TCP，由 `-turn-tcp-listen` 指定 |
+| 5349 或现有 TURN TLS 端口 | TCP | 已配置的 IP 公钥 TURN TLS，供电脑使用 |
+| 49160–49259 | UDP | 现有 TURN 中继端口范围 |
+
+网页入口签发的 ICE 配置包含 STUN、TURN UDP 和 TURN TCP。已有 IP 公钥 TURN TLS 继续供电脑使用。如果现有 IP 信令或 TURN 已经占用同一公网地址的 TCP 443，需要为网页监听安排独立的公网 TCP 443 地址，才能保留现有配置并使用 TLS-ALPN-01。
 
 ## 构建
 
@@ -180,6 +234,10 @@ export KKDESK_TURN_SECRET="$(openssl rand -hex 32)"    # 只留在服务器上
 | `-listen` | `127.0.0.1:8080` | 信令监听地址。对外服务一般用 `:443`。 |
 | `-acme` | | 通过公网上的 TCP 443 为该域名自动申请证书。 |
 | `-acme-cache` | `kkdesk-acme` | ACME 账户与证书缓存目录。 |
+| `-web-listen` | | `-tls-identity` 模式的独立网页 HTTPS 地址，例如 `:443`。 |
+| `-web-acme` | | 网页入口的 Let's Encrypt 域名。用 `auto` 从公网 IPv4 生成 sslip.io 域名。 |
+| `-web-acme-cache` | TLS 身份文件旁的 `kkdesk-web-acme` | 网页 ACME 账户与证书缓存目录。 |
+| `-web-tls-cert`、`-web-tls-key` | | 网页入口的 CA 证书链和私钥 PEM 文件，可代替网页 ACME。 |
 | `-web-token` | | 可选的网页访问口令。 |
 | `-tls-cert` | | TLS 证书（含证书链）的 PEM 文件。 |
 | `-tls-key` | | TLS 私钥的 PEM 文件。 |

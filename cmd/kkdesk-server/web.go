@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"os"
 	"strings"
 
 	"golang.org/x/crypto/acme/autocert"
@@ -17,6 +18,9 @@ import (
 
 func webTLS(cfg serverConfig) (*tls.Config, func(string) bool, error) {
 	if cfg.WebACME != "" {
+		if err := prepareWebACMECache(cfg.WebACMECache); err != nil {
+			return nil, nil, fmt.Errorf("prepare web ACME cache: %w", err)
+		}
 		matchesHost := func(host string) bool {
 			return strings.EqualFold(strings.TrimSuffix(host, "."), cfg.WebACME)
 		}
@@ -44,6 +48,18 @@ func webTLS(cfg serverConfig) (*tls.Config, func(string) bool, error) {
 	}
 	config := &tls.Config{MinVersion: tls.VersionTLS12, Certificates: []tls.Certificate{pair}}
 	return config, func(host string) bool { return leaf.VerifyHostname(host) == nil }, nil
+}
+
+func prepareWebACMECache(dir string) error {
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		return err
+	}
+	file, err := os.CreateTemp(dir, ".write-check-*")
+	if err != nil {
+		return err
+	}
+	closeErr := file.Close()
+	return errors.Join(closeErr, os.Remove(file.Name()))
 }
 
 func separateWebHandler(cfg serverConfig, broker *rendezvous.Server, matchesHost func(string) bool) http.Handler {
