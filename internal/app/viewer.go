@@ -328,7 +328,7 @@ func (v *Viewer) Connect(ctx context.Context) error {
 		v.end(msg)
 		return errors.New(msg)
 	}
-	v.rec = stats.NewRecorder(v.cfg.Log, "viewer", stats.ProcessCPU("VTDecoderXPCService", "WindowServer"))
+	v.rec = stats.NewSessionRecorder(v.cfg.Log, "viewer", stats.ProcessCPU("VTDecoderXPCService", "WindowServer"))
 	v.rec.Start()
 	v.mu.Lock()
 	if v.closing {

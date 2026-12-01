@@ -67,6 +67,16 @@ const (
 
 var stageNames = [...]string{"capture", "encoded", "sent", "received", "decoded", "enqueued", "presented"}
 
+var segmentNames = func() [len(stageNames)][len(stageNames)]string {
+	var names [len(stageNames)][len(stageNames)]string
+	for i, from := range stageNames {
+		for j := i + 1; j < len(stageNames); j++ {
+			names[i][j] = from + "_" + stageNames[j]
+		}
+	}
+	return names
+}()
+
 func (f FrameTimes) stages() [7]time.Time {
 	return [7]time.Time{f.Capture, f.Encoded, f.Sent, f.Received, f.Decoded, f.Enqueued, f.Presented}
 }
@@ -183,8 +193,8 @@ type Recorder struct {
 	seg      map[string][]time.Duration
 	allLat   []time.Duration
 	allSeg   map[string][]time.Duration
-	clock    *Clock // latest remote clock state, sticky
-	unsynced int    // this second's frames skipped as unsynced
+	clock    Clock // latest remote clock state, sticky
+	unsynced int   // this second's frames skipped as unsynced
 	total    totals
 	stop     chan struct{}
 	done     chan struct{}
@@ -235,6 +245,14 @@ func NewRecorder(w io.Writer, role string, cpu func() map[string]float64) *Recor
 	return newRecorderAt(w, role, cpu, time.Now())
 }
 
+// NewSessionRecorder maintains live aggregates and writes the same JSON Lines
+// when requested. Session history can be read from the log with Summary.
+func NewSessionRecorder(w io.Writer, role string, cpu func() map[string]float64) *Recorder {
+	r := NewRecorder(w, role, cpu)
+	r.maxSamples = 0
+	return r
+}
+
 func newRecorderAt(w io.Writer, role string, cpu func() map[string]float64, now time.Time) *Recorder {
 	return &Recorder{
 		w:          w,
@@ -255,7 +273,7 @@ func (r *Recorder) Frame(f FrameTimes) {
 	r.frames++
 	if f.Clock.Remote {
 		clk := f.Clock
-		r.clock = &clk
+		r.clock = clk
 		if !f.Capture.IsZero() {
 			if clk.Synced {
 				f.Capture = f.Capture.Add(-clk.Offset)
@@ -278,7 +296,7 @@ func (r *Recorder) Frame(f FrameTimes) {
 			continue
 		}
 		if prev >= 0 {
-			k := stageNames[prev] + "_" + stageNames[i]
+			k := segmentNames[prev][i]
 			d := t.Sub(st[prev])
 			r.seg[k] = append(r.seg[k], d)
 			if len(r.allSeg[k]) < r.maxSamples {
@@ -338,8 +356,8 @@ func (r *Recorder) Flush(now time.Time) (Second, error) {
 		CPU:           cpu,
 		ClockUnsynced: r.unsynced,
 	}
-	if r.clock != nil {
-		clk := *r.clock
+	if r.clock.Remote {
+		clk := r.clock
 		s.Clock = &clk
 	}
 	if elapsed > 0 {
@@ -360,12 +378,34 @@ func (r *Recorder) Flush(now time.Time) (Second, error) {
 		t.cpuSum[k] += v
 		t.cpuN[k]++
 	}
-	t.clock.add(s.Clock, s.ClockUnsynced)
+	if r.maxSamples > 0 {
+		t.clock.add(s.Clock, s.ClockUnsynced)
+	}
 	r.mu.Unlock()
 
 	slices.Sort(lat)
 	s.LatencyP50 = percentile(lat, 50)
 	s.LatencyP95 = percentile(lat, 95)
+	writeLog := r.w != io.Discard
+	var rawSegments map[string][]float64
+	if writeLog {
+		rawSegments = make(map[string][]float64, len(seg))
+	}
+	for name, samples := range seg {
+		if writeLog {
+			rawSegments[name] = msSlice(samples)
+		}
+		slices.Sort(samples)
+		s.Segments[name] = percentile(samples, 50)
+	}
+
+	r.mu.Lock()
+	r.lastSec = s
+	r.mu.Unlock()
+	if !writeLog {
+		return s, nil
+	}
+
 	l := line{
 		Time:          now,
 		Role:          s.Role,
@@ -378,7 +418,7 @@ func (r *Recorder) Flush(now time.Time) (Second, error) {
 		SegmentsMs:    map[string]float64{},
 		CPU:           cpu,
 		LatMs:         msSlice(lat),
-		SegSamplesMs:  map[string][]float64{},
+		SegSamplesMs:  rawSegments,
 		ClockUnsynced: s.ClockUnsynced,
 	}
 	if c := s.Clock; c != nil {
@@ -389,16 +429,9 @@ func (r *Recorder) Flush(now time.Time) (Second, error) {
 			l.ClockOffsetMs, l.ClockRTTMs = &off, &rtt
 		}
 	}
-	for k, v := range seg {
-		l.SegSamplesMs[k] = msSlice(v)
-		slices.Sort(v)
-		s.Segments[k] = percentile(v, 50)
-		l.SegmentsMs[k] = toMs(s.Segments[k])
+	for k, v := range s.Segments {
+		l.SegmentsMs[k] = toMs(v)
 	}
-
-	r.mu.Lock()
-	r.lastSec = s
-	r.mu.Unlock()
 
 	b, err := json.Marshal(l)
 	if err != nil {
@@ -410,7 +443,8 @@ func (r *Recorder) Flush(now time.Time) (Second, error) {
 }
 
 // Report aggregates everything flushed so far from memory (per-frame samples
-// are capped at DefaultMaxSamples). Frames not yet flushed are not included.
+// are capped at DefaultMaxSamples). With NewSessionRecorder, read the
+// historical latencies, segment percentiles and clock data with Summary.
 func (r *Recorder) Report() Report {
 	r.mu.Lock()
 	defer r.mu.Unlock()

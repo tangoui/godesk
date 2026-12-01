@@ -1161,7 +1161,7 @@ func (h *Host) stream(p *session.Peer, forceCtx context.Context) error {
 		return nil
 	default:
 	}
-	rec := stats.NewRecorder(h.cfg.Log, "host", hostCPU())
+	rec := stats.NewSessionRecorder(h.cfg.Log, "host", hostCPU())
 	rec.Start()
 	defer rec.Close()
 
