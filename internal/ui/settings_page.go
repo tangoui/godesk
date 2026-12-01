@@ -224,41 +224,15 @@ func (m *Main) securitySettings(c *ui.Context, f *ui.FormW, hs app.HostState) {
 	})
 	helpGap(c)
 	f.Item("允许被远程控制").Help("启动时是否开启被控；连接页的开关只改变本次运行。").Body(func() {
-		ui.Column(c, func() {
-			switchRow(c, &s.allow, "启动后允许其他电脑连接本机", func(on bool) {
-				m.update(c, func(st *config.Settings) { st.AllowRemote = on })
-				_ = m.o.Host.SetEnabled(on)
-			})
-			m.permissions(c)
-		}, layout.Gap(8))
-	})
-	helpGap(c)
-	f.Item("允许网页版连接").Help("允许通过跨网设备码连接。网页版每次连接都要在本机点允许。").Body(func() {
-		switchRow(c, &s.allowWeb, "允许跨网网页版连接", func(on bool) {
-			m.update(c, func(st *config.Settings) { st.AllowWeb = on })
-			m.o.Host.SetRemoteWeb(on)
+		switchRow(c, &s.allow, "启动后允许其他电脑连接本机", func(on bool) {
+			m.update(c, func(st *config.Settings) { st.AllowRemote = on })
+			_ = m.o.Host.SetEnabled(on)
 		})
 	})
-	helpGap(c)
-	f.Item("局域网网页入口").Help("开启后在局域网提供 HTTP 网页（TCP 21119）。请在可信内网使用。").Body(func() {
-		ui.Column(c, func() {
-			switchRow(c, &s.webLAN, "开启局域网网页入口", func(on bool) {
-				m.update(c, func(st *config.Settings) { st.WebLAN = on })
-				m.o.Host.SetWebLAN(on)
-			})
-			if hs.WebLANError != "" {
-				ui.Text(c, hs.WebLANError)
-			}
-			for _, address := range hs.WebLANAddresses {
-				ui.Row(c, func() {
-					ui.Text(c, address).Secondary()
-					if ui.Button(c, "复制地址").Clicked() {
-						copyText(c, address, "已复制地址")
-					}
-				}, layout.Gap(8), layout.Middle(), layout.WrapItems())
-			}
-		}, layout.Gap(8))
-	})
+	if runtime.GOOS == "darwin" {
+		helpGap(c)
+		f.Item("系统权限").Body(func() { m.permissions(c) })
+	}
 	helpGap(c)
 	f.Item("剪贴板同步").Help("同步纯文本。可以在连接确认或会话中为本次连接单独调整。").Body(func() {
 		switchRow(c, &s.sessionClipboard, "新会话默认允许剪贴板同步", func(on bool) {
@@ -369,6 +343,8 @@ func (m *Main) networkSettings(c *ui.Context, f *ui.FormW, hs app.HostState) {
 			}
 		}, layout.Gap(4), layout.Padding(insets(5, 0, 0, 0)))
 	})
+	helpGap(c)
+	m.webLANSetting(c, f, hs)
 }
 
 // applyPort saves the port and restarts the listener on it.
@@ -483,4 +459,39 @@ func settingsTheme(dark bool) *theme.Theme {
 		settingsThemes[i] = theme.AntDesign(opts...)
 	})
 	return settingsThemes[i]
+}
+
+// webRemoteSetting lets browsers reach this computer through the cross-network service.
+func (m *Main) webRemoteSetting(c *ui.Context, f *ui.FormW) {
+	s := &m.set
+	f.Item("允许网页版连接").Help("允许通过跨网设备码连接。网页版每次连接都要在本机点允许。").Body(func() {
+		switchRow(c, &s.allowWeb, "允许跨网网页版连接", func(on bool) {
+			m.update(c, func(st *config.Settings) { st.AllowWeb = on })
+			m.o.Host.SetRemoteWeb(on)
+		})
+	})
+}
+
+// webLANSetting serves the browser controller on this network.
+func (m *Main) webLANSetting(c *ui.Context, f *ui.FormW, hs app.HostState) {
+	s := &m.set
+	f.Item("局域网网页入口").Help("开启后在局域网提供 HTTP 网页（TCP 21119）。请在可信内网使用。").Body(func() {
+		ui.Column(c, func() {
+			switchRow(c, &s.webLAN, "开启局域网网页入口", func(on bool) {
+				m.update(c, func(st *config.Settings) { st.WebLAN = on })
+				m.o.Host.SetWebLAN(on)
+			})
+			if hs.WebLANError != "" {
+				ui.Text(c, hs.WebLANError)
+			}
+			for _, address := range hs.WebLANAddresses {
+				ui.Row(c, func() {
+					ui.Text(c, address).Secondary()
+					if ui.Button(c, "复制地址").Clicked() {
+						copyText(c, address, "已复制地址")
+					}
+				}, layout.Gap(8), layout.Middle(), layout.WrapItems())
+			}
+		}, layout.Gap(8))
+	})
 }

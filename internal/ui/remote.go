@@ -110,4 +110,6 @@ func (m *Main) remoteSettings(c *ui.Context, f *ui.FormW, hs app.HostState) {
 			}
 		}, layout.Gap(8), layout.Middle())
 	})
+	helpGap(c)
+	m.webRemoteSetting(c, f)
 }
