@@ -106,12 +106,21 @@ static SCContentFilter *captureFilter(CGDirectDisplayID displayID,
                                     SCDisplay **outDisplay, char **err) API_AVAILABLE(macos(12.3)) {
 	__block SCShareableContent *content = nil;
 	__block NSError *contentErr = nil;
+	BOOL plainDisplay = count == 0 && (excludeApp == NULL || excludeApp[0] == '\0');
 	dispatch_semaphore_t sem = dispatch_semaphore_create(0);
-	[SCShareableContent getShareableContentWithCompletionHandler:^(SCShareableContent *c, NSError *e) {
+	void (^receive)(SCShareableContent *, NSError *) = ^(SCShareableContent *c, NSError *e) {
 		content = c;
 		contentErr = e;
 		dispatch_semaphore_signal(sem);
-	}];
+	};
+	// A plain display filter needs only the display list. Request the full
+	// snapshot for exclusions so off-screen apps and privacy windows are
+	// still resolved.
+	if (plainDisplay) {
+		[SCShareableContent getShareableContentExcludingDesktopWindows:YES onScreenWindowsOnly:YES completionHandler:receive];
+	} else {
+		[SCShareableContent getShareableContentWithCompletionHandler:receive];
+	}
 	if (!waitSem(sem)) {
 		*err = dupErr(@"capture: timed out getting shareable content");
 		return nil;
@@ -135,6 +144,10 @@ static SCContentFilter *captureFilter(CGDirectDisplayID displayID,
 	if (display == nil) {
 		*err = dupErr(@"capture: no display available");
 		return nil;
+	}
+	if (plainDisplay) {
+		*outDisplay = display;
+		return [[SCContentFilter alloc] initWithDisplay:display excludingWindows:@[]];
 	}
 
 	NSMutableArray<SCRunningApplication *> *apps = [NSMutableArray array];
