@@ -59,3 +59,47 @@ jobs:
         run: |
           CGO_ENABLED=1 go build ./...
           CGO_ENABLED=1 go vet ./...
+
+  web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-go@v7.0.0
+        with:
+          go-version-file: go.mod
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.0
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - name: Check and build browser bundle
+        working-directory: web
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm typecheck
+          pnpm lint
+          pnpm test
+          pnpm build
+          git diff --exit-code -- dist
+          test -z "$(git ls-files --others --exclude-standard dist)"
+      - name: Build isolated browser test services
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          go build -o "$RUNNER_TEMP/kkdesk-server" ./cmd/kkdesk-server
+          go test -c -o "$RUNNER_TEMP/kkdesk-web-fixture" ./internal/app
+      - name: Chromium integration
+        working-directory: web
+        run: |
+          pnpm exec playwright install --with-deps --no-shell chromium
+          KKDESK_WEB_SERVER="$RUNNER_TEMP/kkdesk-server" \
+            KKDESK_WEB_FIXTURE="$RUNNER_TEMP/kkdesk-web-fixture" \
+            pnpm exec playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: web-test-results
+          path: web/test-results/

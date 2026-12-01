@@ -247,5 +247,7 @@ if [[ $mode == --ip ]]; then
   # An Ed25519 SubjectPublicKeyInfo ends with the 32-byte public key.
   public_key=$(openssl pkey -pubin -in "$work_dir/public.pem" -outform DER | tail -c 32 | openssl base64 -A)
   printf '服务器公钥  %s\n' "$public_key"
+elif "$installed_binary" -help 2>&1 | grep -- '-web-token' >/dev/null; then
+  printf '网页版入口  %s/\n' "$service_url"
 fi
 printf "读取客户端服务密钥  sudo sed -n 's/^KKDESK_SERVER_TOKEN=//p' %s\n" "$env_file"

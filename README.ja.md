@@ -45,6 +45,7 @@ Go と [Tango](https://github.com/tangoui/tango) で作ったネイティブの�
 | Windows x64 | ✅ | ✅ | DXGI Desktop Duplication、Media Foundation H.264、D3D11 ビデオプロセッサー、SendInput |
 | Linux x64 / arm64 | X11 | X11 / XWayland | Ubuntu 22.04 以降、UOS V23、Kylin V11、openKylin 2.x。システムの GStreamer を使用。 |
 | iOS / Android | — | ✅ | `mobile/` の Flutter アプリ |
+| Web | — | ✅ | Chrome、Edge、Safari、Firefox。[Web 版ガイド](docs/guide/web.md) |
 
 ## はじめかた
 

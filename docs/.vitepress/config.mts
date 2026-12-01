@@ -33,6 +33,7 @@ export default defineConfig({
           items: [
             { text: '局域网连接', link: '/guide/connect-lan' },
             { text: '跨网连接（设备码）', link: '/guide/remote' },
+            { text: '网页版', link: '/guide/web' },
             { text: '远程控制与控制中心', link: '/guide/control' },
           ],
         },

@@ -3,7 +3,7 @@
 `kkdesk-server` 是 kkdesk 的自托管跨网服务，一个程序里包含两部分：
 
 - **信令**（HTTPS + WebSocket）：被控端用设备码上线，控制端用设备码找到它并交换 WebRTC 连接信息。
-- **TURN 中继**支持 UDP、IP 公钥模式下的 TCP，以及可选的 TLS。客户端无法直连时，经 TURN 转发加密的画面和操作。
+- **TURN 中继**支持 UDP、TCP 和 TLS，地址按客户端需要下发。客户端无法直连时，经 TURN 转发加密的画面和操作。
 
 客户端会自动选择直连或中继。
 
@@ -17,9 +17,9 @@
 |---|---|---|
 | 8443（IP 公钥模式）或 443（域名 HTTPS） | TCP | 信令（HTTPS），可通过 `--listen-port` 修改 |
 | 3478 | UDP | TURN UDP，由 `-turn-listen` 指定 |
-| 3478（IP 公钥模式） | TCP | 手机连接 TURN 的明文 TCP 端口，默认与 UDP 使用相同端口，可通过 `-turn-tcp-listen` 修改 |
+| 3478（IP 公钥或网页版模式） | TCP | 手机或网页连接 TURN 的明文 TCP 端口，默认与 UDP 使用相同端口，可通过 `-turn-tcp-listen` 修改 |
 | 49160–49259 | UDP | TURN 为媒体分配的中继端口范围，手机通过 TCP 连接 TURN 时也需开放 |
-| 5349（可选，由 `-turn-tls-listen` 指定） | TCP | TURN over TLS，适合只放行 TCP 的网络 |
+| 5349（网页版默认，由 `-turn-tls-listen` 指定） | TCP | TURN over TLS，适合只放行 TCP 的网络 |
 
 服务器在 NAT 后面时，要把这些端口映射进来，并且路由器要支持对公布的公网地址做回环转发。
 
@@ -64,7 +64,7 @@ sudo bash install-server.sh --ip 203.0.113.10 --binary ./kkdesk-server
 
 `--binary` 使用上传的二进制，跳过在服务器上下载 Go 和编译。二进制需要支持 `-tls-identity`。也可以省略 `--binary ./kkdesk-server`，由脚本构建服务端。通过 `--listen-port` 修改信令端口时，同时调整防火墙和客户端地址中的端口。
 
-如果已有信令或 TURN TLS 使用了与 TURN UDP 相同的端口号，手机 TURN TCP 会从 `3479` 开始选择一个端口号，避开已有的两个 TCP 配置。实际监听地址见服务日志的 `kkdesk mobile TURN TCP on`。也可在 `/etc/kkdesk-server/server.json` 设置 `"turn-tcp-listen": ":3479"` 指定独立端口，放行对应 TCP 端口后重启服务。
+如果已有信令或 TURN TLS 使用了与 TURN UDP 相同的端口号，手机 TURN TCP 会从 `3479` 开始选择一个端口号，避开已有的两个 TCP 配置。实际监听地址见服务日志的 `kkdesk TURN TCP on`。也可在 `/etc/kkdesk-server/server.json` 设置 `"turn-tcp-listen": ":3479"` 指定独立端口，放行对应 TCP 端口后重启服务。
 
 ### 3. 读取客户端配置
 
@@ -132,6 +132,21 @@ sudo bash install-server.sh desk.example.com 203.0.113.10 --binary ./kkdesk-serv
 
 `--binary` 会跳过 Go 工具链下载、Go 模块下载和服务端编译。安装所需的系统软件包和证书仍由脚本准备。
 
+## 网页版
+
+使用包含网页版的 `kkdesk-server` 二进制。域名安装可通过 `--binary ./kkdesk-server` 指定该二进制。服务器使用 `-tls-cert` 和 `-tls-key` 时，浏览器可从 HTTPS 首页打开控制端。只配置 `-tls-identity` 时，启动日志会说明网页入口关闭。
+
+也可以让服务自动管理 Let's Encrypt 证书。将域名 A 记录指向服务器，确保公网 TCP 443 可访问，并将 ACME 目录放在服务可写的持久目录。服务使用 TLS-ALPN-01 验证域名。
+
+```sh
+kkdesk-server -acme desk.example.com -acme-cache /var/lib/kkdesk-server/acme \
+  -listen :443 -turn-public-ip 203.0.113.10 -turn-tls-listen :5349
+```
+
+配置中可加 `"web-token": "独立的网页访问口令"`，浏览器会在连接时要求填写。服务密钥 `KKDESK_SERVER_TOKEN` 仍用于被控端登记。网页只能连接已登记并允许网页版接入的电脑，服务按连接来源 IP 限制尝试频率和并发数。
+
+网页客户端会接收 UDP、TCP 和 TLS 的 TURN 地址。TCP 默认与 TURN UDP 使用相同端口，TLS 默认用 5349。防火墙只允许出站 TCP 443 时，需要为 TURN 配置可访问的独立 443 监听地址及与之匹配的证书和域名。HTTPS 信令与 TURN TLS 使用各自的 TCP 监听地址。[网页版使用说明](../guide/web.md)
+
 ## 构建
 
 在仓库根目录：
@@ -163,6 +178,9 @@ export KKDESK_TURN_SECRET="$(openssl rand -hex 32)"    # 只留在服务器上
 |---|---|---|
 | `-config` | | 从 JSON 文件读取部署参数。 |
 | `-listen` | `127.0.0.1:8080` | 信令监听地址。对外服务一般用 `:443`。 |
+| `-acme` | | 通过公网上的 TCP 443 为该域名自动申请证书。 |
+| `-acme-cache` | `kkdesk-acme` | ACME 账户与证书缓存目录。 |
+| `-web-token` | | 可选的网页访问口令。 |
 | `-tls-cert` | | TLS 证书（含证书链）的 PEM 文件。 |
 | `-tls-key` | | TLS 私钥的 PEM 文件。 |
 | `-tls-identity` | | 公网 IP 模式的 Ed25519 私钥文件。服务首次启动时创建，后续启动复用。 |

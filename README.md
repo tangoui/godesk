@@ -45,6 +45,7 @@ One app, two roles: share this computer's screen, or view and control another on
 | Windows x64 | ✅ | ✅ | DXGI Desktop Duplication, Media Foundation H.264, D3D11 video processor, SendInput |
 | Linux x64 / arm64 | X11 | X11 / XWayland | Ubuntu 22.04+, UOS V23, Kylin V11, openKylin 2.x. Uses system GStreamer. |
 | iOS / Android | — | ✅ | Flutter app in `mobile/` |
+| Web | — | ✅ | Chrome, Edge, Safari and Firefox. [Web guide](docs/guide/web.md) |
 
 ## Getting started
 
