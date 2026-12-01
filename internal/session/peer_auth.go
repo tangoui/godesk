@@ -13,6 +13,7 @@ import (
 	"github.com/pion/webrtc/v4"
 
 	"github.com/tangoui/kkdesk/internal/pairing"
+	"github.com/tangoui/kkdesk/internal/stats"
 )
 
 const (
@@ -208,6 +209,7 @@ func (p *Peer) provePassword(ctx context.Context, tx PasswordTranscript, passwor
 	if err := p.waitReady(ctx); err != nil {
 		return err
 	}
+	stats.Trace("auth-start", time.Now())
 	if p.identity != nil && p.hostKey != "" {
 		if err := p.sendMeta(viewerClaim(p.identity, p.hostKey, tx)); err != nil {
 			return err
@@ -222,6 +224,7 @@ func (p *Peer) provePassword(ctx context.Context, tx PasswordTranscript, passwor
 	}
 	switch result[0] {
 	case authOK:
+		stats.Trace("auth-ok", time.Now())
 		go p.clockLoop()
 		return nil
 	case authWrong:

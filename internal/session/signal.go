@@ -13,6 +13,7 @@ import (
 	"github.com/pion/webrtc/v4"
 
 	"github.com/tangoui/kkdesk/internal/pairing"
+	"github.com/tangoui/kkdesk/internal/stats"
 )
 
 // ErrProbe marks a port probe or a mobile exchange handed off by Accept.
@@ -263,6 +264,7 @@ func Dial(ctx context.Context, addr, password string) (*Peer, error) {
 // DialWithOptions is Dial with a connection mode. In ModeFiles no video is
 // negotiated and the host reads Peer.Mode to skip capture.
 func DialWithOptions(ctx context.Context, addr, password string, opts DialOptions) (*Peer, error) {
+	stats.Trace("signal-start", time.Now())
 	var d net.Dialer
 	c, err := d.DialContext(ctx, "tcp", addr)
 	if err != nil {
@@ -310,6 +312,7 @@ func DialWithOptions(ctx context.Context, addr, password string, opts DialOption
 		return nil, ErrHostKeyChanged
 	}
 	p.hostKey = m.HostKey
+	stats.Trace("signal-answer-verified", time.Now())
 	if err := p.pc.SetRemoteDescription(*m.SDP); err != nil {
 		p.Close()
 		return nil, err

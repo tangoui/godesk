@@ -41,6 +41,7 @@ import (
 	"github.com/tangoui/kkdesk/internal/pairing"
 	"github.com/tangoui/kkdesk/internal/privacy"
 	"github.com/tangoui/kkdesk/internal/rendezvous"
+	"github.com/tangoui/kkdesk/internal/stats"
 	appui "github.com/tangoui/kkdesk/internal/ui"
 	"github.com/tangoui/kkdesk/internal/update"
 )
@@ -81,6 +82,7 @@ func appVersion() string {
 }
 
 func main() {
+	stats.Trace("main", time.Now())
 	if handled, err := lockscreen.Dispatch(os.Args[1:]); handled {
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "kkdesk:", err)
@@ -346,6 +348,7 @@ func run(o options, handedOff bool) error {
 			log.Fatal(err)
 		}
 		mainWin.Store(m)
+		stats.Trace("main-open", time.Now())
 		if relaunch != nil {
 			if err := relaunch.confirm(); err != nil {
 				log.Printf("kkdesk: confirm installed lock screen app: %v", err)
@@ -380,12 +383,20 @@ func run(o options, handedOff bool) error {
 			return
 		}
 		settings := store.Settings()
-		viewer = app.NewViewer(app.ViewerConfig{Addr: o.connect, Password: o.password, ViewOnly: o.viewOnly, FilesOnly: o.files, Log: logw, Identity: identity,
+		viewer = app.NewViewer(app.ViewerConfig{Addr: o.connect, Password: o.password, ViewOnly: o.viewOnly, FilesOnly: o.files, DecodeOnly: o.decodeOnly, Log: logw, Identity: identity,
 			Remote: rendezvous.Config{URL: settings.RemoteURL, Token: settings.RemoteToken, PublicKey: settings.RemotePublicKey}, Clipboard: board, Devices: store}, nil)
 		go func() {
 			if err := viewer.Connect(context.Background()); err != nil {
 				fmt.Fprintln(os.Stderr, "kkdesk:", err)
+				if o.decodeOnly {
+					a.Post(requestQuit)
+					return
+				}
 				a.Post(func() { openMain(false, err.Error()) })
+				return
+			}
+			if o.decodeOnly {
+				viewer.OnEnd(func() { a.Post(requestQuit) })
 				return
 			}
 			a.Post(func() {

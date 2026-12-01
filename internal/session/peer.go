@@ -22,6 +22,7 @@ import (
 	"github.com/tangoui/kkdesk/internal/input"
 
 	"github.com/tangoui/kkdesk/internal/pairing"
+	"github.com/tangoui/kkdesk/internal/stats"
 )
 
 const (
@@ -213,6 +214,18 @@ func newConfiguredPeer(isHost, loopback bool, mode Mode, config webrtc.Configura
 			p.shutdown()
 		}
 	})
+	if !isHost && stats.TraceEnabled {
+		pc.OnICEConnectionStateChange(func(state webrtc.ICEConnectionState) {
+			if state == webrtc.ICEConnectionStateConnected {
+				stats.Trace("ice-connected", time.Now())
+			}
+		})
+		pc.SCTP().Transport().OnStateChange(func(state webrtc.DTLSTransportState) {
+			if state == webrtc.DTLSTransportStateConnected {
+				stats.Trace("dtls-connected", time.Now())
+			}
+		})
+	}
 	if isHost {
 		pc.OnDataChannel(p.attach)
 	} else {

@@ -54,7 +54,9 @@ type ViewerConfig struct {
 	// FilesOnly connects only to transfer files (session.ModeFiles): the
 	// host shares no screen.
 	FilesOnly bool
-	Log       io.Writer
+	// DecodeOnly decodes video without a display for local measurement.
+	DecodeOnly bool
+	Log        io.Writer
 	// FPS and BitrateBps are the quality the session asks for once
 	// connected (设置 › 画质); 0 FPS leaves the host's frame rate and 0
 	// BitrateBps is automatic.
@@ -262,6 +264,7 @@ func (v *Viewer) confirmFirstHost(ctx context.Context, isRemote bool) (string, e
 // Connect dials the host. It blocks until the session is established or
 // fails; on failure the state is ViewerClosed with a user-facing Err.
 func (v *Viewer) Connect(ctx context.Context) error {
+	stats.Trace("viewer-connect", time.Now())
 	isRemote := rendezvous.IsCode(v.cfg.Addr)
 	// Before the dial timeout: the user may take a while to check the code.
 	confirmedKey, confirmErr := v.confirmFirstHost(ctx, isRemote)
@@ -335,6 +338,7 @@ func (v *Viewer) Connect(ctx context.Context) error {
 		return errors.New("已取消")
 	}
 	v.peer, v.phase, v.since = p, ViewerWaiting, time.Now()
+	stats.Trace("viewer-ready", v.since)
 	v.firstHostCode = firstHostCode
 	v.relayed = isRemote && p.Relayed()
 	fps, bps := v.fps, v.bitrate
@@ -640,7 +644,7 @@ func (v *Viewer) decoded(pix uintptr, captureAt time.Time) {
 	v.mu.Lock()
 	view, peer := v.view, v.peer
 	v.mu.Unlock()
-	if view == nil {
+	if view == nil && !v.cfg.DecodeOnly {
 		// Normal for the first pictures while the session window creates the
 		// view; for good when the window cannot host it (e.g. under tan dev).
 		if !v.noViewLogged.Swap(true) {
@@ -648,12 +652,17 @@ func (v *Viewer) decoded(pix uintptr, captureAt time.Time) {
 		}
 		return
 	}
-	enq, err := view.Enqueue(pix, captureAt)
-	if err != nil {
-		if n := v.diagLogs.Add(1); n <= maxDiagLogs {
-			log.Printf("kkdesk viewer: display: %v", err)
+	var enq, presented time.Time
+	if view != nil {
+		var err error
+		enq, err = view.Enqueue(pix, captureAt)
+		if err != nil {
+			if n := v.diagLogs.Add(1); n <= maxDiagLogs {
+				log.Printf("kkdesk viewer: display: %v", err)
+			}
+			return
 		}
-		return
+		presented = view.NextVsync(enq)
 	}
 	v.seq++
 	// captureAt is on the host's clock; stats converts it with the offset.
@@ -672,9 +681,13 @@ func (v *Viewer) decoded(pix uintptr, captureAt time.Time) {
 	}
 	v.rec.Frame(stats.FrameTimes{
 		Seq: v.seq, Capture: captureAt, Received: received, Decoded: decodedAt,
-		Enqueued: enq, Presented: view.NextVsync(enq), Clock: clk,
+		Enqueued: enq, Presented: presented, Clock: clk,
 	})
 	if !v.gotFrame.Swap(true) {
+		stats.Trace("first-frame-decoded", decodedAt)
+		if !presented.IsZero() {
+			stats.Trace("first-frame-next-vsync", presented)
+		}
 		v.mu.Lock()
 		if v.phase == ViewerWaiting {
 			v.phase = ViewerStreaming

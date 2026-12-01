@@ -1462,7 +1462,11 @@ func (v *videoSender) encoded(nal []byte, captureAt time.Time, keyframe bool) {
 	}
 	sentAt := time.Now()
 	v.rec.AddBytes(len(nal))
-	v.rec.Frame(stats.FrameTimes{Seq: v.seq.Add(1), Capture: captureAt, Encoded: encodedAt, Sent: sentAt})
+	seq := v.seq.Add(1)
+	if seq == 1 && keyframe {
+		stats.Trace("first-keyframe-sent", sentAt)
+	}
+	v.rec.Frame(stats.FrameTimes{Seq: seq, Capture: captureAt, Encoded: encodedAt, Sent: sentAt})
 }
 
 // Bounds on what a controller may ask for (the viewer offers up to 144 fps

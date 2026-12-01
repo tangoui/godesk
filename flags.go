@@ -25,6 +25,7 @@ type options struct {
 	logPath    string
 	autoAccept bool
 	viewOnly   bool
+	decodeOnly bool
 	files      bool
 	selftest   bool
 	appLog     string
@@ -47,6 +48,7 @@ func parseFlags(args []string) (options, *flag.FlagSet, error) {
 	fs.StringVar(&o.logPath, "log", "", "write JSON Lines stats to `file`")
 	fs.BoolVar(&o.autoAccept, "autoaccept", false, "host: accept incoming connections without asking (measurement)")
 	fs.BoolVar(&o.viewOnly, "view-only", false, "viewer: do not send input")
+	fs.BoolVar(&o.decodeOnly, "decode-only", false, "viewer measurement: decode video without opening a session window")
 	fs.BoolVar(&o.files, "files", false, "viewer: only transfer files (opens the file window, no remote screen)")
 	fs.BoolVar(&o.selftest, "selftest", false, "check capture, encoding and input injection without UI or network, write "+app.SelftestLog+" and "+app.SelftestH264+", then exit (0 = pass)")
 	fs.StringVar(&o.listen, "listen", "", "host: listen on `addr` (default: the port of 设置, 21118)")
@@ -65,6 +67,9 @@ func parseFlags(args []string) (options, *flag.FlagSet, error) {
 	}
 	if o.files && o.connect == "" {
 		return o, fs, fmt.Errorf("-files needs -connect")
+	}
+	if o.decodeOnly && (o.connect == "" || o.files || !o.viewOnly) {
+		return o, fs, fmt.Errorf("-decode-only needs -connect and -view-only with desktop video")
 	}
 	return o, fs, nil
 }
