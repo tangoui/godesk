@@ -99,7 +99,7 @@ type message struct {
 	Error     string                     `json:"error,omitempty"`
 	// Key is a desktop's public key in a signed registration.
 	Key      string `json:"key,omitempty"`
-	Web      bool   `json:"web,omitempty"`
+	Web      *bool  `json:"web,omitempty"`
 	WebToken string `json:"webToken,omitempty"`
 	Client   string `json:"client,omitempty"`
 	Browser  string `json:"browser,omitempty"`
@@ -185,14 +185,14 @@ func Register(ctx context.Context, cfg Config, code string) (*websocket.Conn, er
 // so nobody else holding the service token can take the code or keep it. A
 // server without signed registration accepts it like Register.
 func RegisterIdentity(ctx context.Context, cfg Config, identity *pairing.Store) (*websocket.Conn, error) {
-	return registerSigned(ctx, cfg, identity.DeviceCode(), identity)
+	return registerSigned(ctx, cfg, identity.DeviceCode(), identity, nil)
 }
 
 func RegisterIdentityWithWeb(ctx context.Context, cfg Config, identity *pairing.Store, web bool) (*websocket.Conn, error) {
-	return registerSigned(ctx, cfg, identity.DeviceCode(), identity, web)
+	return registerSigned(ctx, cfg, identity.DeviceCode(), identity, &web)
 }
 
-func registerSigned(ctx context.Context, cfg Config, code string, identity *pairing.Store, web ...bool) (*websocket.Conn, error) {
+func registerSigned(ctx context.Context, cfg Config, code string, identity *pairing.Store, web *bool) (*websocket.Conn, error) {
 	if !IsCode(code) {
 		return nil, errors.New("设备码格式不正确")
 	}
@@ -201,7 +201,7 @@ func registerSigned(ctx context.Context, cfg Config, code string, identity *pair
 		return nil, err
 	}
 	key := identity.PublicKey()
-	err = write(ctx, conn, message{Type: "register", Code: NormalizeCode(code), Key: key, Web: len(web) != 0 && web[0]})
+	err = write(ctx, conn, message{Type: "register", Code: NormalizeCode(code), Key: key, Web: web})
 	var msg message
 	if err == nil {
 		msg, err = read(ctx, conn)

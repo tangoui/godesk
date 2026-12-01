@@ -2,8 +2,10 @@ package main
 
 import (
 	"encoding/json"
+	"net"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -47,5 +49,25 @@ func TestWebCertificateModes(t *testing.T) {
 	}
 	if _, err := parseConfig([]string{"-acme", "desk.example.com", "-tls-identity", "identity.pem"}); err == nil {
 		t.Fatal("accepted conflicting certificate choices")
+	}
+}
+
+func TestWebDefaultTURNDoesNotTakeLegacySignalingPort(t *testing.T) {
+	tlsConfig, _, err := rendezvous.LoadOrCreateIdentity(filepath.Join(t.TempDir(), "identity.pem"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := parseConfig([]string{"-listen", ":5349", "-tls-cert", "cert.pem", "-tls-key", "key.pem",
+		"-turn-listen", "127.0.0.1:0", "-relay-bind", "127.0.0.1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	relay, err := startRelay(cfg, net.IPv4(127, 0, 0, 1), tlsConfig, "test-turn-secret-with-sufficient-length")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer relay.Close()
+	if relay.TLSAddr == nil || relay.TLSAddr.(*net.TCPAddr).Port == 5349 || relay.TCPAddr == nil {
+		t.Fatalf("automatic TURN conflicts with legacy HTTPS: TCP=%v TLS=%v", relay.TCPAddr, relay.TLSAddr)
 	}
 }

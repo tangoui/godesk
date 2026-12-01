@@ -31,10 +31,31 @@ const keyboardLock = $<HTMLButtonElement>("#keyboard-lock");
 
 let config = { lan: false, webToken: false };
 let store: BrowserStore;
+const browserRecords =
+	typeof BroadcastChannel === "undefined"
+		? undefined
+		: new BroadcastChannel("kkdesk-web-records");
 let attempt: AbortController | undefined;
 let stopActivity: ((reason?: string) => void) | undefined;
 const label = (reason: unknown) =>
 	reason instanceof Error ? reason.message : "网络不通，请检查连接后重试";
+
+function clearForm() {
+	webToken.value = "";
+	codeInput.value = "";
+	password.value = "";
+	renderIdentity();
+}
+
+browserRecords?.addEventListener("message", () => {
+	if (!store) return;
+	attempt?.abort("cancel");
+	if (stopActivity) stopActivity("浏览器记录已清除");
+	void store
+		.refresh()
+		.then(clearForm)
+		.catch((error) => showError(label(error)));
+});
 
 function showError(message = "") {
 	errorBox.textContent = message;
@@ -160,6 +181,7 @@ async function connectSession(event: SubmitEvent) {
 	const code = normalizeCode(codeInput.value);
 	let secret = password.value.trim();
 	const access = config.webToken ? webToken.value : "";
+	const generation = store.generation;
 	if (!config.lan && !validCode(code)) {
 		showError("设备码格式不正确，请输入 KD- 开头的 12 位设备码");
 		return;
@@ -188,6 +210,11 @@ async function connectSession(event: SubmitEvent) {
 	);
 	dialog.showModal();
 	try {
+		await store.refresh();
+		if (store.generation !== generation) {
+			clearForm();
+			throw new Error("浏览器记录已清除，请重新连接");
+		}
 		const options = {
 			lan: config.lan,
 			code,
@@ -196,12 +223,13 @@ async function connectSession(event: SubmitEvent) {
 			mode: mode === "files" ? ("files" as const) : ("desktop" as const),
 			seed: store.seed,
 			signal: current.signal,
-			checkLAN: async (key: string, code: string) => {
+			checkLAN: async (key: string, code: string, signal: AbortSignal) => {
 				shownCode = code;
-				if (!(await store.check(location.host, key)))
-					await checkLAN(current.signal, code);
+				if (!(await store.check(location.host, key, generation)))
+					await checkLAN(signal, code);
 			},
-			rememberLAN: (key: string) => store.remember(location.host, key),
+			rememberLAN: (key: string) =>
+				store.remember(location.host, key, generation),
 		};
 		secret = "";
 		peer = await Session.connect(options, {
@@ -262,7 +290,7 @@ async function connectSession(event: SubmitEvent) {
 			accessibility,
 		);
 		void store
-			.connected(peer.code, access)
+			.connected(peer.code, access, generation)
 			.then(renderIdentity)
 			.catch(() => {});
 	} catch (error) {
@@ -657,10 +685,8 @@ $<HTMLButtonElement>("#clear").onclick = () => {
 	void store
 		.clear()
 		.then(() => {
-			webToken.value = "";
-			codeInput.value = "";
-			password.value = "";
-			renderIdentity();
+			clearForm();
+			browserRecords?.postMessage("clear");
 		})
 		.catch((error) => showError(label(error)));
 };

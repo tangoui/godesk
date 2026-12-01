@@ -89,13 +89,6 @@ func run(args []string) error {
 			return errors.New("signaling without TLS must listen on loopback for local testing or a TLS reverse proxy")
 		}
 	}
-	if cfg.webEnabled() && cfg.TURNTLSListen == "" {
-		_, port, _ := net.SplitHostPort(cfg.Listen)
-		if port == "5349" {
-			return errors.New("choose a separate -turn-tls-listen address")
-		}
-		cfg.TURNTLSListen = "0.0.0.0:5349"
-	}
 	if cfg.TURNTLSListen != "" && (tlsConfig == nil || cfg.TURNHost == "") {
 		return errors.New("TURN TLS requires a certificate and -turn-host")
 	}
@@ -145,11 +138,21 @@ func startRelay(cfg serverConfig, ip net.IP, tlsConfig *tls.Config, secret strin
 		cfg.TURNListen = ":0"
 	}
 	tcpListen := cfg.TURNTCPListen
+	tlsListen := cfg.TURNTLSListen
+	automaticTLS := cfg.webEnabled() && tlsListen == ""
+	if automaticTLS {
+		tlsListen = "0.0.0.0:5349"
+		if tcpListenerPort(cfg.Listen) == 5349 {
+			tlsListen = "0.0.0.0:0"
+		}
+	}
 	if (cfg.Identity != "" || cfg.webEnabled()) && tcpListen == "" {
+		cfg.TURNTLSListen = tlsListen
 		tcpListen = defaultMobileTURNTCPListen(cfg)
 	}
 	return rendezvous.StartRelay(rendezvous.RelayConfig{
-		UDPAddr: cfg.TURNListen, TCPAddr: tcpListen, TLSAddr: cfg.TURNTLSListen, TLS: turnTLS(tlsConfig),
+		UDPAddr: cfg.TURNListen, TCPAddr: tcpListen, TLSAddr: tlsListen, TLS: turnTLS(tlsConfig),
+		FallbackTCP: cfg.webEnabled() && cfg.TURNTCPListen == "", FallbackTLS: automaticTLS,
 		BindIP: cfg.RelayBind, PublicIP: ip, MinPort: uint16(cfg.MinPort), MaxPort: uint16(cfg.MaxPort), Secret: secret,
 	})
 }

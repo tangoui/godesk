@@ -132,6 +132,16 @@ export class Session {
 		options: ConnectionOptions,
 		events: SessionEvents,
 	): Promise<Session> {
+		const codecs = RTCRtpReceiver.getCapabilities?.("video")?.codecs;
+		if (
+			options.mode === "desktop" &&
+			codecs &&
+			!codecs.some((codec) => codec.mimeType.toLowerCase() === "video/h264")
+		) {
+			throw new Error(
+				"当前浏览器未启用 H.264 视频。可改用支持 H.264 的浏览器，或选择传文件。",
+			);
+		}
 		const signal = await openSignaling(options);
 		let session: Session | undefined;
 		try {

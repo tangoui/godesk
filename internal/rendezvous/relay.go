@@ -12,15 +12,17 @@ import (
 )
 
 type RelayConfig struct {
-	UDPAddr  string
-	TCPAddr  string // optional; the same address as UDPAddr shares its port
-	TLSAddr  string
-	TLS      *tls.Config
-	BindIP   string
-	PublicIP net.IP
-	MinPort  uint16
-	MaxPort  uint16
-	Secret   string
+	UDPAddr     string
+	TCPAddr     string // optional; the same address as UDPAddr shares its port
+	TLSAddr     string
+	TLS         *tls.Config
+	FallbackTCP bool // use a free port when the automatic TCP port is occupied
+	FallbackTLS bool // use a free port when the automatic TLS port is occupied
+	BindIP      string
+	PublicIP    net.IP
+	MinPort     uint16
+	MaxPort     uint16
+	Secret      string
 }
 
 type Relay struct {
@@ -102,7 +104,7 @@ func StartRelay(cfg RelayConfig) (*Relay, error) {
 		if addr == cfg.UDPAddr {
 			addr = relay.UDPAddr.String()
 		}
-		stream, err := net.Listen("tcp4", addr)
+		stream, err := listenTURN(addr, cfg.FallbackTCP)
 		if err != nil {
 			return nil, fmt.Errorf("listen for TURN TCP: %w", err)
 		}
@@ -110,18 +112,27 @@ func StartRelay(cfg RelayConfig) (*Relay, error) {
 		addListener(stream)
 	}
 	if cfg.TLSAddr != "" {
-		stream, err := tls.Listen("tcp4", cfg.TLSAddr, cfg.TLS)
+		stream, err := listenTURN(cfg.TLSAddr, cfg.FallbackTLS)
 		if err != nil {
 			return nil, fmt.Errorf("listen for TURN TLS: %w", err)
 		}
 		relay.TLSAddr = stream.Addr()
-		addListener(stream)
+		addListener(tls.NewListener(stream, cfg.TLS))
 	}
 	relay.Server, err = turn.NewServer(settings)
 	if err != nil {
 		return nil, err
 	}
 	return relay, nil
+}
+
+func listenTURN(address string, fallback bool) (net.Listener, error) {
+	stream, err := net.Listen("tcp4", address)
+	if err != nil && fallback {
+		host, _, _ := net.SplitHostPort(address)
+		return net.Listen("tcp4", net.JoinHostPort(host, "0"))
+	}
+	return stream, err
 }
 
 var carrierNAT = netip.MustParsePrefix("100.64.0.0/10")

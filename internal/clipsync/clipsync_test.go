@@ -293,3 +293,21 @@ func TestPendingDroppedWhenNotAllowed(t *testing.T) {
 		t.Fatalf("sent %q after the permission was off", got)
 	}
 }
+
+func TestReceiveWithResultWritesBeforeAcknowledging(t *testing.T) {
+	board := &fakeBoard{text: "from before"}
+	sync := Start(Options{Local: board, Interval: time.Hour})
+	defer sync.Stop()
+	board.set("copied locally since the last poll")
+	result := make(chan bool, 1)
+	sync.ReceiveWithResult("from before", func(applied bool) { result <- applied })
+	select {
+	case applied := <-result:
+		text, _ := board.ReadText()
+		if !applied || text != "from before" {
+			t.Fatalf("ack = %v, actual clipboard = %q", applied, text)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("clipboard acknowledgment timed out")
+	}
+}

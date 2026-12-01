@@ -19,7 +19,7 @@ export type ConnectionOptions = {
 	mode: "desktop" | "files";
 	seed: Uint8Array;
 	signal: AbortSignal;
-	checkLAN: (key: string, code: string) => Promise<void>;
+	checkLAN: (key: string, code: string, signal: AbortSignal) => Promise<void>;
 	rememberLAN: (key: string) => Promise<void>;
 };
 
@@ -72,6 +72,10 @@ class Signaling {
 				this.close();
 			}
 		});
+	}
+
+	get signal() {
+		return this.failure.signal;
 	}
 
 	send(message: object) {
@@ -160,7 +164,7 @@ export async function openSignaling(options: ConnectionOptions) {
 			if (hello.version !== 2 || !hello.hostKey)
 				throw new Error("对方不支持网页版局域网信令");
 			key = hello.hostKey;
-			await options.checkLAN(key, deviceCode(key));
+			await options.checkLAN(key, deviceCode(key), exchange.signal);
 		} else {
 			exchange.send({
 				type: "web_join",

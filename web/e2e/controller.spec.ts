@@ -230,9 +230,13 @@ for (const method of ["remote", "lan"] as const) {
 			await shot("tofu");
 			await page.getByRole("button", { name: "设备码一致" }).click();
 		}
-		await expect(
-			page.getByRole("heading", { name: "等待对方允许" }),
-		).toBeVisible({ timeout: 35_000 });
+		const waiting = page.getByRole("heading", { name: "等待对方允许" });
+		await expect(waiting.or(page.getByRole("alert"))).toBeVisible({
+			timeout: 35_000,
+		});
+		const alert = page.getByRole("alert");
+		if (await alert.isVisible())
+			throw new Error((await alert.textContent()) ?? "connection failed");
 		await expect
 			.poll(() => read("pending"))
 			.toMatch(/^网页版 · Chrome · (macOS|Linux)$/);
@@ -303,6 +307,21 @@ for (const method of ["remote", "lan"] as const) {
 			"SHA-256 校验通过",
 		);
 		await shot("files");
+		if (method === "lan") {
+			await page.locator("#upload").setInputFiles({
+				name: "empty.bin",
+				mimeType: "application/octet-stream",
+				buffer: Buffer.alloc(0),
+			});
+			await expect(page.locator("#transfer-status")).toContainText(
+				"已上传 empty.bin",
+			);
+			const emptyDownload = page.waitForEvent("download");
+			await page.getByRole("button", { name: /empty\.bin/ }).click();
+			expect(hash(await readFile(await (await emptyDownload).path()))).toBe(
+				hash(Buffer.alloc(0)),
+			);
+		}
 		await page.locator("#close-panel").click();
 		await page.setViewportSize({ width: 390, height: 844 });
 		await expect(
@@ -337,4 +356,61 @@ test("a wrong password and a local rejection keep the session closed", async ({
 	await writeFile(join(dir, "decision"), "reject");
 	await expect(page.getByRole("alert")).toHaveText("对方拒绝了连接请求");
 	await expect(page.locator("#session")).toBeHidden();
+});
+
+test("losing LAN signaling dismisses the first identity prompt", async ({
+	page,
+}) => {
+	await page.routeWebSocket("**/v1/lan", (socket) => {
+		const upstream = socket.connectToServer();
+		upstream.onMessage((message) => {
+			socket.send(message);
+			setTimeout(() => socket.close(), 350);
+		});
+	});
+	await page.goto(ready.lan);
+	await page.locator("#password").fill("123456");
+	await page.locator("#connect-submit").click();
+	await expect(
+		page.getByRole("heading", { name: "核对对方设备码" }),
+	).toBeVisible();
+	await expect(page.getByRole("alert")).toContainText("信令连接已关闭");
+	await expect(page.locator("#connecting")).toBeHidden();
+});
+
+test("clearing browser records removes the saved access password in every tab", async ({
+	context,
+	page,
+}) => {
+	await page.goto(remote);
+	await expect(page.locator("#connect-submit")).toBeEnabled();
+	const previousID = await page.locator("#identity-code").textContent();
+	await page.getByLabel("对方设备码").fill(ready.code);
+	await page.getByLabel("网页访问口令").fill(webToken);
+	await page.getByText("传文件", { exact: true }).click();
+	await page.getByLabel("密码", { exact: true }).fill("123456");
+	await page.locator("#connect-submit").click();
+	await expect(
+		page.getByRole("heading", { name: "等待对方允许" }),
+	).toBeVisible();
+	await writeFile(join(dir, "decision"), "accept");
+	await expect(page.locator("#session")).toBeVisible();
+	await expect(page.locator("#file-path")).not.toHaveText("");
+	await page.locator("#disconnect").click();
+	await expect(page.locator("#recent")).toContainText(ready.code);
+	const other = await context.newPage();
+	await other.goto(remote);
+	await expect(other.getByLabel("网页访问口令")).toHaveValue(webToken);
+	await expect(other.locator("#identity-code")).toHaveText(previousID ?? "");
+	page.once("dialog", (dialog) => {
+		void dialog.accept();
+	});
+	await page.getByRole("button", { name: "清除", exact: true }).click();
+	await expect(other.getByLabel("网页访问口令")).toHaveValue("");
+	await expect(other.locator("#identity-code")).not.toHaveText(
+		previousID ?? "",
+	);
+	await other.reload();
+	await expect(other.locator("#connect-submit")).toBeEnabled();
+	await expect(other.getByLabel("网页访问口令")).toHaveValue("");
 });

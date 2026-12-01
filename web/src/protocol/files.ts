@@ -190,12 +190,12 @@ export class Files {
 				if (
 					transfer.size !== undefined ||
 					message.rel !== transfer.entry.name ||
-					!Number.isSafeInteger(message.size ?? -1) ||
-					(message.size ?? -1) < 0
+					!Number.isSafeInteger(message.size ?? 0) ||
+					(message.size ?? 0) < 0
 				) {
 					transfer.reject(new Error("对方发送了意外的文件"));
 				} else {
-					transfer.size = message.size;
+					transfer.size = message.size ?? 0;
 				}
 				break;
 			case "end":
@@ -215,7 +215,7 @@ export class Files {
 				if (
 					!transfer.checked ||
 					message.files !== 1 ||
-					message.size !== transfer.offset
+					(message.size ?? 0) !== transfer.offset
 				) {
 					transfer.reject(new Error(errors.checksum));
 				} else {

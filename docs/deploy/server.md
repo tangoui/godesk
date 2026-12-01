@@ -145,7 +145,7 @@ kkdesk-server -acme desk.example.com -acme-cache /var/lib/kkdesk-server/acme \
 
 配置中可加 `"web-token": "独立的网页访问口令"`，浏览器会在连接时要求填写。服务密钥 `KKDESK_SERVER_TOKEN` 仍用于被控端登记。网页只能连接已登记并允许网页版接入的电脑，服务按连接来源 IP 限制尝试频率和并发数。
 
-网页客户端会接收 UDP、TCP 和 TLS 的 TURN 地址。TCP 默认与 TURN UDP 使用相同端口，TLS 默认用 5349。防火墙只允许出站 TCP 443 时，需要为 TURN 配置可访问的独立 443 监听地址及与之匹配的证书和域名。HTTPS 信令与 TURN TLS 使用各自的 TCP 监听地址。[网页版使用说明](../guide/web.md)
+网页客户端会接收 UDP、TCP 和 TLS 的 TURN 地址。TCP 默认与 TURN UDP 使用相同端口，TLS 默认用 5349。默认 TCP 或 TLS 端口被占用时，服务会选择空闲端口并在日志打印实际地址。防火墙只允许出站 TCP 443 时，需要为 TURN 配置可访问的独立 443 监听地址及与之匹配的证书和域名。HTTPS 信令与 TURN TLS 使用各自的 TCP 监听地址。[网页版使用说明](../guide/web.md)
 
 ## 构建
 

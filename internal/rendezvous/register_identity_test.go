@@ -105,7 +105,7 @@ func TestSignedReregistrationReplacesStale(t *testing.T) {
 func TestSignedRegistrationRejectsAnotherDevicesCode(t *testing.T) {
 	cfg, ctx := identityTestServer(t)
 	victim, attacker := newIdentity(t), newIdentity(t)
-	if _, err := registerSigned(ctx, cfg, victim.DeviceCode(), attacker); err == nil {
+	if _, err := registerSigned(ctx, cfg, victim.DeviceCode(), attacker, nil); err == nil {
 		t.Fatal("a key registered another device's code")
 	}
 }

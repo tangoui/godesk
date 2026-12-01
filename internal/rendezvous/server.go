@@ -168,7 +168,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	code := NormalizeCode(msg.Code)
 	switch msg.Type {
 	case "register":
-		s.register(r.Context(), conn, code, msg.Key, msg.Web)
+		s.register(r.Context(), conn, code, msg.Key, msg.Web != nil && *msg.Web)
 	case "join":
 		s.join(r.Context(), conn, code, "")
 	default:

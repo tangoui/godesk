@@ -132,7 +132,7 @@ func (s *Sync) ReceiveWithResult(text string, applied func(bool)) {
 	}
 }
 
-func (s *Sync) apply(text string) bool {
+func (s *Sync) apply(text string, acknowledged bool) bool {
 	if s.ended() || !s.allowed() {
 		return false
 	}
@@ -141,7 +141,7 @@ func (s *Sync) apply(text string) bool {
 	if s.stopped {
 		return false
 	}
-	if s.known && text == s.last {
+	if !acknowledged && s.known && text == s.last {
 		return true
 	}
 	if err := s.o.Local.WriteText(text); err != nil {
@@ -176,7 +176,7 @@ func (s *Sync) loop() {
 		case <-s.o.Done:
 			return
 		case incoming := <-s.recv:
-			ok := s.apply(incoming.text)
+			ok := s.apply(incoming.text, incoming.applied != nil)
 			if incoming.applied != nil {
 				incoming.applied(ok)
 			}
