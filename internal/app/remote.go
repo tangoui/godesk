@@ -32,6 +32,20 @@ func (h *Host) SetRemote(cfg rendezvous.Config) {
 	}
 }
 
+func (h *Host) SetRemoteWeb(allow bool) {
+	h.mu.Lock()
+	defer h.notify()
+	defer h.mu.Unlock()
+	if h.closed || h.cfg.DisableRemoteWeb == !allow {
+		return
+	}
+	h.cfg.DisableRemoteWeb = !allow
+	h.stopRemoteLocked()
+	if h.wantOn {
+		h.startRemoteLocked()
+	}
+}
+
 func (h *Host) startRemoteLocked() {
 	if h.remote.cancel != nil || h.cfg.Remote.URL == "" || h.cfg.Pairing == nil {
 		return
@@ -42,11 +56,11 @@ func (h *Host) startRemoteLocked() {
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	h.remote.cancel = cancel
-	cfg, code := h.cfg.Remote, h.remote.code
+	cfg, web := h.cfg.Remote, !h.cfg.DisableRemoteWeb
 	h.wg.Add(1)
 	go func() {
 		defer h.wg.Done()
-		h.serveRemote(ctx, cfg, code)
+		h.serveRemote(ctx, cfg, web)
 	}()
 	if h.cfg.Pairing != nil {
 		h.wg.Go(func() { h.runMobileRemote(ctx, cfg) })
@@ -81,12 +95,12 @@ func (h *Host) remoteStatus(ctx context.Context, online bool, reason string) {
 	h.notify()
 }
 
-func (h *Host) serveRemote(ctx context.Context, cfg rendezvous.Config, code string) {
+func (h *Host) serveRemote(ctx context.Context, cfg rendezvous.Config, web bool) {
 	for ctx.Err() == nil {
 		dialCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
 		// Signed: nobody else holding the service token can take or keep
 		// this device's code (code is h.cfg.Pairing's).
-		conn, err := rendezvous.RegisterIdentity(dialCtx, cfg, h.cfg.Pairing)
+		conn, err := rendezvous.RegisterIdentityWithWeb(dialCtx, cfg, h.cfg.Pairing, web)
 		cancel()
 		if err == nil {
 			h.remoteStatus(ctx, true, "")

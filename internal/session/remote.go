@@ -70,6 +70,7 @@ func AnswerRemote(cfg rendezvous.Config, req rendezvous.Offer, identity *pairing
 		return nil, nil, PasswordTranscript{}, err
 	}
 	p.remote = "跨网连接"
+	p.webClient = req.Client
 	transcript := NewPasswordTranscript(req.SDP.SDP, answer.SDP)
 	answer.SDP = signRemoteAnswer(identity, req.SDP.SDP, answer.SDP)
 	return p, answer, transcript, nil

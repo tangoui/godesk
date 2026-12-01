@@ -13,10 +13,14 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 
+	"golang.org/x/crypto/acme/autocert"
+
 	"github.com/tangoui/kkdesk/internal/rendezvous"
+	"github.com/tangoui/kkdesk/web"
 )
 
 func main() {
@@ -34,6 +38,9 @@ func run(args []string) error {
 	token, secret := os.Getenv("KKDESK_SERVER_TOKEN"), os.Getenv("KKDESK_TURN_SECRET")
 	if len(token) < 32 || len(secret) < 32 || token == secret {
 		return errors.New("set distinct KKDESK_SERVER_TOKEN and KKDESK_TURN_SECRET values of at least 32 characters")
+	}
+	if cfg.WebToken == token {
+		return errors.New("web-token must be different from KKDESK_SERVER_TOKEN")
 	}
 	ip := net.ParseIP(cfg.PublicIP).To4()
 	if ip == nil || cfg.MinPort < 1024 || cfg.MaxPort < cfg.MinPort || cfg.MaxPort > 65535 {
@@ -57,20 +64,40 @@ func run(args []string) error {
 			return fmt.Errorf("load TLS identity: %w", err)
 		}
 		log.Printf("kkdesk server public key: %s", publicKey)
+	case cfg.ACME != "":
+		manager := &autocert.Manager{Prompt: autocert.AcceptTOS, Cache: autocert.DirCache(cfg.ACMECache), HostPolicy: autocert.HostWhitelist(cfg.ACME)}
+		tlsConfig = manager.TLSConfig()
+		tlsConfig.MinVersion = tls.VersionTLS12
+		if cfg.TURNHost == "" {
+			cfg.TURNHost = cfg.ACME
+		}
 	case cfg.Cert != "" || cfg.Key != "":
 		pair, err := tls.LoadX509KeyPair(cfg.Cert, cfg.Key)
 		if err != nil {
 			return err
 		}
 		tlsConfig = &tls.Config{MinVersion: tls.VersionTLS12, Certificates: []tls.Certificate{pair}}
+		if cfg.TURNHost == "" {
+			cfg.TURNHost = ip.String()
+			if pair.Leaf != nil && len(pair.Leaf.DNSNames) > 0 && !strings.HasPrefix(pair.Leaf.DNSNames[0], "*.") {
+				cfg.TURNHost = pair.Leaf.DNSNames[0]
+			}
+		}
 	default:
 		host, _, err := net.SplitHostPort(cfg.Listen)
 		if err != nil || (host != "localhost" && !net.ParseIP(host).IsLoopback()) {
 			return errors.New("signaling without TLS must listen on loopback for local testing or a TLS reverse proxy")
 		}
 	}
+	if cfg.webEnabled() && cfg.TURNTLSListen == "" {
+		_, port, _ := net.SplitHostPort(cfg.Listen)
+		if port == "5349" {
+			return errors.New("choose a separate -turn-tls-listen address")
+		}
+		cfg.TURNTLSListen = "0.0.0.0:5349"
+	}
 	if cfg.TURNTLSListen != "" && (tlsConfig == nil || cfg.TURNHost == "") {
-		return errors.New("TURN TLS requires -tls-cert, -tls-key and -turn-host")
+		return errors.New("TURN TLS requires a certificate and -turn-host")
 	}
 	relay, err := startRelay(cfg, ip, tlsConfig, secret)
 	if err != nil {
@@ -84,7 +111,7 @@ func run(args []string) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	server := &http.Server{
-		Addr: cfg.Listen, Handler: broker, ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 30 * time.Second,
+		Addr: cfg.Listen, Handler: serverHandler(cfg, broker), ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 30 * time.Second,
 		TLSConfig: tlsConfig, BaseContext: func(net.Listener) context.Context { return ctx },
 	}
 	go func() {
@@ -95,7 +122,12 @@ func run(args []string) error {
 	}()
 	log.Printf("kkdesk signaling on %s, TURN UDP on %s, relay range %d–%d", cfg.Listen, relay.UDPAddr, cfg.MinPort, cfg.MaxPort)
 	if relay.TCPAddr != nil {
-		log.Printf("kkdesk mobile TURN TCP on %s", relay.TCPAddr)
+		log.Printf("kkdesk TURN TCP on %s", relay.TCPAddr)
+	}
+	if cfg.webEnabled() {
+		log.Printf("kkdesk browser controller enabled, TURN TLS on %s", relay.TLSAddr)
+	} else if cfg.Identity != "" {
+		log.Print("kkdesk browser controller disabled: -tls-identity uses a pinned certificate, browsers require a CA certificate or -acme")
 	}
 	if tlsConfig != nil {
 		err = server.ListenAndServeTLS("", "")
@@ -113,13 +145,34 @@ func startRelay(cfg serverConfig, ip net.IP, tlsConfig *tls.Config, secret strin
 		cfg.TURNListen = ":0"
 	}
 	tcpListen := cfg.TURNTCPListen
-	if cfg.Identity != "" && tcpListen == "" {
+	if (cfg.Identity != "" || cfg.webEnabled()) && tcpListen == "" {
 		tcpListen = defaultMobileTURNTCPListen(cfg)
 	}
 	return rendezvous.StartRelay(rendezvous.RelayConfig{
-		UDPAddr: cfg.TURNListen, TCPAddr: tcpListen, TLSAddr: cfg.TURNTLSListen, TLS: tlsConfig,
+		UDPAddr: cfg.TURNListen, TCPAddr: tcpListen, TLSAddr: cfg.TURNTLSListen, TLS: turnTLS(tlsConfig),
 		BindIP: cfg.RelayBind, PublicIP: ip, MinPort: uint16(cfg.MinPort), MaxPort: uint16(cfg.MaxPort), Secret: secret,
 	})
+}
+
+func serverHandler(cfg serverConfig, broker *rendezvous.Server) http.Handler {
+	if !cfg.webEnabled() {
+		return broker
+	}
+	mux := http.NewServeMux()
+	mux.Handle("/v1/signal", broker)
+	mux.Handle("/healthz", broker)
+	mux.Handle("/v1/web", broker.WebSignaling(cfg.WebToken))
+	mux.Handle("/", web.Handler(web.Config{WebToken: cfg.WebToken != ""}))
+	return mux
+}
+
+func turnTLS(config *tls.Config) *tls.Config {
+	if config == nil {
+		return nil
+	}
+	config = config.Clone()
+	config.NextProtos = nil
+	return config
 }
 
 func defaultMobileTURNTCPListen(cfg serverConfig) string {
@@ -155,7 +208,13 @@ func newBroker(cfg serverConfig, ip net.IP, relay *rendezvous.Relay, token, secr
 	opts := rendezvous.ServerOptions{MaxConnections: cfg.MaxConnections, CredentialTTL: time.Duration(cfg.CredentialTTL)}
 	if relay.TCPAddr != nil {
 		tcp := net.JoinHostPort(ip.String(), strconv.Itoa(relay.TCPAddr.(*net.TCPAddr).Port))
-		opts.MobileGuestTURNURLs = []string{turnUDP, "turn:" + tcp + "?transport=tcp"}
+		turnTCP := "turn:" + tcp + "?transport=tcp"
+		if cfg.Identity != "" {
+			opts.MobileGuestTURNURLs = []string{turnUDP, turnTCP}
+		}
+		if cfg.webEnabled() {
+			opts.WebGuestTURNURLs = []string{turnTCP}
+		}
 	}
 	broker, err := rendezvous.NewServerWithOptions(token, secret, urls, opts)
 	if err != nil {

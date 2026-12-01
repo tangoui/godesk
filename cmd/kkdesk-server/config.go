@@ -12,7 +12,12 @@ import (
 	"github.com/tangoui/kkdesk/internal/rendezvous"
 )
 
+const defaultListen = "127.0.0.1:8080"
+
 type serverConfig struct {
+	ACME           string         `json:"acme"`
+	ACMECache      string         `json:"acme-cache"`
+	WebToken       string         `json:"web-token"`
 	Listen         string         `json:"listen"`
 	Cert           string         `json:"tls-cert"`
 	Key            string         `json:"tls-key"`
@@ -36,7 +41,10 @@ func parseConfig(args []string) (serverConfig, error) {
 	flags := flag.NewFlagSet("kkdesk-server", flag.ContinueOnError)
 	flags.SetOutput(os.Stderr)
 	flags.StringVar(&configPath, "config", "", "optional JSON configuration file")
-	flags.StringVar(&cfg.Listen, "listen", "127.0.0.1:8080", "signaling listen address")
+	flags.StringVar(&cfg.Listen, "listen", defaultListen, "signaling listen address")
+	flags.StringVar(&cfg.ACME, "acme", "", "domain for automatic Let's Encrypt HTTPS (requires public TCP 443)")
+	flags.StringVar(&cfg.ACMECache, "acme-cache", "kkdesk-acme", "directory used to persist ACME account keys and certificates")
+	flags.StringVar(&cfg.WebToken, "web-token", "", "optional password for browser connections (separate from the service token)")
 	flags.StringVar(&cfg.Cert, "tls-cert", "", "TLS certificate PEM including chain")
 	flags.StringVar(&cfg.Key, "tls-key", "", "TLS private key PEM")
 	flags.StringVar(&cfg.Identity, "tls-identity", "", "persistent private key PEM for IP and public-key TLS")
@@ -76,10 +84,22 @@ func parseConfig(args []string) (serverConfig, error) {
 	if time.Duration(cfg.CredentialTTL) < time.Second {
 		return cfg, errors.New("turn-credential-ttl must be at least 1s")
 	}
-	if cfg.TURNTCPListen != "" && cfg.Identity == "" {
-		return cfg, errors.New("turn-tcp-listen requires -tls-identity")
+	if cfg.TURNTCPListen != "" && cfg.Identity == "" && !cfg.webEnabled() {
+		return cfg, errors.New("turn-tcp-listen requires TLS")
+	}
+	if cfg.ACME != "" {
+		if cfg.Identity != "" || cfg.Cert != "" || cfg.Key != "" {
+			return cfg, errors.New("acme cannot be combined with tls-identity, tls-cert or tls-key")
+		}
+		if cfg.Listen == defaultListen {
+			cfg.Listen = ":443"
+		}
 	}
 	return cfg, nil
+}
+
+func (cfg serverConfig) webEnabled() bool {
+	return cfg.Identity == "" && (cfg.ACME != "" || cfg.Cert != "" && cfg.Key != "")
 }
 
 func loadConfig(path string, cfg *serverConfig) error {

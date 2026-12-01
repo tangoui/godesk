@@ -13,7 +13,7 @@ import (
 )
 
 type authVector struct {
-	Seed, HostKey, HostSig, Offer, Answer, Password, Proof, Code string
+	Seed, HostKey, HostSig, Offer, Answer, Password, Proof, Code, ViewerClaim string
 }
 
 func readAuthVector(t *testing.T) (authVector, *pairing.Store) {
@@ -63,6 +63,9 @@ func TestAuthV2Vector(t *testing.T) {
 		}
 	}
 	transcript := NewPasswordTranscript(v.Offer, v.Answer)
+	if got := pairing.Encode(viewerClaim(identity, v.HostKey, transcript)); got != v.ViewerClaim {
+		t.Fatalf("viewer claim = %s, want %s", got, v.ViewerClaim)
+	}
 	if got := pairing.Encode(transcript.Proof(v.Password)); got != v.Proof {
 		t.Fatalf("proof = %s, want %s", got, v.Proof)
 	}

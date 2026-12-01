@@ -98,7 +98,12 @@ type message struct {
 	RelayOnly bool                       `json:"relayOnly,omitempty"`
 	Error     string                     `json:"error,omitempty"`
 	// Key is a desktop's public key in a signed registration.
-	Key string `json:"key,omitempty"`
+	Key      string `json:"key,omitempty"`
+	Web      bool   `json:"web,omitempty"`
+	WebToken string `json:"webToken,omitempty"`
+	Client   string `json:"client,omitempty"`
+	Browser  string `json:"browser,omitempty"`
+	OS       string `json:"os,omitempty"`
 }
 
 func read(ctx context.Context, c *websocket.Conn) (message, error) {
@@ -183,7 +188,11 @@ func RegisterIdentity(ctx context.Context, cfg Config, identity *pairing.Store) 
 	return registerSigned(ctx, cfg, identity.DeviceCode(), identity)
 }
 
-func registerSigned(ctx context.Context, cfg Config, code string, identity *pairing.Store) (*websocket.Conn, error) {
+func RegisterIdentityWithWeb(ctx context.Context, cfg Config, identity *pairing.Store, web bool) (*websocket.Conn, error) {
+	return registerSigned(ctx, cfg, identity.DeviceCode(), identity, web)
+}
+
+func registerSigned(ctx context.Context, cfg Config, code string, identity *pairing.Store, web ...bool) (*websocket.Conn, error) {
 	if !IsCode(code) {
 		return nil, errors.New("设备码格式不正确")
 	}
@@ -192,7 +201,7 @@ func registerSigned(ctx context.Context, cfg Config, code string, identity *pair
 		return nil, err
 	}
 	key := identity.PublicKey()
-	err = write(ctx, conn, message{Type: "register", Code: NormalizeCode(code), Key: key})
+	err = write(ctx, conn, message{Type: "register", Code: NormalizeCode(code), Key: key, Web: len(web) != 0 && web[0]})
 	var msg message
 	if err == nil {
 		msg, err = read(ctx, conn)
@@ -226,6 +235,7 @@ func codeRegistrationTranscript(nonce, key string) pairing.Transcript {
 }
 
 type Offer struct {
+	Client    WebClient
 	ID        string
 	Mode      string
 	SDP       webrtc.SessionDescription
@@ -241,7 +251,11 @@ func ReadOffer(ctx context.Context, conn *websocket.Conn) (Offer, error) {
 	if msg.Type != "offer" || msg.ID == "" || msg.SDP == nil || msg.SDP.Type != webrtc.SDPTypeOffer {
 		return Offer{}, errors.New("无效的跨网连接请求")
 	}
-	return Offer{ID: msg.ID, Mode: msg.Mode, SDP: *msg.SDP, ICE: msg.ICE, RelayOnly: msg.RelayOnly}, nil
+	var client WebClient
+	if msg.Client == "web" {
+		client = NewWebClient(msg.Browser, msg.OS)
+	}
+	return Offer{Client: client, ID: msg.ID, Mode: msg.Mode, SDP: *msg.SDP, ICE: msg.ICE, RelayOnly: msg.RelayOnly}, nil
 }
 
 func Reply(ctx context.Context, conn *websocket.Conn, id string, answer *webrtc.SessionDescription, reason string) error {

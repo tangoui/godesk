@@ -77,7 +77,7 @@ func (m *Main) confirm(c *ui.Context, hs app.HostState) {
 			ui.Avatar(c, "").Icon(peerIcon).Size(44).Bg(th.Primary.Bg)
 			ui.Column(c, func() {
 				ui.Text(c, hs.Peer+" "+what).Size(16).Strong()
-				if !hs.RemotePeer && !hs.PhonePeer {
+				if !hs.RemotePeer && !hs.PhonePeer && !hs.WebPeer {
 					ui.Text(c, "地址 "+hs.Peer+" · 局域网直连").Size(12).Tertiary()
 				}
 			}, layout.Gap(2), layout.Grow(1), layout.MinW(0))

@@ -28,6 +28,7 @@ type Server struct {
 	stunURLs            []string
 	turnURLs            []string
 	mobileGuestTURNURLs []string
+	webGuestTURNURLs    []string
 	slots               chan struct{}
 
 	mu      sync.Mutex
@@ -39,6 +40,7 @@ type registration struct {
 	conn    *websocket.Conn
 	ctx     context.Context
 	cancel  context.CancelFunc
+	web     bool
 	key     string // the proven public key; "" for an unsigned registration
 	ready   chan struct{}
 	done    chan struct{}
@@ -54,6 +56,7 @@ type ServerOptions struct {
 	MaxConnections      int
 	CredentialTTL       time.Duration
 	MobileGuestTURNURLs []string // when set, replaces the mobile guest ICE list
+	WebGuestTURNURLs    []string // TCP and TLS URLs offered in addition to the regular guest URLs
 }
 
 func DefaultServerOptions() ServerOptions {
@@ -93,6 +96,15 @@ func NewServerWithOptions(token, turnSecret string, iceURLs []string, opts Serve
 		}
 	}
 	s.mobileGuestTURNURLs = slices.Clone(opts.MobileGuestTURNURLs)
+	s.webGuestTURNURLs = slices.Clone(s.turnURLs)
+	for _, u := range opts.WebGuestTURNURLs {
+		if !strings.HasPrefix(u, "turn:") && !strings.HasPrefix(u, "turns:") {
+			return nil, errors.New("invalid web TURN URL")
+		}
+		if !slices.Contains(s.webGuestTURNURLs, u) {
+			s.webGuestTURNURLs = append(s.webGuestTURNURLs, u)
+		}
+	}
 	return s, nil
 }
 
@@ -156,9 +168,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	code := NormalizeCode(msg.Code)
 	switch msg.Type {
 	case "register":
-		s.register(r.Context(), conn, code, msg.Key)
+		s.register(r.Context(), conn, code, msg.Key, msg.Web)
 	case "join":
-		s.join(r.Context(), conn, code)
+		s.join(r.Context(), conn, code, "")
 	default:
 		sendError(r.Context(), conn, "未知的跨网信令操作")
 	}
@@ -177,7 +189,7 @@ func sendError(ctx context.Context, conn *websocket.Conn, reason string) {
 // but not a live one: two running copies of one identity would otherwise
 // evict each other every few seconds. Unsigned registrations, from older
 // desktops, are first come first served as before.
-func (s *Server) register(ctx context.Context, conn *websocket.Conn, code, key string) {
+func (s *Server) register(ctx context.Context, conn *websocket.Conn, code, key string, web bool) {
 	if key != "" && !s.proveCode(ctx, conn, code, key) {
 		sendError(ctx, conn, "电脑身份校验失败")
 		return
@@ -193,7 +205,7 @@ func (s *Server) register(ctx context.Context, conn *websocket.Conn, code, key s
 	}
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	h := &registration{conn: conn, ctx: ctx, cancel: cancel, key: key, ready: make(chan struct{}), done: make(chan struct{})}
+	h := &registration{conn: conn, ctx: ctx, cancel: cancel, key: key, web: web && key != "", ready: make(chan struct{}), done: make(chan struct{})}
 	s.mu.Lock()
 	if old := s.devices[code]; old != nil {
 		if key == "" || old.key != "" && old.key != key {
@@ -259,17 +271,23 @@ func heartbeat(ctx context.Context, conn *websocket.Conn) {
 	}
 }
 
-func (s *Server) join(ctx context.Context, conn *websocket.Conn, code string) {
+func (s *Server) join(ctx context.Context, conn *websocket.Conn, code, webIP string) {
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	pair := &pendingPair{id: rand.Text(), answer: make(chan message, 1)}
 	s.mu.Lock()
 	h := s.devices[code]
-	if h == nil || h.pending != nil {
+	if h == nil || webIP != "" && !h.web || h.pending != nil {
 		s.mu.Unlock()
 		reason := "被控设备未上线"
-		if h != nil {
+		switch {
+		case h != nil && webIP != "" && !h.web:
+			reason = "对方未开启网页版连接"
+		case h != nil:
 			reason = "被控设备正在处理另一个连接请求"
+		}
+		if webIP != "" {
+			logWebFailure(webIP, reason)
 		}
 		sendError(ctx, conn, reason)
 		return
@@ -290,7 +308,11 @@ func (s *Server) join(ctx context.Context, conn *websocket.Conn, code string) {
 	case <-ctx.Done():
 		return
 	}
-	guestICE, err := s.ice(pair.id + "-guest")
+	guestTURN := s.turnURLs
+	if webIP != "" {
+		guestTURN = s.webGuestTURNURLs
+	}
+	guestICE, err := s.issueICE(pair.id+"-guest", s.stunURLs, guestTURN)
 	if err != nil {
 		sendError(ctx, conn, "无法签发中继凭据")
 		return
@@ -314,6 +336,10 @@ func (s *Server) join(ctx context.Context, conn *websocket.Conn, code string) {
 		return
 	}
 	forward := message{Type: "offer", ID: pair.id, Mode: offer.Mode, SDP: offer.SDP, ICE: hostICE, RelayOnly: s.RelayOnly}
+	if webIP != "" {
+		client := NewWebClient(offer.Browser, offer.OS)
+		forward.Client, forward.Browser, forward.OS = "web", client.Browser, client.OS
+	}
 	if guestCtx.Err() != nil {
 		return
 	}

@@ -22,6 +22,7 @@ import (
 	"github.com/tangoui/kkdesk/internal/input"
 
 	"github.com/tangoui/kkdesk/internal/pairing"
+	"github.com/tangoui/kkdesk/internal/rendezvous"
 	"github.com/tangoui/kkdesk/internal/stats"
 )
 
@@ -107,6 +108,7 @@ type Peer struct {
 	pendingQuality *Quality
 	reason         string // close reason sent by the other side
 	remote         string // remote signaling address
+	webClient      rendezvous.WebClient
 	hostKey        string // verified LAN identity on the controller
 	// identity is the controller's own key, proved to hosts that support it
 	// (viewerClaim); viewerKey is that proved key as the host saw it.

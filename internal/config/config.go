@@ -31,6 +31,8 @@ const FileName = "kkdesk.json"
 // DefaultPort is the default listening port of the host.
 const DefaultPort = 21118
 
+const WebLANPort = 21119
+
 // Temporary password rotation (设置 › 安全 and the 连接 page).
 const (
 	RotateAfterSession = "session" // 每次连接后更换
@@ -79,7 +81,9 @@ type Settings struct {
 	LockAfterDisconnect   bool          `json:"lockAfterDisconnect"`
 	Rotate                string        `json:"rotate"`
 	FixedPassword         string        `json:"fixedPassword,omitempty"`
-	Confirm               bool          `json:"confirm"`     // ask before accepting a connection
+	Confirm               bool          `json:"confirm"` // ask before accepting a connection
+	AllowWeb              bool          `json:"allowWeb"`
+	WebLAN                bool          `json:"webLAN"`
 	AllowRemote           bool          `json:"allowRemote"` // listen at start
 	FPS                   int           `json:"fps"`
 	BitrateMbps           int           `json:"bitrateMbps"` // 0 = automatic
@@ -96,7 +100,7 @@ type Settings struct {
 // Defaults are the settings of a new installation.
 func Defaults() Settings {
 	return Settings{
-		Rotate: RotateAfterSession, Confirm: true, AllowRemote: true, Privacy: PrivacyAsk,
+		Rotate: RotateAfterSession, Confirm: true, AllowRemote: true, AllowWeb: true, Privacy: PrivacyAsk,
 		FPS: 60, Port: DefaultPort, Theme: ThemeSystem, DefaultConnectionMode: ConnectionControl,
 		AllowSessionClipboard: true, AllowSessionFiles: true,
 	}

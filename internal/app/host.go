@@ -83,6 +83,9 @@ type HostConfig struct {
 	BitrateMbps             int // 0 = auto
 	Log                     io.Writer
 	AutoAccept              bool
+	WebMeasurementAccept    bool // explicit -host -autoaccept only
+	DisableRemoteWeb        bool
+	WebLANAddr              string
 	PrivacyPolicy           config.PrivacyPolicy
 	LockAfterDisconnect     bool
 	privacyScreen           func() privacy.Screen
@@ -139,6 +142,9 @@ type HostState struct {
 	RemoteCode          string
 	RemoteErr           string
 	RemotePeer          bool
+	WebPeer             bool
+	WebLANAddresses     []string
+	WebLANError         string
 	PhonePeer           bool
 	BiometricEnrollment bool
 	PairingCancellation uint64
@@ -550,6 +556,9 @@ func (h *Host) State() HostState {
 	}
 	if h.peer != nil {
 		s.Peer = h.peer.RemoteAddr()
+		if client := h.peer.WebClient(); client.IsWeb() {
+			s.WebPeer, s.Peer = true, client.Label()
+		}
 		if h.mobile.peerKey != "" {
 			s.PhonePeer = true
 			s.BiometricEnrollment = h.mobile.biometricEnrollment
@@ -920,12 +929,20 @@ func (h *Host) handle(p *session.Peer, listenCtx context.Context, remote bool, p
 		p.CloseWithReason("被控端已关闭远程连接")
 		return
 	}
+	if remote && p.WebClient().IsWeb() && h.cfg.DisableRemoteWeb {
+		h.mu.Unlock()
+		p.CloseWithReason("对方未开启网页版连接")
+		return
+	}
 	if h.busy {
 		h.mu.Unlock()
 		p.CloseWithReason("对方正在被其他设备控制")
 		return
 	}
 	confirm := !h.cfg.AutoAccept
+	if p.WebClient().IsWeb() {
+		confirm = !h.cfg.WebMeasurementAccept
+	}
 	var enroll bool
 	if phoneKey != "" {
 		phone, ok := h.cfg.Pairing.Phone(phoneKey)
@@ -1092,6 +1109,11 @@ func (h *Host) runSession(p *session.Peer, listenCtx, forceCtx context.Context, 
 	h.phase, h.since = HostActive, time.Now()
 	h.mu.Unlock()
 	h.notify()
+	if p.WebClient().IsWeb() {
+		if err := p.SendWebAccepted(); err != nil {
+			return
+		}
+	}
 	if p.Mode() == session.ModeFiles {
 		p.OnPrivacy(func(session.PrivacyMessage) {})
 		log.Printf("kkdesk host: %s connected to transfer files", p.RemoteAddr())
