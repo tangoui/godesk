@@ -3,6 +3,9 @@
 // Shared D3D11 device and video processor for the Windows backends. See
 // winmedia_windows.h.
 
+#ifndef _WIN32_WINNT
+#define _WIN32_WINNT 0x0A00
+#endif
 #define WIN32_LEAN_AND_MEAN
 #ifndef NOMINMAX
 #define NOMINMAX

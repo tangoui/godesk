@@ -3,6 +3,9 @@
 // Media Foundation H.264 encoder. See encode_windows.h. The Go side
 // (encode_windows.go) drives the event loop and the output conversion.
 
+#ifndef _WIN32_WINNT
+#define _WIN32_WINNT 0x0A00
+#endif
 #define WIN32_LEAN_AND_MEAN
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -28,6 +31,15 @@
 
 #include "encode_windows.h"
 
+// Ubuntu 22.04's mingw-w64 declares MFSHUTDOWN_STATUS but omits IMFShutdown.
+#ifndef __IMFShutdown_INTERFACE_DEFINED__
+struct IMFShutdown : public IUnknown {
+    virtual HRESULT STDMETHODCALLTYPE Shutdown() = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetShutdownStatus(MFSHUTDOWN_STATUS *status) = 0;
+};
+__CRT_UUID_DECL(IMFShutdown, 0x97ec2ea4, 0x0e42, 0x4937, 0x97, 0xac, 0x9d, 0x6d, 0x32, 0x88, 0x24, 0xe1)
+#endif
+
 // MFTEnum2 (Windows 10 1703+) is not declared by mingw-w64; it is looked
 // up at run time so a missing export only disables adapter filtering.
 typedef HRESULT(WINAPI *MFTEnum2Fn)(GUID guidCategory, UINT32 Flags, const MFT_REGISTER_TYPE_INFO *pInputType,
@@ -40,6 +52,8 @@ namespace {
 const GUID kMFT_ENUM_ADAPTER_LUID = {0x1d39518c, 0xe220, 0x4da8, {0xa0, 0x7f, 0xba, 0x17, 0x25, 0x52, 0xd6, 0xb1}};
 // {6CA50344-051A-4DED-9779-A43305165E35}
 const CLSID kCLSID_CMSH264EncoderMFT = {0x6ca50344, 0x051a, 0x4ded, {0x97, 0x79, 0xa4, 0x33, 0x05, 0x16, 0x5e, 0x35}};
+// CODECAPI_AVEncMPVGOPSize is also absent in older mingw-w64 headers.
+const GUID kAVEncMPVGOPSize = {0x95f31b26, 0x95a4, 0x41aa, {0x93, 0x03, 0x24, 0x6a, 0x7f, 0xc6, 0xee, 0xf1}};
 
 const int kPoolSize = 8;
 
@@ -139,7 +153,7 @@ void applyCodecAPI(mmEncW *e, bool logFailures) {
         {"AVEncCommonRateControlMode=CBR",
          setU32(e->api, CODECAPI_AVEncCommonRateControlMode, eAVEncCommonRateControlMode_CBR)},
         {"AVEncCommonMeanBitRate", setU32(e->api, CODECAPI_AVEncCommonMeanBitRate, (UINT32)e->cfg.bps)},
-        {"AVEncMPVGOPSize", setU32(e->api, CODECAPI_AVEncMPVGOPSize, (UINT32)(e->cfg.fps * 2))},
+        {"AVEncMPVGOPSize", setU32(e->api, kAVEncMPVGOPSize, (UINT32)(e->cfg.fps * 2))},
         {"AVEncMPVDefaultBPictureCount=0", setU32(e->api, CODECAPI_AVEncMPVDefaultBPictureCount, 0)},
     };
     for (auto &x : r)
@@ -720,7 +734,7 @@ int32_t mmenc_set_bitrate(mmEncW *e, uint32_t bps) {
     return setU32(e->api, CODECAPI_AVEncCommonMeanBitRate, bps);
 }
 
-int32_t mmenc_set_gop(mmEncW *e, uint32_t frames) { return setU32(e->api, CODECAPI_AVEncMPVGOPSize, frames); }
+int32_t mmenc_set_gop(mmEncW *e, uint32_t frames) { return setU32(e->api, kAVEncMPVGOPSize, frames); }
 
 int32_t mmenc_drain(mmEncW *e) {
     HRESULT hr = e->mft->ProcessMessage(MFT_MESSAGE_NOTIFY_END_OF_STREAM, 0);
