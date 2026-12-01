@@ -8,7 +8,7 @@ One app, two roles: share this computer's screen, or view and control another on
 
 > The app's interface is currently in Chinese; the names of settings below are translations.
 
-> **Status: prototype.** It works, but it has not had a first release yet. Both ends must run the same version (connection authentication v2 is not compatible with earlier builds).
+> **Status: 0.1.0, the first release.** Both ends must run 0.1.0 or later (connection authentication v2 is not compatible with earlier builds). The macOS app is not signed with a Developer ID, so macOS lock screen access is not available.
 
 ## Screenshots
 
@@ -42,7 +42,7 @@ One app, two roles: share this computer's screen, or view and control another on
 | Platform | Host (share screen) | Controller | Notes |
 | --- | --- | --- | --- |
 | macOS | ✅ | ✅ | ScreenCaptureKit, VideoToolbox H.264, AVSampleBufferDisplayLayer, CGEvent |
-| Windows x64 | ✅ (being verified on real machines) | ✅ | DXGI Desktop Duplication, Media Foundation H.264, D3D11 video processor, SendInput |
+| Windows x64 | ✅ | ✅ | DXGI Desktop Duplication, Media Foundation H.264, D3D11 video processor, SendInput |
 | Linux x64 / arm64 | X11 | X11 / XWayland | Ubuntu 22.04+, UOS V23, Kylin V11, openKylin 2.x. Uses system GStreamer. |
 | iOS / Android | — | ✅ | Flutter app in `mobile/` |
 

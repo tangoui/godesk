@@ -8,7 +8,7 @@ Go と [Tango](https://github.com/tangoui/tango) で作ったネイティブの�
 
 > アプリの画面は現在中国語のみです。以下の設定名は訳語です。
 
-> **現状：プロトタイプ。** 動作しますが、最初の正式リリースはまだです。両端は同じバージョンである必要があります（接続認証 v2 は以前のビルドと互換性がありません）。
+> **現状：最初の正式リリース 0.1.0。** 両端とも 0.1.0 以降が必要です（接続認証 v2 は以前のビルドと互換性がありません）。macOS 版は Developer ID で署名されていないため、macOS のロック画面からの遠隔操作には対応していません。
 
 ## スクリーンショット
 
@@ -42,7 +42,7 @@ Go と [Tango](https://github.com/tangoui/tango) で作ったネイティブの�
 | プラットフォーム | ホスト（画面共有） | コントローラー | 備考 |
 | --- | --- | --- | --- |
 | macOS | ✅ | ✅ | ScreenCaptureKit、VideoToolbox H.264、AVSampleBufferDisplayLayer、CGEvent |
-| Windows x64 | ✅（実機で検証中） | ✅ | DXGI Desktop Duplication、Media Foundation H.264、D3D11 ビデオプロセッサー、SendInput |
+| Windows x64 | ✅ | ✅ | DXGI Desktop Duplication、Media Foundation H.264、D3D11 ビデオプロセッサー、SendInput |
 | Linux x64 / arm64 | X11 | X11 / XWayland | Ubuntu 22.04 以降、UOS V23、Kylin V11、openKylin 2.x。システムの GStreamer を使用。 |
 | iOS / Android | — | ✅ | `mobile/` の Flutter アプリ |
 

@@ -6,7 +6,7 @@
 
 一个程序两种角色：被控端共享本机屏幕，控制端查看或控制对方。局域网可用地址和密码连接。异地设备可用自托管跨网服务，通过设备码连接。不依赖第三方云服务，不需要注册账号。
 
-> **现状：验证原型。** 已经能用，但还没有发布第一个正式版本。两端必须是同一版本（连接认证 v2 与更早的版本不兼容）。
+> **现状：0.1.0 首个正式版。** 两端都需要 0.1.0 或更新版本（连接认证 v2 与更早的构建不兼容）。macOS 版没有开发者证书签名，暂不支持 macOS 锁屏远控。
 
 ## 界面截图
 
@@ -39,10 +39,10 @@
 - **手机端**（Flutter，`mobile/`）：扫码配对、远程控制电脑、浏览和传输电脑文件。
 - **自托管跨网服务**（`kkdesk-server`）：设备码信令和 TURN 中继，客户端自动选择 WebRTC 直连或中继。
 
-## 平台现状（验证原型）
+## 平台现状
 
 - macOS：被控端和控制端都可用。屏幕采集用 ScreenCaptureKit，编解码用 VideoToolbox H.264 硬件编解码，画面用 `AVSampleBufferDisplayLayer` 显示。
-- Windows：控制端可用（已实测控制 Mac），被控端实机验证中。采集用 DXGI Desktop Duplication，编解码用 Media Foundation H.264（优先硬件），画面用 D3D11 视频处理器和 flip 交换链显示，注入用 SendInput。
+- Windows：被控端和控制端都可用。采集用 DXGI Desktop Duplication，编解码用 Media Foundation H.264（优先硬件），画面用 D3D11 视频处理器和 flip 交换链显示，注入用 SendInput。
 - Linux（x64、arm64）支持远控和文件传输。被控端使用 X11，控制端支持 X11 和 XWayland。适用 Ubuntu 22.04 及以后、统信 UOS V23、麒麟 V11、openKylin 2.x，使用系统 GStreamer。
 - 手机（iOS、Android）：可以作为控制端，见 `mobile/`。
 - 传输：Pion WebRTC。视频是 H.264 RTP，输入、画质切换、时钟同步和文件传输走数据通道。连接认证 v2 要求两端都升级到最新版。局域网和跨网设备码连接先验证被控端签名，再通过 DTLS 加密通道验证临时或固定密码。「连接前需要确认」开启时还需由被控端接受。
