@@ -92,6 +92,14 @@ func run(args []string) error {
 	if cfg.TURNTLSListen != "" && (tlsConfig == nil || cfg.TURNHost == "") {
 		return errors.New("TURN TLS requires a certificate and -turn-host")
 	}
+	var browserTLS *tls.Config
+	var matchesWebHost func(string) bool
+	if cfg.WebListen != "" {
+		browserTLS, matchesWebHost, err = webTLS(cfg)
+		if err != nil {
+			return err
+		}
+	}
 	relay, err := startRelay(cfg, ip, tlsConfig, secret)
 	if err != nil {
 		return fmt.Errorf("start TURN: %w", err)
@@ -103,29 +111,69 @@ func run(args []string) error {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	server := &http.Server{
-		Addr: cfg.Listen, Handler: serverHandler(cfg, broker), ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 30 * time.Second,
-		TLSConfig: tlsConfig, BaseContext: func(net.Listener) context.Context { return ctx },
+	servers := []*http.Server{newHTTPServer(cfg.Listen, serverHandler(cfg, broker), tlsConfig)}
+	if cfg.WebListen != "" {
+		servers = append(servers, newHTTPServer(cfg.WebListen, separateWebHandler(cfg, broker, matchesWebHost), browserTLS))
 	}
-	go func() {
-		<-ctx.Done()
-		shutdown, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-		defer cancel()
-		_ = server.Shutdown(shutdown)
-	}()
 	log.Printf("kkdesk signaling on %s, TURN UDP on %s, relay range %d–%d", cfg.Listen, relay.UDPAddr, cfg.MinPort, cfg.MaxPort)
 	if relay.TCPAddr != nil {
 		log.Printf("kkdesk TURN TCP on %s", relay.TCPAddr)
 	}
 	if cfg.webEnabled() {
 		log.Printf("kkdesk browser controller enabled, TURN TLS on %s", relay.TLSAddr)
+	} else if cfg.WebListen != "" {
+		log.Printf("kkdesk browser controller on separate HTTPS listener %s", cfg.WebListen)
 	} else if cfg.Identity != "" {
-		log.Print("kkdesk browser controller disabled: -tls-identity uses a pinned certificate, browsers require a CA certificate or -acme")
+		log.Print("kkdesk browser controller disabled: add -web-listen with a browser-trusted certificate to use it in IP public-key mode")
 	}
-	if tlsConfig != nil {
-		err = server.ListenAndServeTLS("", "")
-	} else {
-		err = server.ListenAndServe()
+	return serveHTTP(ctx, servers)
+}
+
+func newHTTPServer(addr string, handler http.Handler, config *tls.Config) *http.Server {
+	return &http.Server{
+		Addr: addr, Handler: handler, TLSConfig: config,
+		ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 30 * time.Second,
+	}
+}
+
+func serveHTTP(ctx context.Context, servers []*http.Server) error {
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	// Bind both addresses before serving so a bad second address fails startup.
+	listeners := make([]net.Listener, 0, len(servers))
+	for _, server := range servers {
+		listener, err := net.Listen("tcp", server.Addr)
+		if err != nil {
+			return fmt.Errorf("listen for HTTP on %s: %w", server.Addr, err)
+		}
+		defer listener.Close()
+		listeners = append(listeners, listener)
+	}
+	errs := make(chan error, len(servers))
+	for i, server := range servers {
+		server.BaseContext = func(net.Listener) context.Context { return ctx }
+		go func(server *http.Server, listener net.Listener) {
+			var err error
+			if server.TLSConfig != nil {
+				err = server.ServeTLS(listener, "", "")
+			} else {
+				err = server.Serve(listener)
+			}
+			errs <- err
+		}(server, listeners[i])
+	}
+	var err error
+	select {
+	case err = <-errs:
+		cancel()
+	case <-ctx.Done():
+	}
+	shutdown, stop := context.WithTimeout(context.Background(), 5*time.Second)
+	defer stop()
+	for _, server := range servers {
+		if server.Shutdown(shutdown) != nil {
+			_ = server.Close()
+		}
 	}
 	if errors.Is(err, http.ErrServerClosed) {
 		return nil
@@ -209,13 +257,14 @@ func newBroker(cfg serverConfig, ip net.IP, relay *rendezvous.Relay, token, secr
 		urls = append(urls, "turns:"+tlsAddr+"?transport=tcp")
 	}
 	opts := rendezvous.ServerOptions{MaxConnections: cfg.MaxConnections, CredentialTTL: time.Duration(cfg.CredentialTTL)}
+	opts.WebGuestExcludeTURNTLS = cfg.WebListen != ""
 	if relay.TCPAddr != nil {
 		tcp := net.JoinHostPort(ip.String(), strconv.Itoa(relay.TCPAddr.(*net.TCPAddr).Port))
 		turnTCP := "turn:" + tcp + "?transport=tcp"
 		if cfg.Identity != "" {
 			opts.MobileGuestTURNURLs = []string{turnUDP, turnTCP}
 		}
-		if cfg.webEnabled() {
+		if cfg.webEnabled() || cfg.WebListen != "" {
 			opts.WebGuestTURNURLs = []string{turnTCP}
 		}
 	}

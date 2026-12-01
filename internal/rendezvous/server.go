@@ -53,10 +53,11 @@ type pendingPair struct {
 }
 
 type ServerOptions struct {
-	MaxConnections      int
-	CredentialTTL       time.Duration
-	MobileGuestTURNURLs []string // when set, replaces the mobile guest ICE list
-	WebGuestTURNURLs    []string // TCP and TLS URLs offered in addition to the regular guest URLs
+	MaxConnections         int
+	CredentialTTL          time.Duration
+	MobileGuestTURNURLs    []string // when set, replaces the mobile guest ICE list
+	WebGuestTURNURLs       []string // TCP and TLS URLs offered in addition to the regular guest URLs
+	WebGuestExcludeTURNTLS bool     // excludes default TURN TLS URLs with pinned certificates from browser ICE
 }
 
 func DefaultServerOptions() ServerOptions {
@@ -97,6 +98,11 @@ func NewServerWithOptions(token, turnSecret string, iceURLs []string, opts Serve
 	}
 	s.mobileGuestTURNURLs = slices.Clone(opts.MobileGuestTURNURLs)
 	s.webGuestTURNURLs = slices.Clone(s.turnURLs)
+	if opts.WebGuestExcludeTURNTLS {
+		s.webGuestTURNURLs = slices.DeleteFunc(s.webGuestTURNURLs, func(u string) bool {
+			return strings.HasPrefix(u, "turns:")
+		})
+	}
 	for _, u := range opts.WebGuestTURNURLs {
 		if !strings.HasPrefix(u, "turn:") && !strings.HasPrefix(u, "turns:") {
 			return nil, errors.New("invalid web TURN URL")

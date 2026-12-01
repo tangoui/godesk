@@ -6,8 +6,13 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"net"
 	"os"
+	"path/filepath"
+	"strings"
 	"time"
+
+	"golang.org/x/net/idna"
 
 	"github.com/tangoui/kkdesk/internal/rendezvous"
 )
@@ -17,6 +22,11 @@ const defaultListen = "127.0.0.1:8080"
 type serverConfig struct {
 	ACME           string         `json:"acme"`
 	ACMECache      string         `json:"acme-cache"`
+	WebListen      string         `json:"web-listen"`
+	WebACME        string         `json:"web-acme"`
+	WebACMECache   string         `json:"web-acme-cache"`
+	WebCert        string         `json:"web-tls-cert"`
+	WebKey         string         `json:"web-tls-key"`
 	WebToken       string         `json:"web-token"`
 	Listen         string         `json:"listen"`
 	Cert           string         `json:"tls-cert"`
@@ -44,6 +54,11 @@ func parseConfig(args []string) (serverConfig, error) {
 	flags.StringVar(&cfg.Listen, "listen", defaultListen, "signaling listen address")
 	flags.StringVar(&cfg.ACME, "acme", "", "domain for automatic Let's Encrypt HTTPS (requires public TCP 443)")
 	flags.StringVar(&cfg.ACMECache, "acme-cache", "kkdesk-acme", "directory used to persist ACME account keys and certificates")
+	flags.StringVar(&cfg.WebListen, "web-listen", "", "separate browser HTTPS listen address in IP public-key mode")
+	flags.StringVar(&cfg.WebACME, "web-acme", "", "Let's Encrypt domain for the web listener, or auto for the public IP's sslip.io name (requires public TCP 443)")
+	flags.StringVar(&cfg.WebACMECache, "web-acme-cache", "", "web ACME cache directory (defaults to kkdesk-web-acme beside the TLS identity)")
+	flags.StringVar(&cfg.WebCert, "web-tls-cert", "", "web listener TLS certificate PEM including chain")
+	flags.StringVar(&cfg.WebKey, "web-tls-key", "", "web listener TLS private key PEM")
 	flags.StringVar(&cfg.WebToken, "web-token", "", "optional password for browser connections (separate from the service token)")
 	flags.StringVar(&cfg.Cert, "tls-cert", "", "TLS certificate PEM including chain")
 	flags.StringVar(&cfg.Key, "tls-key", "", "TLS private key PEM")
@@ -95,11 +110,61 @@ func parseConfig(args []string) (serverConfig, error) {
 			cfg.Listen = ":443"
 		}
 	}
+	if err := cfg.configureWebListener(); err != nil {
+		return cfg, err
+	}
 	return cfg, nil
 }
 
 func (cfg serverConfig) webEnabled() bool {
 	return cfg.Identity == "" && (cfg.ACME != "" || cfg.Cert != "" && cfg.Key != "")
+}
+
+func (cfg *serverConfig) configureWebListener() error {
+	if cfg.WebListen == "" {
+		if cfg.WebACME != "" || cfg.WebACMECache != "" || cfg.WebCert != "" || cfg.WebKey != "" {
+			return errors.New("web certificate options require -web-listen")
+		}
+		return nil
+	}
+	if cfg.Identity == "" || cfg.ACME != "" || cfg.Cert != "" || cfg.Key != "" {
+		return errors.New("web-listen requires -tls-identity; with -acme or -tls-cert use the main HTTPS entry for browsers")
+	}
+	_, port, err := net.SplitHostPort(cfg.WebListen)
+	if err != nil || port == "" {
+		return errors.New("web-listen must be a host:port address, for example :443")
+	}
+	if cfg.WebListen == cfg.Listen && tcpListenerPort(cfg.WebListen) != 0 {
+		return errors.New("web-listen and listen must use separate TCP addresses")
+	}
+	if cfg.WebACME == "" {
+		if cfg.WebCert == "" || cfg.WebKey == "" {
+			return errors.New("web-listen requires -web-acme or both -web-tls-cert and -web-tls-key")
+		}
+		if cfg.WebACMECache != "" {
+			return errors.New("web-acme-cache requires -web-acme")
+		}
+		return nil
+	}
+	if cfg.WebCert != "" || cfg.WebKey != "" {
+		return errors.New("web-acme cannot be combined with web-tls-cert or web-tls-key")
+	}
+	if cfg.WebACME == "auto" {
+		ip := net.ParseIP(cfg.PublicIP).To4()
+		if ip == nil {
+			return errors.New("web-acme auto requires an IPv4 address in -turn-public-ip")
+		}
+		cfg.WebACME = strings.ReplaceAll(ip.String(), ".", "-") + ".sslip.io"
+	}
+	host, err := idna.Lookup.ToASCII(strings.TrimSuffix(cfg.WebACME, "."))
+	if err != nil || !strings.Contains(host, ".") || len(host) > 253 || net.ParseIP(host) != nil {
+		return errors.New("web-acme requires a DNS hostname or auto")
+	}
+	cfg.WebACME = host
+	if cfg.WebACMECache == "" {
+		cfg.WebACMECache = filepath.Join(filepath.Dir(cfg.Identity), "kkdesk-web-acme")
+	}
+	return nil
 }
 
 func loadConfig(path string, cfg *serverConfig) error {
