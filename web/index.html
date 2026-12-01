@@ -2,11 +2,139 @@
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
     <title>kkdesk 网页版</title>
   </head>
   <body>
-    <main id="app"></main>
+    <main id="app">
+      <section id="connect-page" aria-label="连接">
+        <header class="brand">
+          <span class="logo" aria-hidden="true">kk</span>
+          <strong>kkdesk 网页版</strong>
+          <span id="origin-status" class="tag">正在连接服务端</span>
+        </header>
+        <div class="connect-grid">
+          <form class="card" id="connect-form">
+            <h1 id="connect-title">控制其他电脑</h1>
+            <p class="hint warning" id="lan-hint" hidden>局域网网页使用 HTTP，请在可信的内网使用。首次连接需要核对本机设备码。</p>
+            <div class="field" id="code-field">
+              <label for="device-code">对方设备码</label>
+              <input id="device-code" class="mono" placeholder="KD-XXXXXXXXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="code-hint" required>
+              <small id="code-hint">在被控电脑 kkdesk 的「连接」页复制「本机跨网设备码」。</small>
+            </div>
+            <div class="field">
+              <label for="password">密码</label>
+              <input id="password" type="password" placeholder="临时密码或固定密码" autocomplete="off" required>
+            </div>
+            <div class="field" id="token-field" hidden>
+              <label for="web-token">网页访问口令</label>
+              <input id="web-token" type="password" autocomplete="off">
+            </div>
+            <fieldset class="mode">
+              <legend>连接方式</legend>
+              <label><input type="radio" name="mode" value="control" checked><span>远程控制</span></label>
+              <label><input type="radio" name="mode" value="view"><span>仅查看</span></label>
+              <label><input type="radio" name="mode" value="files"><span>传文件</span></label>
+            </fieldset>
+            <p id="connect-error" class="error" role="alert" hidden></p>
+            <button id="connect-submit" class="primary" type="submit" disabled>连接</button>
+          </form>
+          <section class="card">
+            <h2>最近连接</h2>
+            <div id="recent"></div>
+            <div class="field">
+              <label for="identity-code">本浏览器的身份码</label>
+              <div class="identity">
+                <output id="identity-code" class="mono">—</output>
+                <button id="clear" type="button">清除</button>
+              </div>
+              <small>身份与最近连接保存在此浏览器。在公用电脑上用完请清除。</small>
+            </div>
+          </section>
+        </div>
+      </section>
+      <dialog id="connecting" aria-labelledby="connection-stage">
+        <h2 id="connection-stage">正在连接</h2>
+        <div class="code-display mono" id="confirm-code"></div>
+        <div class="badges" id="steps" aria-live="polite"></div>
+        <p class="hint" id="stage-hint"></p>
+        <div class="actions">
+          <button id="cancel" type="button">取消</button>
+          <button id="confirm-identity" class="primary" type="button" hidden>设备码一致</button>
+        </div>
+      </dialog>
+      <section id="session" aria-label="远程会话" hidden>
+        <div id="stage" class="stage" tabindex="0" aria-label="远程屏幕">
+          <video id="screen" autoplay muted playsinline></video>
+          <div id="touch-cursor" hidden></div>
+          <div id="surface-status" aria-live="polite"></div>
+        </div>
+        <div id="toolbar-area">
+          <nav id="toolbar" aria-label="会话工具栏">
+            <span id="stats" class="stats"><span class="dot"></span><output id="values">正在连接</output></span>
+            <button type="button" id="toggle-control" aria-pressed="true">控制</button>
+            <select id="quality" aria-label="画质">
+              <option value="0">画质 自动</option>
+              <option value="3">流畅 · 3 Mbps</option>
+              <option value="8">均衡 · 8 Mbps</option>
+              <option value="14">清晰 · 14 Mbps</option>
+              <option value="30">超清 · 30 Mbps</option>
+            </select>
+            <button type="button" id="keyboard-lock" hidden>键盘锁定</button>
+            <button type="button" id="fullscreen">全屏</button>
+            <select id="shortcuts" aria-label="组合键">
+              <option value="">组合键</option>
+              <option value="secure">Ctrl+Alt+Del</option>
+              <option value="switch-mac">Cmd+Tab</option>
+              <option value="switch-win">Alt+Tab</option>
+              <option value="win">Win</option>
+              <option value="escape">Esc</option>
+            </select>
+            <button type="button" id="open-clipboard">剪贴板</button>
+            <button type="button" id="open-files">文件</button>
+            <button type="button" class="danger" id="disconnect">断开</button>
+          </nav>
+        </div>
+        <nav class="touch-bar" aria-label="触控工具栏">
+          <button type="button" id="touch-keyboard">键盘</button>
+          <button type="button" id="touch-mode">触控板</button>
+          <button type="button" id="touch-right">右键</button>
+          <button type="button" id="touch-escape">Esc</button>
+          <button type="button" id="touch-more">更多</button>
+        </nav>
+        <input id="mobile-keyboard" inputmode="text" autocomplete="off" aria-label="远程键盘" tabindex="-1">
+        <aside id="panel" aria-label="会话面板" hidden>
+          <div class="tabs">
+            <button id="tab-files" type="button">文件</button>
+            <button id="tab-clipboard" type="button">剪贴板</button>
+            <button id="close-panel" type="button" aria-label="关闭面板">×</button>
+          </div>
+          <div id="files-pane" class="panel-content" hidden>
+            <div class="folder">
+              <output id="file-path" class="mono"></output>
+              <button id="parent" type="button">上一级</button>
+            </div>
+            <label class="drop" id="drop">将文件拖到这里，或<span>选择文件</span>
+              <input id="upload" type="file" multiple>
+            </label>
+            <div id="file-list"></div>
+            <output id="transfer-status" aria-live="polite"></output>
+            <progress id="transfer-progress" max="1" value="0" hidden></progress>
+            <p id="download-hint" class="hint">浏览器会将下载暂存在内存中。建议单文件小于 2 GB。</p>
+          </div>
+          <div id="clipboard-pane" class="panel-content" hidden>
+            <label for="remote-clipboard">对方最近复制</label>
+            <textarea id="remote-clipboard" rows="4" readonly placeholder="等待对方复制文字"></textarea>
+            <button type="button" id="copy-local">复制到本机</button>
+            <label for="send-clipboard">发送到对方剪贴板</label>
+            <textarea id="send-clipboard" rows="4" placeholder="在此输入或粘贴文字"></textarea>
+            <button type="button" class="primary" id="paste-remote">粘贴到对方</button>
+            <output id="clipboard-status" aria-live="polite"></output>
+          </div>
+        </aside>
+      </section>
+    </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

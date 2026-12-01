@@ -102,8 +102,9 @@ type Peer struct {
 	onCursorChange        func()
 	// onClipboard receives clipboard text; clip joins its chunks (meta
 	// channel callback only).
-	onClipboard func(string)
-	clip        clipAssembler
+	onWebClipboard func(uint32, string)
+	onClipboard    func(string)
+	clip           clipAssembler
 	// pendingQuality is the latest request received before OnQuality.
 	pendingQuality *Quality
 	reason         string // close reason sent by the other side
@@ -147,10 +148,10 @@ type videoEvent struct {
 }
 
 func newPeer(isHost, loopback bool, mode Mode) (*Peer, error) {
-	return newConfiguredPeer(isHost, loopback, mode, webrtc.Configuration{}, nil)
+	return newConfiguredPeer(isHost, loopback, mode, webrtc.Configuration{}, nil, false)
 }
 
-func newConfiguredPeer(isHost, loopback bool, mode Mode, config webrtc.Configuration, turnDialer proxy.Dialer) (*Peer, error) {
+func newConfiguredPeer(isHost, loopback bool, mode Mode, config webrtc.Configuration, turnDialer proxy.Dialer, web bool) (*Peer, error) {
 	m := &webrtc.MediaEngine{}
 	fb := []webrtc.RTCPFeedback{{Type: "goog-remb"}, {Type: "ccm", Parameter: "fir"}, {Type: "nack"}, {Type: "nack", Parameter: "pli"}}
 	if err := m.RegisterCodec(webrtc.RTPCodecParameters{
@@ -187,7 +188,11 @@ func newConfiguredPeer(isHost, loopback bool, mode Mode, config webrtc.Configura
 	if turnDialer != nil {
 		se.SetICEProxyDialer(turnDialer)
 	}
-	se.SetICEMulticastDNSMode(ice.MulticastDNSModeDisabled)
+	if web {
+		se.SetICEMulticastDNSMode(ice.MulticastDNSModeQueryOnly)
+	} else {
+		se.SetICEMulticastDNSMode(ice.MulticastDNSModeDisabled)
+	}
 	se.SetIncludeLoopbackCandidate(len(config.ICEServers) == 0)
 	if loopback {
 		// Self-connection: only offer 127.0.0.1 so ICE is fast and deterministic.

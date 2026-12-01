@@ -69,7 +69,7 @@ func AnswerMobileLAN(l *MobileLAN, mode Mode, offer webrtc.SessionDescription) (
 }
 
 func AnswerMobileRemote(cfg rendezvous.Config, e *rendezvous.HostMobileExchange, mode Mode, offer webrtc.SessionDescription) (*Peer, *webrtc.SessionDescription, error) {
-	p, err := newRemotePeer(cfg, true, mode, e.ICE, e.RelayOnly)
+	p, err := newRemotePeer(cfg, true, mode, e.ICE, e.RelayOnly, false)
 	if err != nil {
 		return nil, nil, err
 	}

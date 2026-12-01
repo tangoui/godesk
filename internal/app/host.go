@@ -92,6 +92,7 @@ type HostConfig struct {
 	locker                  privacy.Locker
 	screenLocked            func() (bool, error)
 	startDesktop            func(capture.Options, func(capture.Frame)) (capture.Session, error)
+	streamDesktop           func(*session.Peer, context.Context) error
 	startLockScreen         lockscreen.StartFunc
 	captureHelp             func() string
 	unlockTimeout           time.Duration
@@ -170,6 +171,7 @@ type Host struct {
 	pwSince           time.Time
 	pwTimer           *time.Timer // timed rotation
 	ln                *session.Host
+	webLAN            webLANState
 	cancel            context.CancelFunc
 	phase             HostPhase
 	peer              *session.Peer
@@ -425,7 +427,12 @@ func (h *Host) SetClipboardAccess(on bool) {
 // syncClipboard keeps this clipboard and the controller's in step during a
 // remote control session; call the returned function when it ends.
 func (h *Host) syncClipboard(p *session.Peer) (stop func()) {
+	web := p.WebClient().IsWeb()
 	if h.cfg.Clipboard == nil {
+		if web {
+			p.OnWebClipboard(func(id uint32, _ string) { _ = p.SendWebClipboardResult(id, false) })
+			return func() { p.OnWebClipboard(nil) }
+		}
 		return func() {}
 	}
 	cs := clipsync.Start(clipsync.Options{
@@ -436,6 +443,14 @@ func (h *Host) syncClipboard(p *session.Peer) (stop func()) {
 		MaxLen:  session.MaxClipboard,
 		Logf:    func(format string, args ...any) { log.Printf("kkdesk host: "+format, args...) },
 	})
+	if web {
+		p.OnWebClipboard(func(id uint32, text string) {
+			cs.ReceiveWithResult(text, func(applied bool) {
+				_ = p.SendWebClipboardResult(id, applied)
+			})
+		})
+		return func() { p.OnWebClipboard(nil); cs.Stop() }
+	}
 	p.OnClipboard(cs.Receive) // in order, on the meta channel goroutine
 	return func() { p.OnClipboard(nil); cs.Stop() }
 }
@@ -546,6 +561,7 @@ func (h *Host) State() HostState {
 		s.RemoteCode = h.remote.code
 	}
 	s.RemoteErr = h.remote.err
+	s.WebLANAddresses, s.WebLANError = h.webLAN.urls(h.addrs), h.webLAN.err
 	if tcp, err := net.ResolveTCPAddr("tcp", h.cfg.Addr); err == nil && tcp.Port != 0 {
 		s.Port = tcp.Port
 	}
@@ -692,6 +708,7 @@ func (h *Host) startLocked() error {
 		})
 	}
 	h.ln, h.cancel = ln, cancel
+	h.startWebLANLocked()
 	if !h.busy {
 		h.phase = HostListening
 	}
@@ -752,6 +769,7 @@ func portOf(addr string) string {
 }
 
 func (h *Host) stopLocked() {
+	h.stopWebLANLocked()
 	if h.retry != nil {
 		h.retry.Stop()
 		h.retry = nil
@@ -1109,6 +1127,10 @@ func (h *Host) runSession(p *session.Peer, listenCtx, forceCtx context.Context, 
 	h.phase, h.since = HostActive, time.Now()
 	h.mu.Unlock()
 	h.notify()
+	if p.Mode() != session.ModeFiles {
+		stopClip := h.syncClipboard(p)
+		defer stopClip()
+	}
 	if p.WebClient().IsWeb() {
 		if err := p.SendWebAccepted(); err != nil {
 			return
@@ -1119,9 +1141,11 @@ func (h *Host) runSession(p *session.Peer, listenCtx, forceCtx context.Context, 
 		log.Printf("kkdesk host: %s connected to transfer files", p.RemoteAddr())
 		<-p.Done()
 	} else {
-		stopClip := h.syncClipboard(p)
-		err := h.stream(p, forceCtx)
-		stopClip()
+		stream := h.cfg.streamDesktop
+		if stream == nil {
+			stream = h.stream
+		}
+		err := stream(p, forceCtx)
 		if errors.Is(err, errCapturePermission) {
 			p.CloseWithReason(err.Error())
 			return
@@ -1219,11 +1243,13 @@ func (h *Host) stream(p *session.Peer, forceCtx context.Context) error {
 		return err
 	}
 	state := desktop.state()
-	attempts := h.serveUnlock(ctx, p, desktop)
-	defer func() {
-		cancel()
-		<-attempts
-	}()
+	if !p.WebClient().IsWeb() {
+		attempts := h.serveUnlock(ctx, p, desktop)
+		defer func() {
+			cancel()
+			<-attempts
+		}()
+	}
 	_ = p.SendLockScreen(state)
 	var cursor cursorPublisher
 	readCursor, closeCursor := openHostCursor()
@@ -1263,6 +1289,9 @@ func (h *Host) stream(p *session.Peer, forceCtx context.Context) error {
 	h.privacy = ps
 	h.mu.Unlock()
 	p.OnPrivacy(func(m session.PrivacyMessage) {
+		if p.WebClient().IsWeb() {
+			return
+		}
 		select {
 		case requests <- m:
 		default:

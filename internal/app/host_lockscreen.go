@@ -235,7 +235,7 @@ func (d *hostDesktop) state() session.LockScreenState {
 func (d *hostDesktop) input(e input.Event) bool {
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	if d.locked && d.helper != nil {
+	if d.locked && d.helper != nil && !d.video.peer.WebClient().IsWeb() {
 		err := d.helper.Apply(e)
 		if err == nil {
 			d.held.Track(e)

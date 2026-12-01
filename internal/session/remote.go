@@ -23,7 +23,7 @@ func DialRemoteAs(ctx context.Context, cfg rendezvous.Config, code string, mode 
 		return nil, err
 	}
 	defer guest.Close()
-	p, err := newRemotePeer(cfg, false, mode, guest.ICE, guest.RelayOnly)
+	p, err := newRemotePeer(cfg, false, mode, guest.ICE, guest.RelayOnly, false)
 	if err != nil {
 		return nil, err
 	}
@@ -59,7 +59,7 @@ func AnswerRemote(cfg rendezvous.Config, req rendezvous.Offer, identity *pairing
 	if identity == nil {
 		return nil, nil, PasswordTranscript{}, ErrHostSignature
 	}
-	p, err := newRemotePeer(cfg, true, Mode(req.Mode), req.ICE, req.RelayOnly)
+	p, err := newRemotePeer(cfg, true, Mode(req.Mode), req.ICE, req.RelayOnly, req.Client.IsWeb())
 	if err != nil {
 		return nil, nil, PasswordTranscript{}, err
 	}
@@ -78,7 +78,7 @@ func AnswerRemote(cfg rendezvous.Config, req rendezvous.Offer, identity *pairing
 
 func (p *Peer) WaitReady(ctx context.Context) error { return p.waitReady(ctx) }
 
-func newRemotePeer(cfg rendezvous.Config, isHost bool, mode Mode, servers []webrtc.ICEServer, relayOnly bool) (*Peer, error) {
+func newRemotePeer(cfg rendezvous.Config, isHost bool, mode Mode, servers []webrtc.ICEServer, relayOnly, web bool) (*Peer, error) {
 	policy := webrtc.ICETransportPolicyAll
 	if relayOnly {
 		policy = webrtc.ICETransportPolicyRelay
@@ -87,7 +87,7 @@ func newRemotePeer(cfg rendezvous.Config, isHost bool, mode Mode, servers []webr
 	if err != nil {
 		return nil, err
 	}
-	return newConfiguredPeer(isHost, false, mode, webrtc.Configuration{ICEServers: servers, ICETransportPolicy: policy}, dialer)
+	return newConfiguredPeer(isHost, false, mode, webrtc.Configuration{ICEServers: servers, ICETransportPolicy: policy}, dialer, web)
 }
 
 // Relayed reports whether the nominated ICE pair uses a relay candidate.

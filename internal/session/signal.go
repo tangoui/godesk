@@ -13,6 +13,7 @@ import (
 	"github.com/pion/webrtc/v4"
 
 	"github.com/tangoui/kkdesk/internal/pairing"
+	"github.com/tangoui/kkdesk/internal/rendezvous"
 	"github.com/tangoui/kkdesk/internal/stats"
 )
 
@@ -34,6 +35,8 @@ type sigMsg struct {
 	Mode    Mode                       `json:"mode,omitempty"`
 	HostKey string                     `json:"hostKey,omitempty"`
 	HostSig string                     `json:"hostSig,omitempty"`
+	Browser string                     `json:"browser,omitempty"`
+	OS      string                     `json:"os,omitempty"`
 }
 
 // maxSignalMsg bounds one signaling message (an SDP with its candidates is
@@ -201,26 +204,32 @@ func (h *Host) Handshake(ctx context.Context, c net.Conn) (*Peer, error) {
 		h.mobile(ctx, &MobileLAN{sc: sc, first: m.Mobile, close: done}, done)
 		return nil, ErrProbe
 	}
+	return h.answerLAN(ctx, m, c.RemoteAddr(), rendezvous.WebClient{}, func(answer sigMsg) error {
+		defer done()
+		return sc.send(answer)
+	})
+}
+
+func (h *Host) answerLAN(ctx context.Context, m sigMsg, remote net.Addr, client rendezvous.WebClient, send func(sigMsg) error) (*Peer, error) {
 	if m.SDP == nil || m.SDP.Type != webrtc.SDPTypeOffer {
 		return nil, ErrHostSignature
 	}
-	p, err := newPeer(true, isLoopback(c.RemoteAddr()), m.Mode)
+	p, err := newConfiguredPeer(true, isLoopback(remote), m.Mode, webrtc.Configuration{}, nil, client.IsWeb())
 	if err != nil {
 		return nil, err
 	}
-	p.remote = c.RemoteAddr().String()
+	p.remote, p.webClient = remote.String(), client
 	p.requirePassword()
 	answer, err := p.answer(*m.SDP)
 	if err != nil {
 		p.Close()
 		return nil, err
 	}
-	if err := sc.send(sigMsg{SDP: answer, HostKey: h.identity.PublicKey(), HostSig: h.identity.SignHostAnswer(m.SDP.SDP, answer.SDP)}); err != nil {
+	if err := send(sigMsg{SDP: answer, HostKey: h.identity.PublicKey(), HostSig: h.identity.SignHostAnswer(m.SDP.SDP, answer.SDP)}); err != nil {
 		p.Close()
 		return nil, err
 	}
-	done()
-	source := SourceKey(hostOnly(c.RemoteAddr()))
+	source := SourceKey(hostOnly(remote))
 	check := func(tx PasswordTranscript, proof []byte) (string, time.Duration) {
 		return h.verify(source, p.ViewerKey(), tx, proof)
 	}

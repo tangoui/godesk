@@ -128,7 +128,12 @@ func (p *Peer) handleClip(m []byte) {
 	}
 	p.mu.Lock()
 	f := p.onClipboard
+	web := p.onWebClipboard
 	p.mu.Unlock()
+	if web != nil {
+		web(binary.BigEndian.Uint32(m[1:]), s)
+		return
+	}
 	if f != nil {
 		f(s)
 	}

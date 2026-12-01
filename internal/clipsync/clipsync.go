@@ -38,12 +38,17 @@ type Options struct {
 
 // Sync is a running clipboard sync. Its methods are safe for concurrent
 // use.
+type incomingText struct {
+	text    string
+	applied func(bool)
+}
+
 type Sync struct {
 	o    Options
 	stop chan struct{}
 	done chan struct{}
 	once sync.Once
-	recv chan string // received text, applied by loop (the latest wins)
+	recv chan incomingText // received text, applied by loop (the latest wins)
 
 	// mu is held across a read and the comparison (poll) and across a
 	// write (Receive): otherwise a read from before a received text could
@@ -66,7 +71,7 @@ func Start(o Options) *Sync {
 	if o.Interval <= 0 {
 		o.Interval = 500 * time.Millisecond
 	}
-	s := &Sync{o: o, stop: make(chan struct{}), done: make(chan struct{}), recv: make(chan string, 1)}
+	s := &Sync{o: o, stop: make(chan struct{}), done: make(chan struct{}), recv: make(chan incomingText, 1)}
 	s.mu.Lock()
 	if t, err := o.Local.ReadText(); err == nil {
 		s.last, s.known = t, true
@@ -92,39 +97,59 @@ func (s *Sync) Stop() {
 // meta channel, which also carries the clock sync. A text not yet written
 // is replaced by a newer one.
 func (s *Sync) Receive(text string) {
+	s.ReceiveWithResult(text, nil)
+}
+
+// ReceiveWithResult reports whether the clipboard contains this text after
+// the asynchronous write. This lets a web controller order its paste key
+// after the local clipboard write.
+func (s *Sync) ReceiveWithResult(text string, applied func(bool)) {
+	report := func(ok bool) {
+		if applied != nil {
+			applied(ok)
+		}
+	}
 	if s.ended() || !s.allowed() {
+		report(false)
 		return
 	}
 	for {
 		select {
 		case <-s.stop:
+			report(false)
 			return
-		case s.recv <- text:
+		case s.recv <- incomingText{text: text, applied: applied}:
 			return
 		default:
-			select { // drop the older queued text
-			case <-s.recv:
+			select {
+			case discarded := <-s.recv:
+				if discarded.applied != nil {
+					discarded.applied(false)
+				}
 			default:
 			}
 		}
 	}
 }
 
-// apply writes received text to the local clipboard (loop goroutine).
-func (s *Sync) apply(text string) {
+func (s *Sync) apply(text string) bool {
 	if s.ended() || !s.allowed() {
-		return
+		return false
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.stopped || (s.known && text == s.last) {
-		return
+	if s.stopped {
+		return false
+	}
+	if s.known && text == s.last {
+		return true
 	}
 	if err := s.o.Local.WriteText(text); err != nil {
 		s.logLocked(&s.lastWriteErr, "write clipboard: %v", err)
-		return
+		return false
 	}
 	s.last, s.known = text, true
+	return true
 }
 
 func (s *Sync) allowed() bool { return s.o.Allowed == nil || s.o.Allowed() }
@@ -150,8 +175,11 @@ func (s *Sync) loop() {
 			return
 		case <-s.o.Done:
 			return
-		case text := <-s.recv:
-			s.apply(text)
+		case incoming := <-s.recv:
+			ok := s.apply(incoming.text)
+			if incoming.applied != nil {
+				incoming.applied(ok)
+			}
 		case <-t.C:
 			if s.ended() {
 				return

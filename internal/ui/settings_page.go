@@ -34,6 +34,7 @@ type settingsState struct {
 	// bound controls, refreshed from the store every frame
 	rotate, fps, bitrate, theme    string
 	confirm, allow                 bool
+	allowWeb, webLAN               bool
 	sessionClipboard, sessionFiles bool
 	privacy                        string
 	autoLock                       bool
@@ -111,6 +112,7 @@ func (m *Main) settingsPage(c *ui.Context, hs app.HostState) {
 	s := &m.set
 	st := m.o.Store.Settings()
 	s.rotate, s.confirm, s.allow = hs.Rotate, st.Confirm, st.AllowRemote
+	s.allowWeb, s.webLAN = st.AllowWeb, st.WebLAN
 	s.fps, s.bitrate, s.theme = itoa(st.FPS), itoa(st.BitrateMbps), st.Theme
 	s.sessionClipboard, s.sessionFiles = st.AllowSessionClipboard, st.AllowSessionFiles
 	s.privacy, s.autoLock = string(st.Privacy), st.LockAfterDisconnect
@@ -228,6 +230,33 @@ func (m *Main) securitySettings(c *ui.Context, f *ui.FormW, hs app.HostState) {
 				_ = m.o.Host.SetEnabled(on)
 			})
 			m.permissions(c)
+		}, layout.Gap(8))
+	})
+	helpGap(c)
+	f.Item("允许网页版连接").Help("允许通过跨网设备码连接。网页版每次连接都要在本机点允许。").Body(func() {
+		switchRow(c, &s.allowWeb, "允许跨网网页版连接", func(on bool) {
+			m.update(c, func(st *config.Settings) { st.AllowWeb = on })
+			m.o.Host.SetRemoteWeb(on)
+		})
+	})
+	helpGap(c)
+	f.Item("局域网网页入口").Help("开启后在局域网提供 HTTP 网页（TCP 21119）。请在可信内网使用。").Body(func() {
+		ui.Column(c, func() {
+			switchRow(c, &s.webLAN, "开启局域网网页入口", func(on bool) {
+				m.update(c, func(st *config.Settings) { st.WebLAN = on })
+				m.o.Host.SetWebLAN(on)
+			})
+			if hs.WebLANError != "" {
+				ui.Text(c, hs.WebLANError)
+			}
+			for _, address := range hs.WebLANAddresses {
+				ui.Row(c, func() {
+					ui.Text(c, address).Secondary()
+					if ui.Button(c, "复制地址").Clicked() {
+						copyText(c, address, "已复制地址")
+					}
+				}, layout.Gap(8), layout.Middle(), layout.WrapItems())
+			}
 		}, layout.Gap(8))
 	})
 	helpGap(c)

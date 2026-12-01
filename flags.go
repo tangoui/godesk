@@ -30,6 +30,7 @@ type options struct {
 	selftest   bool
 	appLog     string
 	listen     string
+	webLAN     string
 	// set holds the flags given on the command line: they win over the
 	// configuration file (设置).
 	set map[string]bool
@@ -51,6 +52,7 @@ func parseFlags(args []string) (options, *flag.FlagSet, error) {
 	fs.BoolVar(&o.decodeOnly, "decode-only", false, "viewer measurement: decode video without opening a session window")
 	fs.BoolVar(&o.files, "files", false, "viewer: only transfer files (opens the file window, no remote screen)")
 	fs.BoolVar(&o.selftest, "selftest", false, "check capture, encoding and input injection without UI or network, write "+app.SelftestLog+" and "+app.SelftestH264+", then exit (0 = pass)")
+	fs.StringVar(&o.webLAN, "web-lan-listen", "", "host measurement: override enabled LAN web listen address")
 	fs.StringVar(&o.listen, "listen", "", "host: listen on `addr` (default: the port of 设置, 21118)")
 	fs.StringVar(&o.appLog, "applog", defaultAppLog(), "write a human-readable diagnostic log to `file` (\"\" = none)")
 	fs.Usage = func() {

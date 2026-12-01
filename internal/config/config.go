@@ -31,8 +31,6 @@ const FileName = "kkdesk.json"
 // DefaultPort is the default listening port of the host.
 const DefaultPort = 21118
 
-const WebLANPort = 21119
-
 // Temporary password rotation (设置 › 安全 and the 连接 page).
 const (
 	RotateAfterSession = "session" // 每次连接后更换

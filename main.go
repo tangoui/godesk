@@ -265,6 +265,13 @@ func run(o options, handedOff bool) error {
 		}
 		if o.host {
 			fmt.Println("kkdesk host listening on", host.ListenAddr(), "password", host.State().Password)
+			hs := host.State()
+			if hs.WebLANError != "" {
+				return errors.New(hs.WebLANError)
+			}
+			for _, addr := range hs.WebLANAddresses {
+				fmt.Println("kkdesk LAN web listening on", addr)
+			}
 			// The log is meant to be sent to others: no password in it.
 			appLog.FileOnly("kkdesk host listening on %s (local addresses %v)", host.ListenAddr(), app.LocalIPv4())
 		}
@@ -485,6 +492,12 @@ func hostConfig(o options, store *config.Store, logw io.Writer) app.HostConfig {
 		Remote:                  rendezvous.Config{URL: st.RemoteURL, Token: st.RemoteToken, PublicKey: st.RemotePublicKey},
 		DisableSessionClipboard: !st.AllowSessionClipboard,
 		DisableSessionFiles:     !st.AllowSessionFiles,
+	}
+	if st.WebLAN {
+		cfg.WebLANAddr = app.DefaultWebLANAddr
+	}
+	if o.host && o.webLAN != "" {
+		cfg.WebLANAddr = o.webLAN
 	}
 	if cfg.Addr == "" {
 		cfg.Addr = fmt.Sprintf(":%d", st.Port)
