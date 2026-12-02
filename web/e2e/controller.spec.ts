@@ -274,6 +274,33 @@ for (const method of ["remote", "lan"] as const) {
 			})
 			.toMatch(/"HID":4,"DX":0/);
 		await expect.poll(() => read("input.log")).toMatch(/"Kind":2.*"Down":true/);
+		const movesBefore =
+			(await read("input.log")).match(/"Kind":1,/g)?.length ?? 0;
+		await page.locator("#stage").evaluate(async (stage) => {
+			const box = stage.getBoundingClientRect();
+			for (let i = 0; i < 32; i++) {
+				stage.dispatchEvent(
+					new PointerEvent("pointermove", {
+						pointerType: "mouse",
+						clientX: box.left + box.width / 2 + i - 31,
+						clientY: box.top + box.height / 2,
+					}),
+				);
+			}
+			await new Promise(requestAnimationFrame);
+		});
+		await expect
+			.poll(async () => {
+				const text = await read("input.log");
+				const moves = (text.match(/"Kind":1,/g)?.length ?? 0) - movesBefore;
+				const last = text
+					.trim()
+					.split("\n")
+					.filter((line) => line.includes('"Kind":1,'))
+					.at(-1);
+				return { moves, lastX: last ? JSON.parse(last).X : null };
+			})
+			.toEqual({ moves: 1, lastX: 0.5 });
 		await page.mouse.move(380, 12);
 		await page.locator("#open-clipboard").click();
 		await expect(page.locator("#remote-clipboard")).toHaveValue(

@@ -4,9 +4,12 @@ package web
 import (
 	"embed"
 	"encoding/json"
+	"io"
 	"io/fs"
 	"net/http"
+	"strconv"
 	"strings"
+	"time"
 )
 
 //go:embed all:dist
@@ -48,13 +51,77 @@ func Handler(config Config) http.Handler {
 			_ = json.NewEncoder(w).Encode(config)
 			return
 		}
-		if r.URL.Path != "/" && !strings.HasPrefix(r.URL.Path, "/assets/") {
+		path := strings.TrimPrefix(r.URL.Path, "/")
+		if r.URL.Path == "/" {
+			path = "index.html"
+		} else if !strings.HasPrefix(path, "assets/") || !fs.ValidPath(path) ||
+			strings.HasSuffix(path, ".br") || strings.HasSuffix(path, ".gz") {
 			http.NotFound(w, r)
 			return
 		}
-		if strings.HasPrefix(r.URL.Path, "/assets/") {
+		if strings.HasPrefix(path, "assets/") {
 			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		}
+		w.Header().Add("Vary", "Accept-Encoding")
+		encoding := preferredEncoding(r.Header.Values("Accept-Encoding"))
+		if encoding == "" {
+			http.Error(w, "no acceptable content encoding", http.StatusNotAcceptable)
+			return
+		}
+		if encoding != "identity" {
+			extension := encoding
+			if encoding == "gzip" {
+				extension = "gz"
+			}
+			if file, err := dist.Open(path + "." + extension); err == nil {
+				defer file.Close()
+				info, err := file.Stat()
+				if err != nil {
+					http.Error(w, "cannot read asset", http.StatusInternalServerError)
+					return
+				}
+				w.Header().Set("Content-Encoding", encoding)
+				w.Header().Set("Content-Length", strconv.FormatInt(info.Size(), 10))
+				http.ServeContent(w, r, path, time.Time{}, file.(io.ReadSeeker))
+				return
+			}
 		}
 		files.ServeHTTP(w, r)
 	})
+}
+
+func preferredEncoding(values []string) string {
+	quality := map[string]float64{}
+	for _, value := range values {
+		for entry := range strings.SplitSeq(value, ",") {
+			name, parameter, _ := strings.Cut(entry, ";")
+			name = strings.ToLower(strings.TrimSpace(name))
+			q := 1.0
+			if parameter != "" {
+				key, raw, _ := strings.Cut(strings.TrimSpace(parameter), "=")
+				var err error
+				q, err = strconv.ParseFloat(strings.TrimSpace(raw), 64)
+				if key != "q" || err != nil || !(q >= 0 && q <= 1) {
+					q = 0
+				}
+			}
+			quality[name] = q
+		}
+	}
+	best, bestQuality := "", 0.0
+	for _, encoding := range []string{"br", "gzip", "identity"} {
+		q, explicit := quality[encoding]
+		if !explicit {
+			q = quality["*"]
+			if encoding == "identity" && q == 0 {
+				if _, wildcard := quality["*"]; !wildcard {
+					q = 0.001 // Implicit identity is the fallback.
+				}
+			}
+		}
+		if q > bestQuality {
+			best, bestQuality = encoding, q
+		}
+	}
+	return best
 }

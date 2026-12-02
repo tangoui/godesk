@@ -28,6 +28,8 @@ export class Controls {
 	private largestTouch = 0;
 	private touchMoved = false;
 	private hold?: number;
+	private pendingMove?: Point;
+	private moveFrame?: number;
 
 	constructor(
 		private readonly session: Session,
@@ -64,6 +66,7 @@ export class Controls {
 			(event) => {
 				if (!this.enabled) return;
 				event.preventDefault();
+				this.flushMove();
 				const scale =
 					event.deltaMode === 1
 						? 16
@@ -154,6 +157,20 @@ export class Controls {
 		}
 		this.send({ type: "move", ...point });
 	}
+
+	private cancelMove() {
+		if (this.moveFrame !== undefined) cancelAnimationFrame(this.moveFrame);
+		this.moveFrame = undefined;
+		this.pendingMove = undefined;
+	}
+
+	private flushMove = () => {
+		const point = this.pendingMove;
+		this.cancelMove();
+		if (!point || !this.enabled || this.signal.aborted) return;
+		const target = this.point(point, this.heldButtons.size > 0);
+		if (target) this.moveCursor(target, false);
+	};
 
 	private button(button: number, down: boolean, mods = 0) {
 		if (down) this.heldButtons.add(button);
@@ -249,6 +266,7 @@ export class Controls {
 
 	private down = (event: PointerEvent) => {
 		if (!this.enabled) return;
+		this.cancelMove();
 		const point = { x: event.clientX, y: event.clientY };
 		this.stage.focus({ preventScroll: true });
 		if (event.pointerType === "touch") {
@@ -288,8 +306,8 @@ export class Controls {
 		if (!this.enabled) return;
 		const point = { x: event.clientX, y: event.clientY };
 		if (event.pointerType !== "touch") {
-			const target = this.point(point, this.heldButtons.size > 0);
-			if (target) this.moveCursor(target, false);
+			this.pendingMove = point;
+			this.moveFrame ??= requestAnimationFrame(this.flushMove);
 			return;
 		}
 		const previous = this.fingers.get(event.pointerId);
@@ -321,6 +339,7 @@ export class Controls {
 
 	private up = (event: PointerEvent) => {
 		if (event.pointerType !== "touch") {
+			this.cancelMove();
 			const target = this.point({ x: event.clientX, y: event.clientY }, true);
 			if (target) this.moveCursor(target, false);
 			if (this.heldButtons.has(buttons[event.button]))
@@ -417,6 +436,7 @@ export class Controls {
 	}
 
 	release = () => {
+		this.cancelMove();
 		window.clearTimeout(this.hold);
 		for (const hid of this.heldKeys)
 			this.send({ type: "key", hid, down: false, mods: 0 });
