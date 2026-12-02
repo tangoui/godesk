@@ -62,6 +62,7 @@ prepare_web_upgrade() {
       print identity "\n" listen > check
       if (command ~ /[[:blank:]]-+web-(listen|acme|acme-cache|tls-cert|tls-key)([[:blank:]]|=)/) {
         if (!index(command " ", " " extra " ")) exit 1
+        print "web" > check
       } else {
         $0 = $0 " " extra
       }
@@ -69,6 +70,31 @@ prepare_web_upgrade() {
     { print }
     END { if (count != 1 || collecting) exit 1 }
   ' "$unit_file" >"$work_dir/kkdesk-server.service"
+}
+
+check_web_port() {
+  local own_pid=0 listeners inode fd target
+  local -a tables=(/proc/net/tcp)
+  if [[ -r /proc/net/tcp6 ]]; then
+    tables+=(/proc/net/tcp6)
+  fi
+  listeners=$(awk '$2 ~ /:01BB$/ && $4 == "0A" { print $10 }' "${tables[@]}") ||
+    fail '无法检查 TCP 443，请确认可以读取 /proc/net/tcp。'
+  [[ -n $listeners ]] || return 0
+  if [[ ${1:-} == web ]]; then
+    own_pid=$(systemctl show --property=MainPID --value kkdesk-server.service)
+  fi
+  for inode in $listeners; do
+    if [[ $own_pid =~ ^[1-9][0-9]*$ ]]; then
+      for fd in /proc/"$own_pid"/fd/*; do
+        target=$(readlink "$fd") || continue
+        if [[ $target == "socket:[$inode]" ]]; then
+          continue 2
+        fi
+      done
+    fi
+    fail 'TCP 443 已被其他服务占用。请参阅 docs/deploy/server.md 的「443 已被宝塔、nginx 等占用」，使用其他端口配置网页入口。'
+  done
 }
 
 replace_file() {
@@ -180,6 +206,23 @@ if [[ $web == auto && ! -e $unit_file && $listen_port == 443 ]]; then
   fail 'IP signaling and the web listener need separate TCP ports; use an IP signaling port such as 8443'
 fi
 
+if [[ $web == auto ]]; then
+  existing_web=
+  can_upgrade=
+  if [[ -e $unit_file ]] && prepare_web_upgrade; then
+    can_upgrade=yes
+    {
+      IFS= read -r probe_identity
+      IFS= read -r probe_listen
+      IFS= read -r existing_web || true
+    } <"$work_dir/ip-entry"
+  fi
+  check_web_port "$existing_web"
+  if [[ -e $unit_file && $can_upgrade != yes ]]; then
+    fail 'cannot append web flags to the installed ExecStart; follow the systemd upgrade instructions'
+  fi
+fi
+
 if [[ -z $binary && $web == auto ]]; then
   if [[ ! -x $installed_binary ]] || ! "$installed_binary" -help >"$work_dir/help" 2>&1 ||
       ! grep -Fq -- '-web-listen' "$work_dir/help"; then
@@ -248,11 +291,6 @@ fi
 
 if [[ -e $unit_file ]]; then
   if [[ $web == auto ]]; then
-    prepare_web_upgrade || fail 'cannot append web flags to the installed ExecStart; follow the systemd upgrade instructions'
-    {
-      IFS= read -r probe_identity
-      IFS= read -r probe_listen
-    } <"$work_dir/ip-entry"
     probe_port=${probe_listen##*:}
     probe_host=${probe_listen%:*}
     if [[ -z $probe_host || $probe_host == 0.0.0.0 || $probe_host == '[::]' ]]; then

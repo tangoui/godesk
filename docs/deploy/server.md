@@ -201,7 +201,7 @@ sslip.io 是共享域名，可能遇到 Let's Encrypt 的签发频率限制。�
 
 #### 443 已被宝塔、nginx 等占用
 
-服务器上已有网站占用 TCP 443 时，网页入口无法启动，安装脚本会回退到原来的 IP 服务。这时可让网页入口使用其他端口，例如 8445，证书由现有面板申请。
+安装脚本会在安装或重启服务前检查 TCP 443。端口已被宝塔、nginx 等其他服务占用时，脚本会提示并退出。可以按以下步骤让网页入口使用 8445，由现有面板申请证书。
 
 1. 在宝塔「网站 › 添加站点」新建站点，域名填 `203-0-113-10.sslip.io`（换成你的 IP，用连字符），再在站点的「SSL › Let's Encrypt」用文件验证申请证书。证书保存在 `/www/server/panel/vhost/cert/<域名>/`。
 2. 替换二进制并复制证书，让服务账号可以读取：
@@ -224,11 +224,7 @@ sslip.io 是共享域名，可能遇到 Let's Encrypt 的签发频率限制。�
    ```
 
 4. 在云安全组和面板防火墙放行 TCP 8445。浏览器访问 `https://203-0-113-10.sslip.io:8445/`。
-5. 服务只在启动时读取证书。面板续期证书后，需要重新复制并重启。可用 root 的定时任务每月执行一次：
-
-   ```cron
-   0 4 1 * * cp /www/server/panel/vhost/cert/203-0-113-10.sslip.io/{fullchain,privkey}.pem /var/lib/kkdesk-server/web-cert/ && chown kkdesk-server:kkdesk-server /var/lib/kkdesk-server/web-cert/*.pem && systemctl restart kkdesk-server
-   ```
+5. 面板续期后，将 `fullchain.pem` 和 `privkey.pem` 复制到同一目录，保留第 2 步的文件属主和权限。新的 TLS 握手会自动读取更新后的证书和私钥。两个文件依次复制期间，服务继续使用上一对有效文件。
 
 需要回退时，删除这三项并重启服务。
 

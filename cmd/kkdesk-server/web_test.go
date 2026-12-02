@@ -72,7 +72,7 @@ func TestSeparateWebListenerSharesPinnedRegistrations(t *testing.T) {
 	const token = "test-service-token-with-sufficient-length"
 	const secret = "test-turn-secret-with-sufficient-length"
 	const webToken = "separate-web-password"
-	cert, key, roots := webTestCertificate(t)
+	cert, key, roots := webTestCertificate(t, "localhost")
 	cfg, err := parseConfig([]string{
 		"-tls-identity", filepath.Join(t.TempDir(), "identity.pem"), "-turn-public-ip", "127.0.0.1", "-turn-host", "127.0.0.1",
 		"-turn-listen", "127.0.0.1:0", "-turn-tls-listen", "127.0.0.1:0", "-relay-bind", "127.0.0.1",
@@ -229,7 +229,53 @@ func TestWebACMERequiresWritableCache(t *testing.T) {
 	}
 }
 
-func webTestCertificate(t *testing.T) (cert, key string, roots *x509.CertPool) {
+func TestWebTLSReloadsCertificateAndHost(t *testing.T) {
+	cert, key, roots := webTestCertificate(t, "localhost")
+	newCert, newKey, newRoots := webTestCertificate(t, "renewed.example.test")
+	config, matchesHost, err := webTLS(serverConfig{WebCert: cert, WebKey: key})
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !matchesHost(r.Host) {
+			w.WriteHeader(http.StatusForbidden)
+		}
+	}))
+	server.TLS = config
+	server.StartTLS()
+	defer server.Close()
+	check := func(name string, roots *x509.CertPool, host string, status int) {
+		t.Helper()
+		transport := &http.Transport{TLSClientConfig: &tls.Config{ServerName: name, RootCAs: roots}}
+		defer transport.CloseIdleConnections()
+		client := &http.Client{Transport: transport, Timeout: 5 * time.Second}
+		req, err := http.NewRequest(http.MethodGet, server.URL, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		req.Host = host
+		resp, err := client.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		if resp.StatusCode != status {
+			t.Fatalf("host %q: got %d, want %d", host, resp.StatusCode, status)
+		}
+	}
+	check("localhost", roots, "localhost", http.StatusOK)
+	if err := os.Rename(newCert, cert); err != nil {
+		t.Fatal(err)
+	}
+	check("localhost", roots, "localhost", http.StatusOK)
+	if err := os.Rename(newKey, key); err != nil {
+		t.Fatal(err)
+	}
+	check("renewed.example.test", newRoots, "renewed.example.test", http.StatusOK)
+	check("renewed.example.test", newRoots, "localhost", http.StatusForbidden)
+}
+
+func webTestCertificate(t *testing.T, name string) (cert, key string, roots *x509.CertPool) {
 	t.Helper()
 	caKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	if err != nil {
@@ -253,7 +299,7 @@ func webTestCertificate(t *testing.T) (cert, key string, roots *x509.CertPool) {
 		t.Fatal(err)
 	}
 	leaf := &x509.Certificate{SerialNumber: big.NewInt(2), NotBefore: ca.NotBefore, NotAfter: ca.NotAfter,
-		DNSNames: []string{"localhost"}, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}}
+		DNSNames: []string{name}, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}}
 	leafDER, err := x509.CreateCertificate(rand.Reader, leaf, authority, &leafKey.PublicKey, caKey)
 	if err != nil {
 		t.Fatal(err)

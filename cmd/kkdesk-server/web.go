@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"sync"
 
 	"golang.org/x/crypto/acme/autocert"
 
@@ -35,19 +36,69 @@ func webTLS(cfg serverConfig) (*tls.Config, func(string) bool, error) {
 		}
 		return config, matchesHost, nil
 	}
-	pair, err := tls.LoadX509KeyPair(cfg.WebCert, cfg.WebKey)
+	current, err := loadWebKeyPair(cfg.WebCert, cfg.WebKey)
 	if err != nil {
 		return nil, nil, fmt.Errorf("load web TLS certificate: %w", err)
 	}
-	leaf := pair.Leaf
-	if leaf == nil {
-		leaf, err = x509.ParseCertificate(pair.Certificate[0])
+	var mu sync.Mutex
+	config := &tls.Config{
+		MinVersion: tls.VersionTLS12,
+		GetCertificate: func(*tls.ClientHelloInfo) (*tls.Certificate, error) {
+			mu.Lock()
+			defer mu.Unlock()
+			cert, key, err := webKeyPairInfo(cfg.WebCert, cfg.WebKey)
+			if err == nil && (!sameWebFile(current.cert, cert) || !sameWebFile(current.key, key)) {
+				// The files can be copied one at a time. Keep serving the
+				// last valid pair and retry on the next handshake.
+				if pair, err := loadWebKeyPair(cfg.WebCert, cfg.WebKey); err == nil {
+					current = pair
+				}
+			}
+			return current.pair, nil
+		},
+	}
+	return config, func(host string) bool {
+		mu.Lock()
+		leaf := current.pair.Leaf
+		mu.Unlock()
+		return leaf.VerifyHostname(host) == nil
+	}, nil
+}
+
+type webKeyPair struct {
+	pair      *tls.Certificate
+	cert, key os.FileInfo
+}
+
+func webKeyPairInfo(certPath, keyPath string) (cert, key os.FileInfo, err error) {
+	cert, err = os.Stat(certPath)
+	if err != nil {
+		return nil, nil, err
+	}
+	key, err = os.Stat(keyPath)
+	return cert, key, err
+}
+
+func sameWebFile(old, current os.FileInfo) bool {
+	return os.SameFile(old, current) && old.Size() == current.Size() && old.ModTime().Equal(current.ModTime())
+}
+
+func loadWebKeyPair(certPath, keyPath string) (webKeyPair, error) {
+	cert, key, err := webKeyPairInfo(certPath, keyPath)
+	if err != nil {
+		return webKeyPair{}, err
+	}
+	pair, err := tls.LoadX509KeyPair(certPath, keyPath)
+	if err != nil {
+		return webKeyPair{}, err
+	}
+	if pair.Leaf == nil {
+		pair.Leaf, err = x509.ParseCertificate(pair.Certificate[0])
 		if err != nil {
-			return nil, nil, fmt.Errorf("parse web TLS certificate: %w", err)
+			return webKeyPair{}, err
 		}
 	}
-	config := &tls.Config{MinVersion: tls.VersionTLS12, Certificates: []tls.Certificate{pair}}
-	return config, func(host string) bool { return leaf.VerifyHostname(host) == nil }, nil
+	return webKeyPair{pair: &pair, cert: cert, key: key}, nil
 }
 
 func prepareWebACMECache(dir string) error {
