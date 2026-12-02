@@ -76,7 +76,9 @@ func TestWebE2EHost(t *testing.T) {
 	board := &webTestClipboard{path: filepath.Join(dir, "clipboard-received.txt")}
 	host := NewHost(HostConfig{
 		Pairing: id, Addr: "127.0.0.1:0", WebLANAddr: "0.0.0.0:0", Password: "123456",
-		Rotate: config.RotateNever, AutoAccept: true, Clipboard: board,
+		// Browser connections follow the confirm setting; the browser tests
+		// accept and reject requests through the files written below.
+		Rotate: config.RotateNever, Clipboard: board,
 		Remote: rendezvous.Config{
 			URL: os.Getenv("KKDESK_WEB_E2E_SERVER"), Token: os.Getenv("KKDESK_SERVER_TOKEN"),
 		},

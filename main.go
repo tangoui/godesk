@@ -485,7 +485,6 @@ func hostConfig(o options, store *config.Store, logw io.Writer) app.HostConfig {
 		BitrateMbps:             st.BitrateMbps,
 		Log:                     logw,
 		AutoAccept:              o.autoAccept || !st.Confirm,
-		WebMeasurementAccept:    o.host && o.autoAccept,
 		DisableRemoteWeb:        !st.AllowWeb,
 		PrivacyPolicy:           st.Privacy,
 		LockAfterDisconnect:     st.LockAfterDisconnect,

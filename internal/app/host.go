@@ -83,7 +83,6 @@ type HostConfig struct {
 	BitrateMbps             int // 0 = auto
 	Log                     io.Writer
 	AutoAccept              bool
-	WebMeasurementAccept    bool // explicit -host -autoaccept only
 	DisableRemoteWeb        bool
 	WebLANAddr              string
 	PrivacyPolicy           config.PrivacyPolicy
@@ -937,6 +936,14 @@ func (h *Host) acceptLoop(ctx context.Context, ln *session.Host) {
 }
 
 // handle runs one incoming peer: busy check, confirmation, session.
+// needsConfirmation reports whether a connection waits for the local user.
+// Browser connections follow the "confirm before connecting" setting like
+// the desktop and mobile apps (web is kept for that decision's record); a
+// paired phone's own rule applies later.
+func needsConfirmation(autoAccept, web bool) bool {
+	return !autoAccept
+}
+
 // listenCtx is the context of the listener the request came in on; it ends
 // when remote control is turned off, which cancels a request still waiting
 // for the user. remote marks cross-network sessions.
@@ -957,10 +964,7 @@ func (h *Host) handle(p *session.Peer, listenCtx context.Context, remote bool, p
 		p.CloseWithReason("对方正在被其他设备控制")
 		return
 	}
-	confirm := !h.cfg.AutoAccept
-	if p.WebClient().IsWeb() {
-		confirm = !h.cfg.WebMeasurementAccept
-	}
+	confirm := needsConfirmation(h.cfg.AutoAccept, p.WebClient().IsWeb())
 	var enroll bool
 	if phoneKey != "" {
 		phone, ok := h.cfg.Pairing.Phone(phoneKey)

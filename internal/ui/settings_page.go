@@ -464,7 +464,7 @@ func settingsTheme(dark bool) *theme.Theme {
 // webRemoteSetting lets browsers reach this computer through the cross-network service.
 func (m *Main) webRemoteSetting(c *ui.Context, f *ui.FormW) {
 	s := &m.set
-	f.Item("允许网页版连接").Help("允许通过跨网设备码连接。网页版每次连接都要在本机点允许。").Body(func() {
+	f.Item("允许网页版连接").Help("允许通过跨网设备码连接。是否要在本机点允许，和客户端一样按「连接前需要确认」。").Body(func() {
 		switchRow(c, &s.allowWeb, "允许跨网网页版连接", func(on bool) {
 			m.update(c, func(st *config.Settings) { st.AllowWeb = on })
 			m.o.Host.SetRemoteWeb(on)
