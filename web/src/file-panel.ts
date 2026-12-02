@@ -20,6 +20,9 @@ export class FilePanel {
 	private listing?: FileListing;
 	private ready = false;
 	private busy = false;
+	// Resolves when the current folder load or transfer finishes, so files
+	// chosen meanwhile are uploaded afterwards instead of being dropped.
+	private idle: Promise<void> = Promise.resolve();
 	private status = element<HTMLOutputElement>("#transfer-status");
 	private progress = element<HTMLProgressElement>("#transfer-progress");
 	private list = element("#file-list");
@@ -134,6 +137,10 @@ export class FilePanel {
 	private async run(work: () => Promise<void>, label: string) {
 		if (this.busy || this.signal.aborted) return;
 		this.busy = true;
+		let finish = () => {};
+		this.idle = new Promise((resolve) => {
+			finish = resolve;
+		});
 		this.parent.disabled = true;
 		this.upload.disabled = true;
 		this.progress.hidden = true;
@@ -148,6 +155,7 @@ export class FilePanel {
 					error instanceof Error ? error.message : "文件操作失败";
 		} finally {
 			this.busy = false;
+			finish();
 			if (!this.signal.aborted) {
 				this.parent.disabled = !this.listing?.parent;
 				this.upload.disabled = !this.listing;
@@ -165,7 +173,8 @@ export class FilePanel {
 	}
 
 	private async send(files: File[]) {
-		if (!this.listing || this.busy) return;
+		while (this.busy && !this.signal.aborted) await this.idle;
+		if (!this.listing || this.signal.aborted) return;
 		const folder = this.listing.path;
 		await this.run(async () => {
 			for (const file of files)

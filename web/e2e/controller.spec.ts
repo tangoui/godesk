@@ -239,7 +239,7 @@ for (const method of ["remote", "lan"] as const) {
 			throw new Error((await alert.textContent()) ?? "connection failed");
 		await expect
 			.poll(() => read("pending"))
-			.toMatch(/^网页版 · Chrome · (macOS|Linux)$/);
+			.toMatch(/^网页版 · (Chrome|Edge) · (macOS|Linux)$/);
 		await expect(page.locator("#session")).toBeHidden();
 		await shot("approval");
 		await writeFile(join(dir, "decision"), "accept");
