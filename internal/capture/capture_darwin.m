@@ -25,8 +25,25 @@ uint64_t mmcap_now_ns(void) { return machToNs(mach_absolute_time()); }
 
 static char *dupErr(NSString *msg) { return strdup(msg.UTF8String ?: "capture: unknown error"); }
 
+static void traceStage(int enabled, const char *stage) {
+	if (enabled) mmcapGoTrace((char *)stage);
+}
+
 static BOOL waitSem(dispatch_semaphore_t sem) {
 	return dispatch_semaphore_wait(sem, dispatch_time(DISPATCH_TIME_NOW, kWaitSeconds * NSEC_PER_SEC)) == 0;
+}
+
+static void displayPixels(CGDirectDisplayID id, int *w, int *h) {
+	CGDisplayModeRef mode = CGDisplayCopyDisplayMode(id);
+	if (mode != NULL) {
+		*w = (int)CGDisplayModeGetPixelWidth(mode);
+		*h = (int)CGDisplayModeGetPixelHeight(mode);
+		CGDisplayModeRelease(mode);
+	}
+}
+
+void mmcap_main_display_pixels(int *w, int *h) {
+	displayPixels(CGMainDisplayID(), w, h);
 }
 
 API_AVAILABLE(macos(12.3))
@@ -214,7 +231,7 @@ char *mmcap_exclude(void *s, const char *excludeApp, const uint32_t *ids, size_t
 }
 
 void *mmcap_start(int64_t intervalNs, int maxWidth, const char *excludeApp,
-                  const uint32_t *ids, size_t count, uintptr_t handle, int *outW, int *outH, char **err) {
+                  const uint32_t *ids, size_t count, uintptr_t handle, int trace, int *outW, int *outH, char **err) {
 	@autoreleasepool {
 		if (@available(macOS 12.3, *)) {
 		} else {
@@ -228,24 +245,21 @@ void *mmcap_start(int64_t intervalNs, int maxWidth, const char *excludeApp,
 		}
 
 		SCDisplay *display = nil;
+		traceStage(trace, "sck-content-start");
 		SCContentFilter *filter = captureFilter(CGMainDisplayID(), excludeApp, ids, count, &display, err);
+		traceStage(trace, "sck-content-end");
 		if (filter == nil) {
 			return NULL;
 		}
 
-		size_t pw = 0, ph = 0;
-		CGDisplayModeRef mode = CGDisplayCopyDisplayMode(display.displayID);
-		if (mode != NULL) {
-			pw = CGDisplayModeGetPixelWidth(mode);
-			ph = CGDisplayModeGetPixelHeight(mode);
-			CGDisplayModeRelease(mode);
-		}
+		int pw = 0, ph = 0;
+		displayPixels(display.displayID, &pw, &ph);
 		if (pw == 0 || ph == 0) {
-			pw = (size_t)display.width;
-			ph = (size_t)display.height;
+			pw = (int)display.width;
+			ph = (int)display.height;
 		}
 		int w = 0, h = 0;
-		mmcapScaledSize((int)pw, (int)ph, maxWidth, &w, &h);
+		mmcapScaledSize(pw, ph, maxWidth, &w, &h);
 
 		SCStreamConfiguration *cfg = [[SCStreamConfiguration alloc] init];
 		cfg.width = (size_t)w;
@@ -261,6 +275,7 @@ void *mmcap_start(int64_t intervalNs, int maxWidth, const char *excludeApp,
 		cfg.colorSpaceName = kCGColorSpaceSRGB;
 		cfg.colorMatrix = kCGDisplayStreamYCbCrMatrix_ITU_R_709_2;
 
+		traceStage(trace, "sck-stream-create-start");
 		MMCapture *cap = [[MMCapture alloc] init];
 		cap.handle = handle;
 		cap.displayID = display.displayID;
@@ -277,8 +292,10 @@ void *mmcap_start(int64_t intervalNs, int maxWidth, const char *excludeApp,
 
 		__block NSError *startErr = nil;
 		dispatch_semaphore_t startSem = dispatch_semaphore_create(0);
+		traceStage(trace, "sck-stream-start");
 		[cap.stream startCaptureWithCompletionHandler:^(NSError *e) {
 			startErr = e;
+			traceStage(trace, "sck-stream-start-complete");
 			dispatch_semaphore_signal(startSem);
 		}];
 		if (!waitSem(startSem)) {

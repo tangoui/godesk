@@ -18,6 +18,8 @@ import (
 	"sync/atomic"
 	"time"
 	"unsafe"
+
+	"github.com/tangoui/kkdesk/internal/stats"
 )
 
 // HasPermission reports whether the process may record the screen
@@ -28,6 +30,17 @@ func HasPermission() bool { return C.mmcap_has_permission() != 0 }
 // (CGRequestScreenCaptureAccess). The prompt is shown at most once per
 // process; afterwards the user must enable it in System Settings.
 func RequestPermission() { C.mmcap_request_permission() }
+
+// MainDisplaySize reports the expected capture dimensions without querying
+// ScreenCaptureKit or opening a capture stream.
+func MainDisplaySize(maxWidth int) (int, int) {
+	var w, h C.int
+	C.mmcap_main_display_pixels(&w, &h)
+	if w == 0 || h == 0 {
+		return 0, 0
+	}
+	return scaledSize(int(w), int(h), maxWidth)
+}
 
 // pixelFormat returns the CVPixelBuffer's four-character pixel format code.
 func pixelFormat(pixels uintptr) uint32 {
@@ -102,7 +115,11 @@ func (s *darwinSession) start(interval int64) (unsafe.Pointer, int, int, error) 
 	defer C.free(unsafe.Pointer(cExclude))
 	var cw, ch C.int
 	var cerr *C.char
-	ptr := C.mmcap_start(C.int64_t(interval), C.int(s.maxWidth), cExclude, (*C.uint32_t)(unsafe.Pointer(unsafe.SliceData(s.excluded))), C.size_t(len(s.excluded)), C.uintptr_t(s.handle), &cw, &ch, &cerr)
+	var trace C.int
+	if stats.TraceEnabled {
+		trace = 1
+	}
+	ptr := C.mmcap_start(C.int64_t(interval), C.int(s.maxWidth), cExclude, (*C.uint32_t)(unsafe.Pointer(unsafe.SliceData(s.excluded))), C.size_t(len(s.excluded)), C.uintptr_t(s.handle), trace, &cw, &ch, &cerr)
 	if ptr == nil {
 		msg := "capture: start failed"
 		if cerr != nil {
@@ -115,6 +132,11 @@ func (s *darwinSession) start(interval int64) (unsafe.Pointer, int, int, error) 
 		return nil, 0, 0, errors.New(msg)
 	}
 	return ptr, int(cw), int(ch), nil
+}
+
+//export mmcapGoTrace
+func mmcapGoTrace(stage *C.char) {
+	stats.Trace(C.GoString(stage), time.Now())
 }
 
 // reopen replaces a stream the system stopped with a new one (restarter).
@@ -228,6 +250,7 @@ func (s *darwinSession) Close() {
 	s.mu.Unlock()
 	if ptr != nil { // nil when the last restart failed
 		C.mmcap_stop(ptr)
+		stats.Trace("sck-stream-stopped", time.Now())
 	}
 	stopTargets.Delete(uintptr(s.handle))
 	s.handle.Delete()

@@ -14,6 +14,7 @@ import (
 	"github.com/tangoui/kkdesk/internal/input"
 	"github.com/tangoui/kkdesk/internal/lockscreen"
 	"github.com/tangoui/kkdesk/internal/session"
+	"github.com/tangoui/kkdesk/internal/stats"
 )
 
 type hostDesktop struct {
@@ -73,7 +74,9 @@ func (d *hostDesktop) refresh(ctx context.Context) error {
 			d.h.setPeerErr(d.video.peer, help)
 			return errCapturePermission
 		}
+		stats.Trace("host-capture-start", time.Now())
 		normal, err = d.h.cfg.startDesktop(d.options(), d.video.frame)
+		stats.Trace("host-capture-return", time.Now())
 		if err != nil {
 			if locked, queryErr := d.h.cfg.screenLocked(); queryErr == nil && locked {
 				d.mu.Lock()

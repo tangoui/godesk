@@ -841,6 +841,9 @@ func (h *Host) answer(id uint64, ok bool) {
 	h.decide, h.request = nil, 0
 	h.mu.Unlock()
 	if ch != nil {
+		if ok {
+			stats.Trace("host-confirmed", time.Now())
+		}
 		ch <- ok
 	}
 }
@@ -1072,6 +1075,16 @@ func (h *Host) waitForSession(p *session.Peer, finished <-chan struct{}) (stalle
 
 func (h *Host) runSession(p *session.Peer, listenCtx, forceCtx context.Context, ch <-chan bool,
 	phoneKey, biometricKey string, enroll bool, accepted *atomic.Bool) {
+	var video *videoSender
+	if p.Mode() != session.ModeFiles && h.cfg.streamDesktop == nil {
+		video = &videoSender{peer: p, onError: func(err error) { h.setPeerErr(p, err.Error()) }}
+		if runtime.GOOS == "darwin" {
+			fps, bps, maxWidth := h.videoQuality()
+			if cancel := video.warmEncoder(fps, bps, maxWidth); cancel != nil {
+				defer cancel()
+			}
+		}
+	}
 	if ch != nil {
 		t := time.NewTimer(ConfirmTimeout)
 		defer t.Stop()
@@ -1111,6 +1124,7 @@ func (h *Host) runSession(p *session.Peer, listenCtx, forceCtx context.Context, 
 		}
 	}
 	accepted.Store(true)
+	stats.Trace("host-admitted", time.Now())
 	select {
 	case <-p.Done():
 		return
@@ -1145,11 +1159,12 @@ func (h *Host) runSession(p *session.Peer, listenCtx, forceCtx context.Context, 
 		log.Printf("kkdesk host: %s connected to transfer files", p.RemoteAddr())
 		<-p.Done()
 	} else {
-		stream := h.cfg.streamDesktop
-		if stream == nil {
-			stream = h.stream
+		var err error
+		if video != nil {
+			err = h.stream(p, forceCtx, video)
+		} else {
+			err = h.cfg.streamDesktop(p, forceCtx)
 		}
-		err := stream(p, forceCtx)
 		if errors.Is(err, errCapturePermission) {
 			p.CloseWithReason(err.Error())
 			return
@@ -1204,8 +1219,19 @@ func (h *Host) setPeerErr(peer *session.Peer, s string) {
 	h.notify()
 }
 
+func (h *Host) videoQuality() (fps, bps, maxWidth int) {
+	h.mu.Lock()
+	fps, mbps, maxWidth := h.cfg.FPS, h.cfg.BitrateMbps, h.cfg.MaxWidth
+	h.mu.Unlock()
+	bps = AutoBitrate
+	if mbps > 0 {
+		bps = mbps * 1_000_000
+	}
+	return
+}
+
 // stream runs capture → encode → peer until the peer is done.
-func (h *Host) stream(p *session.Peer, forceCtx context.Context) error {
+func (h *Host) stream(p *session.Peer, forceCtx context.Context, vs *videoSender) error {
 	select {
 	case <-p.Done():
 		return nil
@@ -1215,14 +1241,8 @@ func (h *Host) stream(p *session.Peer, forceCtx context.Context) error {
 	rec.Start()
 	defer rec.Close()
 
-	h.mu.Lock()
-	fps, mbps, maxW := h.cfg.FPS, h.cfg.BitrateMbps, h.cfg.MaxWidth
-	h.mu.Unlock()
-	bps := AutoBitrate
-	if mbps > 0 {
-		bps = mbps * 1_000_000
-	}
-	vs := &videoSender{peer: p, rec: rec, fps: fps, bps: bps, onError: func(err error) { h.setPeerErr(p, err.Error()) }}
+	fps, bps, maxW := h.videoQuality()
+	vs.rec, vs.fps, vs.bps = rec, fps, bps
 	vs.forceKey.Store(true)
 	p.OnKeyframeRequest(func() { vs.forceKey.Store(true) })
 
@@ -1436,15 +1456,19 @@ func (h *Host) wireInput(p *session.Peer, lockInput func(input.Event) bool) (ref
 
 // videoSender encodes captured frames and sends them to the peer.
 type videoSender struct {
-	peer     *session.Peer
-	rec      *stats.Recorder
-	forceKey atomic.Bool
-	onError  func(error)
-	seq      atomic.Uint64
+	peer            *session.Peer
+	rec             *stats.Recorder
+	forceKey        atomic.Bool
+	firstFrame      atomic.Bool
+	firstEncodedKey atomic.Bool
+	firstSentKey    atomic.Bool
+	onError         func(error)
+	seq             atomic.Uint64
 
 	mu       sync.Mutex
 	capt     capture.Session
 	enc      codec.Encoder
+	warm     *encoderWarmup
 	encW     int
 	encH     int
 	fps, bps int
@@ -1463,6 +1487,13 @@ func (v *videoSender) frame(f capture.Frame) {
 		return
 	default:
 	}
+	if stats.TraceEnabled && !v.firstFrame.Swap(true) {
+		at := f.ArrivedAt
+		if at.IsZero() {
+			at = time.Now()
+		}
+		stats.Trace("host-first-capture", at)
+	}
 	v.mu.Lock()
 	defer v.mu.Unlock()
 	if v.failed {
@@ -1472,8 +1503,11 @@ func (v *videoSender) frame(f capture.Frame) {
 		if v.enc != nil {
 			v.enc.Close()
 		}
-		enc, err := codec.NewSessionEncoder(v.peer.Done(), f.Width, f.Height, v.fps, v.bps, v.encoded)
+		enc, err := v.encoderForFrame(f.Width, f.Height)
 		if err != nil {
+			if errors.Is(err, context.Canceled) {
+				return
+			}
 			log.Printf("kkdesk host: encoder: %v", err)
 			v.failed = true
 			reason := "被控端无法创建编码器"
@@ -1505,6 +1539,9 @@ func (v *videoSender) frame(f capture.Frame) {
 // encoded runs on an encoder thread.
 func (v *videoSender) encoded(nal []byte, captureAt time.Time, keyframe bool) {
 	encodedAt := time.Now()
+	if stats.TraceEnabled && keyframe && !v.firstEncodedKey.Swap(true) {
+		stats.Trace("host-first-keyframe-encoded", encodedAt)
+	}
 	v.dispMu.Lock()
 	disp, ok := v.display[captureAt.UnixNano()]
 	delete(v.display, captureAt.UnixNano())
@@ -1518,7 +1555,7 @@ func (v *videoSender) encoded(nal []byte, captureAt time.Time, keyframe bool) {
 	sentAt := time.Now()
 	v.rec.AddBytes(len(nal))
 	seq := v.seq.Add(1)
-	if seq == 1 && keyframe {
+	if stats.TraceEnabled && keyframe && !v.firstSentKey.Swap(true) {
 		stats.Trace("first-keyframe-sent", sentAt)
 	}
 	v.rec.Frame(stats.FrameTimes{Seq: seq, Capture: captureAt, Encoded: encodedAt, Sent: sentAt})
