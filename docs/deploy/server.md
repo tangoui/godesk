@@ -199,6 +199,39 @@ sslip.io 是共享域名，可能遇到 Let's Encrypt 的签发频率限制。�
 | 5349 或现有 TURN TLS 端口 | TCP | 已配置的 IP 公钥 TURN TLS，供电脑使用 |
 | 49160–49259 | UDP | 现有 TURN 中继端口范围 |
 
+#### 443 已被宝塔、nginx 等占用
+
+服务器上已有网站占用 TCP 443 时，网页入口无法启动，安装脚本会回退到原来的 IP 服务。这时可让网页入口使用其他端口，例如 8445，证书由现有面板申请。
+
+1. 在宝塔「网站 › 添加站点」新建站点，域名填 `203-0-113-10.sslip.io`（换成你的 IP，用连字符），再在站点的「SSL › Let's Encrypt」用文件验证申请证书。证书保存在 `/www/server/panel/vhost/cert/<域名>/`。
+2. 替换二进制并复制证书，让服务账号可以读取：
+
+   ```sh
+   sudo systemctl stop kkdesk-server
+   sudo install -m 0755 ./kkdesk-server /usr/local/bin/kkdesk-server
+   sudo install -d -m 0700 -o kkdesk-server -g kkdesk-server /var/lib/kkdesk-server/web-cert
+   sudo cp /www/server/panel/vhost/cert/203-0-113-10.sslip.io/{fullchain,privkey}.pem /var/lib/kkdesk-server/web-cert/
+   sudo chown kkdesk-server:kkdesk-server /var/lib/kkdesk-server/web-cert/*.pem
+   sudo chmod 600 /var/lib/kkdesk-server/web-cert/privkey.pem
+   ```
+
+3. 在 `/etc/kkdesk-server/server.json` 中加入以下三项，再启动服务：
+
+   ```json
+   "web-listen": ":8445",
+   "web-tls-cert": "/var/lib/kkdesk-server/web-cert/fullchain.pem",
+   "web-tls-key": "/var/lib/kkdesk-server/web-cert/privkey.pem"
+   ```
+
+4. 在云安全组和面板防火墙放行 TCP 8445。浏览器访问 `https://203-0-113-10.sslip.io:8445/`。
+5. 服务只在启动时读取证书。面板续期证书后，需要重新复制并重启。可用 root 的定时任务每月执行一次：
+
+   ```cron
+   0 4 1 * * cp /www/server/panel/vhost/cert/203-0-113-10.sslip.io/{fullchain,privkey}.pem /var/lib/kkdesk-server/web-cert/ && chown kkdesk-server:kkdesk-server /var/lib/kkdesk-server/web-cert/*.pem && systemctl restart kkdesk-server
+   ```
+
+需要回退时，删除这三项并重启服务。
+
 网页入口签发的 ICE 配置包含 STUN、TURN UDP 和 TURN TCP。已有 IP 公钥 TURN TLS 继续供电脑使用。如果现有 IP 信令或 TURN 已经占用同一公网地址的 TCP 443，需要为网页监听安排独立的公网 TCP 443 地址，才能保留现有配置并使用 TLS-ALPN-01。
 
 ## 构建
