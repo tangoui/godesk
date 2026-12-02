@@ -1078,7 +1078,7 @@ func (h *Host) runSession(p *session.Peer, listenCtx, forceCtx context.Context, 
 	var video *videoSender
 	if p.Mode() != session.ModeFiles && h.cfg.streamDesktop == nil {
 		video = &videoSender{peer: p, onError: func(err error) { h.setPeerErr(p, err.Error()) }}
-		if runtime.GOOS == "darwin" {
+		if ch != nil && runtime.GOOS == "darwin" {
 			fps, bps, maxWidth := h.videoQuality()
 			if cancel := video.warmEncoder(fps, bps, maxWidth); cancel != nil {
 				defer cancel()
