@@ -8,7 +8,7 @@ One app, two roles: share this computer's screen, or view and control another on
 
 > The app's interface is currently in Chinese; the names of settings below are translations.
 
-> **Status: 0.1.0, the first release.** Both ends must run 0.1.0 or later (connection authentication v2 is not compatible with earlier builds). The macOS app is not signed with a Developer ID, so macOS lock screen access is not available.
+> **Status: 0.2.0.** Adds the browser controller. Both ends must run 0.1.0 or later (connection authentication v2 is not compatible with earlier builds). The macOS app is not signed with a Developer ID, so macOS lock screen access is not available.
 
 ## Screenshots
 
@@ -36,6 +36,7 @@ One app, two roles: share this computer's screen, or view and control another on
 - **My devices**: address book with groups and online checks, session history, fixed or rotating temporary passwords. Everything is stored locally.
 - **Mobile app** (Flutter, `mobile/`): pair by QR code, control a computer, browse and transfer its files.
 - **Self-hosted cross-network service** (`kkdesk-server`): device-code signaling and a TURN relay; clients pick a direct WebRTC path or the relay automatically.
+- **Browser controller**: control a computer from Chrome, Edge, Safari or Firefox without installing anything. Across networks the self-hosted server serves the page (a domain certificate, or `IP-with-dashes.sslip.io` for IP installs); on a LAN the host can optionally serve it at `http://host-IP:21119/`. The host always confirms browser connections when *Ask before connecting* is on. [Web guide](docs/guide/web.md)
 
 ## Platforms
 
@@ -53,6 +54,7 @@ Download the installer for your system and architecture. Open the DMG and drag k
 
 1. On the computer to be controlled, turn on **Allow remote control**. The Connect page shows its LAN addresses, a temporary password and, with a cross-network service configured, its `KD-…` device code.
 2. On the controlling computer, enter the address or device code and the password, then **Connect**. If *Ask before connecting* is on, the host accepts the request.
+3. Without the app, open the server's web page (or the host's LAN web entry) in a browser and connect the same way.
 
 macOS hosts need the *Screen Recording* permission, and *Accessibility* to be controlled. See the [user guide](https://tangoui.github.io/kkdesk/) (Chinese) for details.
 
