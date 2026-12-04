@@ -26,7 +26,7 @@ Uint8List randomPairBytes(int size) {
 
 String desktopID(List<int> publicKey) => encodePairBytes(
   sha256
-      .convert([...utf8.encode('kkdesk desktop id v1\x00'), ...publicKey])
+      .convert([...utf8.encode('godesk desktop id v1\x00'), ...publicKey])
       .bytes
       .take(16)
       .toList(),
@@ -77,7 +77,7 @@ class PairTarget {
   factory PairTarget.parse(String input) {
     final uri = Uri.parse(input.trim());
     final fields = uri.queryParametersAll;
-    if (uri.scheme != 'kkdesk' ||
+    if (uri.scheme != 'godesk' ||
         (uri.host != 'pair' && uri.host != 'manual') ||
         uri.hasPort ||
         uri.userInfo.isNotEmpty ||
@@ -212,7 +212,7 @@ class PairTranscript {
   final String purpose, clientNonce, hostNonce, clientKey, hostKey;
 
   Uint8List bytes(PairMessage msg) {
-    final out = BytesBuilder()..add(utf8.encode('kkdesk/mobile/v1\x00'));
+    final out = BytesBuilder()..add(utf8.encode('godesk/mobile/v1\x00'));
     for (final field in [
       purpose,
       clientNonce,

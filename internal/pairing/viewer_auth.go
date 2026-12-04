@@ -8,14 +8,14 @@ import (
 
 // viewerDomain separates a controller's identity signature from every other
 // signature.
-const viewerDomain = "kkdesk viewer identity v1\x00"
+const viewerDomain = "godesk viewer identity v1\x00"
 
 // viewerKeyFor derives the key this computer proves, as a controller, to the
 // host with public key hostKey: a host recognizes a controller it let in
 // before, but cannot learn the controller's own key (nor its device code)
 // or link it across hosts.
 func (s *Store) viewerKeyFor(hostKey string) ed25519.PrivateKey {
-	seed, err := hkdf.Key(sha256.New, s.key.Seed(), nil, "kkdesk viewer key v1\x00"+hostKey, ed25519.SeedSize)
+	seed, err := hkdf.Key(sha256.New, s.key.Seed(), nil, "godesk viewer key v1\x00"+hostKey, ed25519.SeedSize)
 	if err != nil {
 		panic(err) // fixed sizes: cannot happen
 	}

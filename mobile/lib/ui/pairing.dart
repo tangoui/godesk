@@ -54,7 +54,7 @@ class _ScanPageState extends State<ScanPage> {
   String? _extract(BarcodeCapture? capture) {
     for (final barcode in capture?.barcodes ?? const <Barcode>[]) {
       final value = barcode.rawValue;
-      if (value != null && value.startsWith('kkdesk://pair?')) return value;
+      if (value != null && value.startsWith('godesk://pair?')) return value;
     }
     return null;
   }
@@ -456,7 +456,7 @@ class _ManualPairingState extends State<_ManualPairing> {
     Navigator.pop(
       context,
       Uri(
-        scheme: 'kkdesk',
+        scheme: 'godesk',
         host: 'manual',
         queryParameters: {'lan': address, 'c': code},
       ).toString(),

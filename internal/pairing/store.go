@@ -50,7 +50,7 @@ func Open(dir string) (*Store, error) {
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return nil, err
 	}
-	path := filepath.Join(dir, "desktop-identity.key")
+	path := filepath.Join(dir, "godesk-desktop-identity.key")
 	seed, err := os.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
 		seed = make([]byte, ed25519.SeedSize)
@@ -110,7 +110,7 @@ func Fingerprint(public []byte) string {
 }
 
 func DeviceID(public []byte) string {
-	hash := sha256.Sum256(append([]byte("kkdesk desktop id v1\x00"), public...))
+	hash := sha256.Sum256(append([]byte("godesk desktop id v1\x00"), public...))
 	return Encode(hash[:16])
 }
 
@@ -125,7 +125,7 @@ func (s *Store) DeviceCode() string {
 
 func DeviceCode(public []byte) string {
 	sum := sha256.Sum256([]byte(DeviceID(public)))
-	return "KD-" + base32.StdEncoding.EncodeToString(sum[:])[:12]
+	return "GD-" + base32.StdEncoding.EncodeToString(sum[:])[:12]
 }
 
 func (s *Store) Invite(now time.Time) Invite {

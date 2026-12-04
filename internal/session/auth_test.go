@@ -31,7 +31,7 @@ func readAuthVector(t *testing.T) (authVector, *pairing.Store) {
 		t.Fatal("invalid fixture seed")
 	}
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "desktop-identity.key"), seed, 0600); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "godesk-desktop-identity.key"), seed, 0600); err != nil {
 		t.Fatal(err)
 	}
 	identity, err := pairing.Open(dir)
@@ -83,11 +83,11 @@ func TestAuthV2Vector(t *testing.T) {
 func TestSignedRemoteAnswer(t *testing.T) {
 	v, identity := readAuthVector(t)
 	signed := signRemoteAnswer(identity, v.Offer, v.Answer)
-	clean, err := verifyRemoteAnswer(v.Offer, signed, " kd-"+v.Code[3:]+" ")
+	clean, err := verifyRemoteAnswer(v.Offer, signed, " gd-"+v.Code[3:]+" ")
 	if err != nil || clean != v.Answer {
 		t.Fatalf("verify = %q, %v", clean, err)
 	}
-	if _, err := verifyRemoteAnswer(v.Offer, signed, "KD-AAAAAAAAAAAA"); !errors.Is(err, ErrWrongHostCode) {
+	if _, err := verifyRemoteAnswer(v.Offer, signed, "GD-AAAAAAAAAAAA"); !errors.Is(err, ErrWrongHostCode) {
 		t.Fatalf("wrong device code: %v", err)
 	}
 	for _, sdp := range []string{

@@ -26,17 +26,17 @@ export function fromBase64(encoded: string): Uint8Array<ArrayBuffer> {
 
 export const normalizeCode = (value: string) => value.trim().toUpperCase();
 export const validCode = (value: string) =>
-	/^KD-[A-Z2-7]{12}$/.test(normalizeCode(value));
+	/^GD-[A-Z2-7]{12}$/.test(normalizeCode(value));
 
 export function deviceCode(hostKey: string): string {
 	const key = fromBase64(hostKey);
 	if (key.length !== 32) throw new Error("对方的身份公钥无效");
 	const deviceID = toBase64(
-		sha256(combine(utf8.encode("kkdesk desktop id v1\0"), key)).subarray(0, 16),
+		sha256(combine(utf8.encode("godesk desktop id v1\0"), key)).subarray(0, 16),
 	);
 	const digest = sha256(utf8.encode(deviceID));
 	const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-	let code = "KD-";
+	let code = "GD-";
 	for (let index = 0; index < 12; index++) {
 		const bit = index * 5;
 		const byte = bit >> 3;
@@ -63,7 +63,7 @@ export function verifyAnswer(
 ): string {
 	try {
 		const message = combine(
-			utf8.encode("kkdesk host answer v2\0"),
+			utf8.encode("godesk host answer v2\0"),
 			sized(offer),
 			sized(answer),
 		);
@@ -93,9 +93,9 @@ export function verifyRemoteAnswer(
 ) {
 	const [withoutSignature, signature] = strip(
 		signedAnswer,
-		"a=x-kkdesk-host-sig:",
+		"a=x-godesk-host-sig:",
 	);
-	const [answer, key] = strip(withoutSignature, "a=x-kkdesk-host-key:");
+	const [answer, key] = strip(withoutSignature, "a=x-godesk-host-key:");
 	verifyAnswer(offer, answer, key, signature);
 	if (deviceCode(key) !== normalizeCode(code))
 		throw new Error("对方身份与设备码不符，已断开");
@@ -129,12 +129,12 @@ export function viewerClaim(
 		sha256,
 		seed,
 		undefined,
-		utf8.encode(`kkdesk viewer key v1\0${key}`),
+		utf8.encode(`godesk viewer key v1\0${key}`),
 		32,
 	);
 	try {
 		const message = combine(
-			utf8.encode("kkdesk viewer identity v1\0"),
+			utf8.encode("godesk viewer identity v1\0"),
 			transcript(offer, answer),
 		);
 		return combine(

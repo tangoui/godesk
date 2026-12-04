@@ -35,7 +35,7 @@ Future<String> verifyLanAnswer(
   if (key is! String || signature is! String) throw invalidLanIdentity;
   try {
     final message = BytesBuilder()
-      ..add(utf8.encode('kkdesk host answer v2\x00'));
+      ..add(utf8.encode('godesk host answer v2\x00'));
     for (final sdp in [offer, answer]) {
       final bytes = utf8.encode(sdp);
       final length = ByteData(4)..setUint32(0, bytes.length);
@@ -99,7 +99,7 @@ String hostDeviceCode(String key) {
   final id = desktopID(decodePairBytes(key, 32));
   final digest = sha256.convert(utf8.encode(id)).bytes;
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-  final code = StringBuffer('KD-');
+  final code = StringBuffer('GD-');
   // The first twelve base32 characters encode the first sixty digest bits.
   for (var bit = 0; bit < 60; bit += 5) {
     final index = bit ~/ 8;

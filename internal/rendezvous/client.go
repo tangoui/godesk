@@ -75,13 +75,13 @@ func (c Config) Validate() error {
 	return nil
 }
 
-func NewCode() string { return "KD-" + rand.Text()[:12] }
+func NewCode() string { return "GD-" + rand.Text()[:12] }
 
 func NormalizeCode(code string) string { return strings.ToUpper(strings.TrimSpace(code)) }
 
 func IsCode(code string) bool {
 	code = NormalizeCode(code)
-	return len(code) == 15 && strings.HasPrefix(code, "KD-") &&
+	return len(code) == 15 && strings.HasPrefix(code, "GD-") &&
 		strings.Trim(code[3:], "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567") == ""
 }
 

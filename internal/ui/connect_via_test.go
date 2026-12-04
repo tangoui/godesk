@@ -12,9 +12,9 @@ func TestConnectTarget(t *testing.T) {
 		remote, ok bool
 	}{
 		{"lan", Form{PeerAddr: " 192.168.1.20 ", Password: " k7Pm4x "}, "192.168.1.20", "k7Pm4x", false, true},
-		{"device code", Form{PeerAddr: " kd-abcd2345efgh ", Password: "k7Pm4x"}, "KD-ABCD2345EFGH", "k7Pm4x", true, true},
+		{"device code", Form{PeerAddr: " gd-abcd2345efgh ", Password: "k7Pm4x"}, "GD-ABCD2345EFGH", "k7Pm4x", true, true},
 		{"no password", Form{PeerAddr: "192.168.1.20"}, "192.168.1.20", "", false, false},
-		{"device code without password", Form{PeerAddr: "KD-ABCD2345EFGH"}, "KD-ABCD2345EFGH", "", true, false},
+		{"device code without password", Form{PeerAddr: "GD-ABCD2345EFGH"}, "GD-ABCD2345EFGH", "", true, false},
 		{"empty", Form{Password: "k7Pm4x"}, "", "k7Pm4x", false, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

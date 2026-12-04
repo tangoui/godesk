@@ -379,7 +379,7 @@ class DemoPairingService implements PairingService {
     final isCode = RegExp(r'^\d{8}$').hasMatch(raw);
     final params = uri?.queryParameters ?? const <String, String>{};
     if (!isCode &&
-        (uri?.scheme != 'kkdesk' ||
+        (uri?.scheme != 'godesk' ||
             uri?.host != 'pair' ||
             params['v'] != '1' ||
             (params['id']?.isEmpty ?? true) ||

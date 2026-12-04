@@ -26,12 +26,12 @@ describe("Go authentication v2 fixtures", () => {
 			pairing.hostKey,
 		);
 		expect(deviceCode(hostKey)).toBe(code);
-		const signed = `${answer}a=x-kkdesk-host-key:${hostKey}\r\na=x-kkdesk-host-sig:${hostSig}\r\n`;
+		const signed = `${answer}a=x-godesk-host-key:${hostKey}\r\na=x-godesk-host-sig:${hostSig}\r\n`;
 		expect(verifyRemoteAnswer(offer, signed, code)).toEqual({
 			answer,
 			key: hostKey,
 		});
-		expect(() => verifyRemoteAnswer(offer, signed, "KD-AAAAAAAAAAAA")).toThrow(
+		expect(() => verifyRemoteAnswer(offer, signed, "GD-AAAAAAAAAAAA")).toThrow(
 			"设备码",
 		);
 		expect(() =>

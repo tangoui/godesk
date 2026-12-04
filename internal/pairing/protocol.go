@@ -44,7 +44,7 @@ type Transcript struct {
 }
 
 func (t Transcript) Bytes(m Message) []byte {
-	data := []byte("kkdesk/mobile/v1\x00")
+	data := []byte("godesk/mobile/v1\x00")
 	fields := []string{t.Purpose, t.ClientNonce, t.HostNonce, t.ClientKey, t.HostKey,
 		m.Type, m.Purpose, m.PublicKey, m.Nonce, m.Code, m.Name, m.Model, m.OS,
 		strconv.FormatBool(m.Bypass), m.Status, strconv.FormatInt(m.Deadline, 10), m.Mode, m.SDP}
@@ -145,5 +145,5 @@ func QRURI(id, code, fingerprint, server, token, serverKey string, lan []string)
 	if len(lan) != 0 {
 		q.Set("lan", strings.Join(lan, ","))
 	}
-	return (&url.URL{Scheme: "kkdesk", Host: "pair", RawQuery: q.Encode()}).String()
+	return (&url.URL{Scheme: "godesk", Host: "pair", RawQuery: q.Encode()}).String()
 }

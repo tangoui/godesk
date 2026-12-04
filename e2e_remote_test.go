@@ -69,7 +69,7 @@ func TestE2ERemote(t *testing.T) {
 	hostCfg := t.TempDir()
 	host, guest := start(hostCfg), start(t.TempDir())
 	hostWindow, guestWindow := host.Window("kkdesk"), guest.Window("kkdesk")
-	code := hostWindow.FindRegexp(a11y.RoleText, "^KD-[A-Z2-7]{12}$").Name()
+	code := hostWindow.FindRegexp(a11y.RoleText, "^GD-[A-Z2-7]{12}$").Name()
 	guestWindow.Find(a11y.RoleTextbox, "对方地址").SetValue(code)
 	store, err := config.Open(hostCfg)
 	if err != nil {

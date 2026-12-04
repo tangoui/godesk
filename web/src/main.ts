@@ -183,7 +183,7 @@ async function connectSession(event: SubmitEvent) {
 	const access = config.webToken ? webToken.value : "";
 	const generation = store.generation;
 	if (!config.lan && !validCode(code)) {
-		showError("设备码格式不正确，请输入 KD- 开头的 12 位设备码");
+		showError("设备码格式不正确，请输入 GD- 开头的 12 位设备码");
 		return;
 	}
 	if (!secret) {

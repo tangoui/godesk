@@ -7,7 +7,7 @@ import (
 )
 
 func hostAnswerMessage(offer, answer string) []byte {
-	const domain = "kkdesk host answer v2\x00"
+	const domain = "godesk host answer v2\x00"
 	message := make([]byte, 0, len(domain)+8+len(offer)+len(answer))
 	message = append(message, domain...)
 	message = binary.BigEndian.AppendUint32(message, uint32(len(offer)))

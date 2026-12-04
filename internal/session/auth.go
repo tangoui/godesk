@@ -15,14 +15,14 @@ import (
 )
 
 const (
-	remoteHostKeyAttr = "a=x-kkdesk-host-key:"
-	remoteHostSigAttr = "a=x-kkdesk-host-sig:"
+	remoteHostKeyAttr = "a=x-godesk-host-key:"
+	remoteHostSigAttr = "a=x-godesk-host-sig:"
 )
 
 var (
-	ErrHostSignature  = errors.New("对方的身份签名无效，已断开（对方可能是旧版本 kkdesk，请两边都升级到最新版）")
+	ErrHostSignature  = errors.New("对方的身份签名无效，已断开（对方可能是旧版本 GoDesk，请两边都升级到最新版）")
 	ErrWrongHostCode  = errors.New("对方身份与设备码不符")
-	ErrHostKeyChanged = errors.New("这台电脑的身份变了（可能重装了 kkdesk，也可能有人冒充）。如果确认是重装，请在「我的设备」里删除这台设备后重新连接")
+	ErrHostKeyChanged = errors.New("这台电脑的身份变了（可能重装了 GoDesk，也可能有人冒充）。如果确认是重装，请在「我的设备」里删除这台设备后重新连接")
 )
 
 func signRemoteAnswer(identity *pairing.Store, offer, answer string) string {
@@ -82,7 +82,7 @@ func (t PasswordTranscript) bytes() []byte {
 
 func (t PasswordTranscript) Proof(password string) []byte {
 	mac := hmac.New(sha256.New, []byte(password))
-	mac.Write([]byte("kkdesk password v2\x00"))
+	mac.Write([]byte("godesk password v2\x00"))
 	mac.Write(t.offer[:])
 	mac.Write(t.answer[:])
 	return mac.Sum(nil)

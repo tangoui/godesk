@@ -209,13 +209,13 @@ func (m *Main) connectCard(c *ui.Context) {
 		var submit bool
 		ui.Column(c, func() {
 			ui.Text(c, "对方地址或设备码").Size(13).Secondary()
-			ui.Input(c, &st.PeerAddr).Size(ui.Large).Placeholder("例如 192.168.1.20 或 KD-ABCD2345EFGH").A11yLabel("对方地址")
+			ui.Input(c, &st.PeerAddr).Size(ui.Large).Placeholder("例如 192.168.1.20 或 GD-ABCD2345EFGH").A11yLabel("对方地址")
 			switch {
 			case addr == "":
 			case remote:
 				ui.Text(c, "跨网连接：经跨网服务连接不在同一个网络的电脑。").Size(12).Tertiary()
-			case strings.HasPrefix(strings.ToUpper(addr), "KD-"):
-				ui.Text(c, "设备码以 KD- 开头，共 15 位，请检查是否抄错。").Size(12).Color(c.Theme.Error.Base)
+			case strings.HasPrefix(strings.ToUpper(addr), "GD-"):
+				ui.Text(c, "设备码以 GD- 开头，共 15 位，请检查是否抄错。").Size(12).Color(c.Theme.Error.Base)
 			default:
 				ui.Text(c, "局域网直连：两台电脑需要在同一个路由器或 Wi-Fi 下。").Size(12).Tertiary()
 			}

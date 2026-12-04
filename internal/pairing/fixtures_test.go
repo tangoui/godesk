@@ -77,7 +77,7 @@ func TestPairingFixtures(t *testing.T) {
 	dir := filepath.Join("..", "..", "mobile", "test", "fixtures", "pairing")
 	for name, data := range fixtures {
 		path := filepath.Join(dir, name)
-		if os.Getenv("KKDESK_UPDATE_PAIRING_FIXTURES") == "1" {
+		if os.Getenv("GODESK_UPDATE_PAIRING_FIXTURES") == "1" {
 			if err := os.MkdirAll(dir, 0755); err != nil {
 				t.Fatal(err)
 			}

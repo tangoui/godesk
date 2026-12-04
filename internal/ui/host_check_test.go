@@ -14,7 +14,7 @@ func TestHostCheckDialogAnswers(t *testing.T) {
 		want   bool
 	}{{"一致，继续连接", true}, {"取消", false}} {
 		m := &Main{}
-		hc := &hostCheck{addr: "192.168.1.5:21118", code: "KD-ABCDEFGHIJKL", reply: make(chan bool, 1)}
+		hc := &hostCheck{addr: "192.168.1.5:21118", code: "GD-ABCDEFGHIJKL", reply: make(chan bool, 1)}
 		m.hostCheck = hc
 		d := ui.NewDriver(func(c *ui.Context) { m.hostCheckDialog(c) }, ui.DriverOptions{Accessibility: true})
 		d.Frame()
@@ -39,9 +39,9 @@ func TestHostCheckDialogAnswers(t *testing.T) {
 // replacing the first (whose connection would then wait forever).
 func TestHostCheckOneAtATime(t *testing.T) {
 	m := &Main{}
-	m.hostCheck = &hostCheck{addr: "a", code: "KD-AAAAAAAAAAAA", reply: make(chan bool, 1)}
+	m.hostCheck = &hostCheck{addr: "a", code: "GD-AAAAAAAAAAAA", reply: make(chan bool, 1)}
 	done := make(chan bool, 1)
-	go func() { done <- m.confirmHost(context.Background(), "b", "KD-BBBBBBBBBBBB") }()
+	go func() { done <- m.confirmHost(context.Background(), "b", "GD-BBBBBBBBBBBB") }()
 	select {
 	case ok := <-done:
 		if ok {

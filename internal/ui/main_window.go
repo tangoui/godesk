@@ -45,7 +45,7 @@ const ModeTransfer = modeTransfer
 
 // Form is the persisted content of the 控制其他电脑 form.
 type Form struct {
-	PeerAddr string // the other computer's LAN address or device code (KD-…)
+	PeerAddr string // the other computer's LAN address or device code (GD-…)
 	Password string
 	Mode     string   // modeControl (default), modeView or modeTransfer
 	Recent   []Recent // successful connections, newest first

@@ -403,7 +403,7 @@ func (p *Peer) answer(offer webrtc.SessionDescription) (*webrtc.SessionDescripti
 	}
 	track, err := webrtc.NewTrackLocalStaticRTP(webrtc.RTPCodecCapability{
 		MimeType: webrtc.MimeTypeH264, ClockRate: videoClock, SDPFmtpLine: h264Fmtp,
-	}, "video", "kkdesk")
+	}, "video", "godesk")
 	if err != nil {
 		return nil, err
 	}

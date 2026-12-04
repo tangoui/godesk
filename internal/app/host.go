@@ -249,7 +249,7 @@ func NewHost(cfg HostConfig, notify func()) *Host {
 	h.remote.code = h.deviceCode()
 	if cfg.Pairing == nil {
 		if cfg.IdentityErr == nil {
-			h.cfg.IdentityErr = errors.New("缺少 desktop-identity.key")
+			h.cfg.IdentityErr = errors.New("缺少 godesk-desktop-identity.key")
 		}
 		h.errMsg = identityError(h.cfg.IdentityErr).Error()
 	}

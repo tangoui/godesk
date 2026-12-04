@@ -21,7 +21,7 @@ func MobileToken(token, deviceID string) string {
 
 func mobileTokenMAC(key []byte, deviceID string) string {
 	mac := hmac.New(sha256.New, key)
-	mac.Write([]byte("kkdesk mobile scope v1\x00"))
+	mac.Write([]byte("godesk mobile scope v1\x00"))
 	mac.Write([]byte(deviceID))
 	return hex.EncodeToString(mac.Sum(nil))
 }
