@@ -12,9 +12,9 @@ import (
 var (
 	ErrUnavailable    = errors.New("lock screen component unavailable")
 	ErrStillLocked    = errors.New("desktop still locked")
-	ErrNeedsSignature = errors.New("不可用（需要正式签名的 kkdesk）")
+	ErrNeedsSignature = errors.New("不可用（需要正式签名的 GoDesk）")
 	ErrNotInstalled   = errors.New("lock screen component is not installed")
-	ErrWrongLocation  = errors.New("kkdesk is running outside the lock screen component's installation")
+	ErrWrongLocation  = errors.New("GoDesk is running outside the lock screen component's installation")
 	ErrService        = errors.New("lock screen service or helper unavailable")
 	ErrNeedsUpdate    = errors.New("lock screen component version mismatch")
 	ErrNeedsApproval  = errors.New("lock screen component requires system approval")

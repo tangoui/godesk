@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kkdesk_mobile/touch_controller.dart';
+import 'package:godesk_mobile/touch_controller.dart';
 
 const p = Point<double>.new;
 const viewport = Point<double>(400, 200);

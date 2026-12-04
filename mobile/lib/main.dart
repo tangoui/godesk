@@ -24,9 +24,9 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   final preferences = await SharedPreferences.getInstance();
-  const demo = kDebugMode && bool.fromEnvironment('KKDESK_DEMO');
+  const demo = kDebugMode && bool.fromEnvironment('GODESK_DEMO');
   runApp(
-    KkdeskApp(
+    GoDeskApp(
       filePreferences: SharedPreferencesAsync(),
       services: demo
           ? MobileServices.demo(preferences: preferences, camera: true)
@@ -35,16 +35,16 @@ Future<void> main() async {
   );
 }
 
-class KkdeskApp extends StatefulWidget {
-  const KkdeskApp({super.key, required this.services, this.filePreferences});
+class GoDeskApp extends StatefulWidget {
+  const GoDeskApp({super.key, required this.services, this.filePreferences});
   final MobileServices services;
   final SharedPreferencesAsync? filePreferences;
 
   @override
-  State<KkdeskApp> createState() => _KkdeskAppState();
+  State<GoDeskApp> createState() => _GoDeskAppState();
 }
 
-class _KkdeskAppState extends State<KkdeskApp> with WidgetsBindingObserver {
+class _GoDeskAppState extends State<GoDeskApp> with WidgetsBindingObserver {
   late bool _covered = widget.services.settings.locked;
   bool _authenticating = false;
 
@@ -95,7 +95,7 @@ class _KkdeskAppState extends State<KkdeskApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.services.settings,
     builder: (context, _) => MaterialApp(
-      title: 'kkdesk',
+      title: 'GoDesk',
       debugShowCheckedModeBanner: false,
       theme: _theme(Brightness.light),
       darkTheme: _theme(Brightness.dark),
@@ -118,7 +118,7 @@ class _KkdeskAppState extends State<KkdeskApp> with WidgetsBindingObserver {
           if (_covered)
             _AppLock(
               onUnlock: () async {
-                final unlocked = await _auth('解锁 kkdesk');
+                final unlocked = await _auth('解锁 GoDesk');
                 if (unlocked && mounted) setState(() => _covered = false);
                 return unlocked;
               },
@@ -162,7 +162,7 @@ class _AppLockState extends State<_AppLock> {
           children: [
             const BrandMark(size: 72),
             const SizedBox(height: 16),
-            const PageTitle('kkdesk 已锁定'),
+            const PageTitle('GoDesk 已锁定'),
             const SizedBox(height: 10),
             Text(
               _failed ? '未通过验证，请重试' : '请使用面容 ID 或指纹解锁',
@@ -206,9 +206,9 @@ class _HomeState extends State<_Home> {
     if (_services.sessions case final PairedRemoteSessions sessions) {
       sessions.notices.addListener(_biometricNotice);
     }
-    if (const bool.fromEnvironment('KKDESK_SPIKE_METRICS')) {
-      const address = String.fromEnvironment('KKDESK_SPIKE_ADDRESS');
-      const password = String.fromEnvironment('KKDESK_SPIKE_PASSWORD');
+    if (const bool.fromEnvironment('GODESK_SPIKE_METRICS')) {
+      const address = String.fromEnvironment('GODESK_SPIKE_ADDRESS');
+      const password = String.fromEnvironment('GODESK_SPIKE_PASSWORD');
       if (address.isNotEmpty && password.isNotEmpty) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _launchLan(address, password);

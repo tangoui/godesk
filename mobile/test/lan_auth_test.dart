@@ -3,9 +3,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kkdesk_mobile/lan_auth.dart';
-import 'package:kkdesk_mobile/pairing/protocol.dart';
-import 'package:kkdesk_mobile/ui/common.dart';
+import 'package:godesk_mobile/lan_auth.dart';
+import 'package:godesk_mobile/pairing/protocol.dart';
+import 'package:godesk_mobile/ui/common.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 // The platform interface is already used by the existing session tests.
 // ignore: depend_on_referenced_packages

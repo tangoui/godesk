@@ -47,7 +47,7 @@ func (h *Host) verifyPassword(source, viewerKey string, transcript session.Passw
 	}
 	if trusted && matched == "" && remaining == 0 {
 		if err := h.cfg.Viewers.DistrustViewer(viewerKey); err != nil {
-			log.Printf("kkdesk host: forget controller: %v", err)
+			log.Printf("godesk host: forget controller: %v", err)
 		}
 	}
 	return matched, remaining

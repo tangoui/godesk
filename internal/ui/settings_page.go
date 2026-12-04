@@ -393,7 +393,7 @@ func (m *Main) generalSettings(c *ui.Context, f *ui.FormW) {
 	f.Item("版本").Body(func() {
 		formTheme := c.ThemeFor(theme.CompForm).Components.Form
 		ui.Row(c, func() {
-			ui.Text(c, "kkdesk "+app.Version).Size(formTheme.LabelFontSize)
+			ui.Text(c, "GoDesk "+app.Version).Size(formTheme.LabelFontSize)
 			if u := m.o.Updater; u != nil && ui.Button(c, "检查更新").Small().Clicked() {
 				a := m.o.App
 				a.Post(func() { updateui.CheckNow(a, u, updateui.Options{}) })

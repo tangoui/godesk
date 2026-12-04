@@ -40,7 +40,7 @@ func TestLinuxEncoderPipeline(t *testing.T) {
 }
 
 func TestLinuxGStreamerEncode(t *testing.T) {
-	if os.Getenv("KKDESK_TEST_GSTREAMER") == "" {
+	if os.Getenv("GODESK_TEST_GSTREAMER") == "" {
 		t.Skip("requires GStreamer H.264 plugins")
 	}
 	var keyframes []bool
@@ -80,7 +80,7 @@ func TestLinuxGStreamerEncode(t *testing.T) {
 }
 
 func TestLinuxCiscoEncode(t *testing.T) {
-	if os.Getenv("KKDESK_TEST_CISCO") == "" {
+	if os.Getenv("GODESK_TEST_CISCO") == "" {
 		t.Skip("requires consent to download Cisco OpenH264")
 	}
 	t.Setenv("XDG_DATA_HOME", t.TempDir())
@@ -97,7 +97,7 @@ func TestLinuxCiscoEncode(t *testing.T) {
 }
 
 func TestLinuxEncoderUpdatesGOP(t *testing.T) {
-	if os.Getenv("KKDESK_TEST_GSTREAMER") == "" {
+	if os.Getenv("GODESK_TEST_GSTREAMER") == "" {
 		t.Skip("requires GStreamer H.264 plugins")
 	}
 	enc, err := NewEncoder(320, 192, 30, 1_000_000, func([]byte, time.Time, bool) {})

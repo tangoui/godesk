@@ -130,7 +130,7 @@ class SettingsPage extends StatelessWidget {
                 onTap: () => kDialog<void>(
                   context,
                   builder: (context) => KDialog(
-                    title: 'kkdesk',
+                    title: 'GoDesk',
                     leading: const BrandMark(size: 54),
                     content: const Text('版本 1.0.0'),
                     actions: [

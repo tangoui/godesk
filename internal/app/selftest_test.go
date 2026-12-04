@@ -45,7 +45,7 @@ func TestStatsSummary(t *testing.T) {
 
 func TestSystemInfo(t *testing.T) {
 	info := SystemInfo()
-	if len(info) < 5 || !strings.HasPrefix(info[0], "kkdesk version: ") {
+	if len(info) < 5 || !strings.HasPrefix(info[0], "godesk version: ") {
 		t.Fatalf("SystemInfo = %q", info)
 	}
 	t.Logf("%s", strings.Join(info, "\n"))

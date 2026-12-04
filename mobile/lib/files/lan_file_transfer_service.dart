@@ -15,7 +15,7 @@ class LanFileTransferService extends FilesClient {
       LanFileTransferService._(_RtcFileChannel(channel), address);
 
   LanFileTransferService._(this._rtc, String address)
-    : _historyKey = 'files.history.$address',
+    : _historyKey = 'godesk.files.history.$address',
       super(_rtc) {
     _loaded = _loadHistory();
   }

@@ -34,7 +34,7 @@ let store: BrowserStore;
 const browserRecords =
 	typeof BroadcastChannel === "undefined"
 		? undefined
-		: new BroadcastChannel("kkdesk-web-records");
+		: new BroadcastChannel("godesk-web-records");
 let attempt: AbortController | undefined;
 let stopActivity: ((reason?: string) => void) | undefined;
 const label = (reason: unknown) =>
@@ -148,7 +148,7 @@ function checkLAN(signal: AbortSignal, code: string) {
 		"核对对方设备码",
 		code,
 		[],
-		"请在被控电脑 kkdesk 的「连接」页核对本机设备码。只有两边一致时才继续。",
+		"请在被控电脑 GoDesk 的「连接」页核对本机设备码。只有两边一致时才继续。",
 	);
 	verifyButton.hidden = false;
 	return new Promise<void>((resolve, reject) => {

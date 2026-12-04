@@ -17,7 +17,7 @@ class LanAuthFailure implements Exception {
 }
 
 const invalidLanIdentity = LanAuthFailure(
-  '对方的身份签名无效，已断开（对方可能是旧版本 kkdesk，请两边都升级到最新版）',
+  '对方的身份签名无效，已断开（对方可能是旧版本 GoDesk，请两边都升级到最新版）',
 );
 
 void requireLanV2(Map<String, dynamic> greeting) {
@@ -63,7 +63,7 @@ Future<String> verifyLanAnswer(
 
 Uint8List lanPasswordProof(String password, String offer, String answer) {
   final proof = Hmac(sha256, utf8.encode(password)).convert([
-    ...utf8.encode('kkdesk password v2\x00'),
+    ...utf8.encode('godesk password v2\x00'),
     ...sha256.convert(utf8.encode(offer)).bytes,
     ...sha256.convert(utf8.encode(answer)).bytes,
   ]);
@@ -125,7 +125,7 @@ Uri passwordLanEndpoint(String address) {
 
 class LanIdentityChanged extends LanAuthFailure {
   LanIdentityChanged(this._store, this._endpoint)
-    : super('这台电脑的身份变了（可能重装了 kkdesk，也可能有人冒充）。连接已断开。');
+    : super('这台电脑的身份变了（可能重装了 GoDesk，也可能有人冒充）。连接已断开。');
 
   final LanIdentities _store;
   final Uri _endpoint;
@@ -140,7 +140,7 @@ class LanIdentities {
   final SharedPreferencesAsync _preferences;
   static Future<void> _writes = Future.value();
 
-  String _record(Uri endpoint) => 'lan.identity.v2.${endpoint.authority}';
+  String _record(Uri endpoint) => 'godesk.lan.identity.v2.${endpoint.authority}';
 
   Future<String?> _check(Uri endpoint, String key) async {
     final previous = await _preferences.getString(_record(endpoint));

@@ -114,7 +114,7 @@ export function passwordFrame(
 	const proof = hmac(
 		sha256,
 		utf8.encode(password),
-		combine(utf8.encode("kkdesk password v2\0"), transcript(offer, answer)),
+		combine(utf8.encode("godesk password v2\0"), transcript(offer, answer)),
 	);
 	return combine(Uint8Array.of(0x41), proof);
 }

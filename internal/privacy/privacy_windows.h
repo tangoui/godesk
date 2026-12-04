@@ -1,5 +1,5 @@
-#ifndef KKDESK_PRIVACY_WINDOWS_H
-#define KKDESK_PRIVACY_WINDOWS_H
+#ifndef GODESK_PRIVACY_WINDOWS_H
+#define GODESK_PRIVACY_WINDOWS_H
 
 #include <stdint.h>
 

@@ -11,11 +11,11 @@ import 'package:tlslite/tlslite.dart' as tls;
 import 'package:tlslite/src/utils/keyfactory.dart' as keys;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kkdesk_mobile/mobile_services.dart';
-import 'package:kkdesk_mobile/pairing/protocol.dart';
-import 'package:kkdesk_mobile/pairing/pinned_tls.dart';
-import 'package:kkdesk_mobile/pairing/services.dart';
-import 'package:kkdesk_mobile/pairing/transport.dart';
+import 'package:godesk_mobile/mobile_services.dart';
+import 'package:godesk_mobile/pairing/protocol.dart';
+import 'package:godesk_mobile/pairing/pinned_tls.dart';
+import 'package:godesk_mobile/pairing/services.dart';
+import 'package:godesk_mobile/pairing/transport.dart';
 
 String fixture(String path) =>
     File('test/fixtures/pairing/$path').readAsStringSync().trim();
@@ -104,7 +104,7 @@ void main() {
         });
         final address = '127.0.0.1:${server.port}';
         final input = Uri(
-          scheme: 'kkdesk',
+          scheme: 'godesk',
           host: 'pair',
           queryParameters: {
             'v': '1',
@@ -549,7 +549,7 @@ void main() {
           phoneInfo: () async => (name: '手机', model: '测试'),
         );
         final input = Uri(
-          scheme: 'kkdesk',
+          scheme: 'godesk',
           host: manual ? 'manual' : 'pair',
           queryParameters: {
             if (!manual) ...{

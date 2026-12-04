@@ -280,7 +280,7 @@ void *mmcap_start(int64_t intervalNs, int maxWidth, const char *excludeApp,
 		cap.handle = handle;
 		cap.displayID = display.displayID;
 		cap.config = cfg;
-		cap.queue = dispatch_queue_create("kkdesk.capture", DISPATCH_QUEUE_SERIAL);
+		cap.queue = dispatch_queue_create("godesk.capture", DISPATCH_QUEUE_SERIAL);
 		dispatch_queue_set_specific(cap.queue, kQueueKey, (__bridge void *)cap, NULL);
 		cap.stream = [[SCStream alloc] initWithFilter:filter configuration:cfg delegate:cap];
 
@@ -327,7 +327,7 @@ void mmcap_set_fps(void *s, int64_t intervalNs) {
 			dispatch_semaphore_t sem = dispatch_semaphore_create(0);
 			[cap.stream updateConfiguration:cap.config completionHandler:^(NSError *e) {
 				if (e != nil) {
-					NSLog(@"kkdesk capture: update configuration: %@", e.localizedDescription);
+					NSLog(@"godesk capture: update configuration: %@", e.localizedDescription);
 				}
 				dispatch_semaphore_signal(sem);
 			}];

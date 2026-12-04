@@ -5,9 +5,9 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kkdesk_mobile/files/file_protocol.dart';
-import 'package:kkdesk_mobile/files/file_transfer_service.dart';
-import 'package:kkdesk_mobile/files/files_client.dart';
+import 'package:godesk_mobile/files/file_protocol.dart';
+import 'package:godesk_mobile/files/file_transfer_service.dart';
+import 'package:godesk_mobile/files/files_client.dart';
 
 void main() {
   late Directory target;
@@ -15,7 +15,7 @@ void main() {
   late FilesClient client;
 
   setUp(() async {
-    target = await Directory.systemTemp.createTemp('kkdesk-files');
+    target = await Directory.systemTemp.createTemp('godesk-files');
     channel = FakeFileChannel();
     client = FilesClient(channel);
   });
@@ -103,7 +103,7 @@ void main() {
     };
     final task = client.download('/photo.jpg', target);
     await started.future;
-    expect((await target.list().single).path, endsWith('.kkdesk-part'));
+    expect((await target.list().single).path, endsWith('.godesk-part'));
     client.cancel(task.id);
     expect((await task.done).status, FileTransferStatus.canceled);
     expect(await canceled.future, await started.future);

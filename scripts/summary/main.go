@@ -1,4 +1,4 @@
-// Command summary prints the stats.Summary of kkdesk JSON Lines logs.
+// Command summary prints the stats.Summary of godesk JSON Lines logs.
 //
 //	go run ./scripts/summary host.jsonl view.jsonl
 package main

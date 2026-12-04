@@ -28,7 +28,7 @@ func TestLinuxDisplayPipeline(t *testing.T) {
 }
 
 func TestLinuxSampleHandoffSharesBuffer(t *testing.T) {
-	if os.Getenv("KKDESK_TEST_GSTREAMER") == "" {
+	if os.Getenv("GODESK_TEST_GSTREAMER") == "" {
 		t.Skip("requires GStreamer")
 	}
 	a, err := gst.Load()

@@ -31,7 +31,7 @@ func TestNew(t *testing.T) {
 	}
 }
 
-// KKDESK_UPDATE_URL points at another manifest (a local test server); the
+// GODESK_UPDATE_URL points at another manifest (a local test server); the
 // signature is still checked with the built-in key, and only http(s) is
 // accepted.
 func TestManifestOverride(t *testing.T) {
@@ -51,13 +51,13 @@ func TestDesktopInstallUpdateTarget(t *testing.T) {
 		name, platform, exe, appImage, userExe, target string
 		protected, disabled                            bool
 	}{
-		{name: "Windows per-user exe", platform: "windows", exe: "user/kkdesk.exe"},
-		{name: "Windows protected copy", platform: "windows", protected: true, userExe: "user/kkdesk.exe", target: "user/kkdesk.exe"},
+		{name: "Windows per-user exe", platform: "windows", exe: "user/godesk.exe"},
+		{name: "Windows protected copy", platform: "windows", protected: true, userExe: "user/godesk.exe", target: "user/godesk.exe"},
 		{name: "Windows without user installer", platform: "windows", protected: true, disabled: true},
-		{name: "Linux AppImage", platform: "linux", appImage: "/home/me/kkdesk.AppImage", disabled: true},
-		{name: "Linux deb", platform: "linux", exe: "/usr/bin/kkdesk", disabled: true},
-		{name: "Linux archive", platform: "linux", exe: "/home/me/kkdesk/kkdesk"},
-		{name: "macOS", platform: "darwin", exe: "/Applications/kkdesk.app/Contents/MacOS/kkdesk"},
+		{name: "Linux AppImage", platform: "linux", appImage: "/home/me/godesk.AppImage", disabled: true},
+		{name: "Linux deb", platform: "linux", exe: "/usr/bin/GoDesk", disabled: true},
+		{name: "Linux archive", platform: "linux", exe: "/home/me/godesk/godesk"},
+		{name: "macOS", platform: "darwin", exe: "/Applications/GoDesk.app/Contents/MacOS/GoDesk"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			u := New("1.2.3", func(string) string { return "" })

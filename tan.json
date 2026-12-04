@@ -1,7 +1,7 @@
 {
   "$schema": "https://tangoui.github.io/tango/schema/tan.schema.json",
-  "name": "kkdesk",
-  "id": "com.kkdesk.desktop",
+  "name": "GoDesk",
+  "id": "com.godesk.desktop",
   "version": "0.2.0",
   "icon": "icon.png",
   "cgo": true,
@@ -15,8 +15,9 @@
     }
   },
   "linux": {
+    "package": "godesk",
     "maintainer": "tango <903300326@qq.com>",
-    "homepage": "https://github.com/tangoui/kkdesk",
+    "homepage": "https://github.com/tangoui/godesk",
     "license": "AGPL-3.0-only",
     "depends": [
       "libx11-6",

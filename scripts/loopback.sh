@@ -1,11 +1,11 @@
 #!/bin/bash
 # Loopback measurement on one Mac: the animation window keeps the screen
-# changing, kkdesk -host shares the screen, kkdesk -connect 127.0.0.1 views it
+# changing, godesk -host shares the screen, godesk -connect 127.0.0.1 views it
 # (view-only). Usage: scripts/loopback.sh <outdir> [seconds] [extra host flags...]
-# KKDESK_EXCLUDE_SELF=0 keeps kkdesk windows in the capture (no SCK
+# GODESK_EXCLUDE_SELF=0 keeps godesk windows in the capture (no SCK
 # exclusion filter, as in a session from another machine; see host.go).
 # DECODE_ONLY=1 decodes without creating the viewer window.
-# STATIC=1 skips the animation. KKDESK_BIN and ANIM_BIN can reuse builds.
+# STATIC=1 skips the animation. GODESK_BIN and ANIM_BIN can reuse builds.
 set -euo pipefail
 out=${1:?outdir}; secs=${2:-60}; shift 2 || true
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -13,12 +13,12 @@ mkdir -p "$out"
 out=$(cd "$out" && pwd)
 bin=$out/bin
 cd "$root"
-if [[ -z ${KKDESK_BIN:-} || ( ${STATIC:-0} != 1 && -z ${ANIM_BIN:-} ) ]]; then
+if [[ -z ${GODESK_BIN:-} || ( ${STATIC:-0} != 1 && -z ${ANIM_BIN:-} ) ]]; then
 	mkdir -p "$bin"
 fi
-kkdesk=${KKDESK_BIN:-$bin/kkdesk}
-if [[ -z ${KKDESK_BIN:-} ]]; then
-	CGO_ENABLED=1 go build -o "$kkdesk" .
+godesk=${GODESK_BIN:-$bin/godesk}
+if [[ -z ${GODESK_BIN:-} ]]; then
+	CGO_ENABLED=1 go build -o "$godesk" .
 fi
 export TANGO_LAUNCH_BACKGROUND=1
 cleanup() {
@@ -37,7 +37,7 @@ if [[ ${STATIC:-0} != 1 ]]; then
 	sleep 2
 fi
 port=${PORT:-21918}
-KKDESK_CONFIG_DIR="$out/host-config" "$kkdesk" -host -autoaccept -password 123456 -listen "127.0.0.1:$port" -log "$out/host.jsonl" "$@" >"$out/host.out" 2>&1 & host=$!
+GODESK_CONFIG_DIR="$out/host-config" "$godesk" -host -autoaccept -password 123456 -listen "127.0.0.1:$port" -log "$out/host.jsonl" "$@" >"$out/host.out" 2>&1 & host=$!
 for _ in $(seq 1 100); do
 	grep -q 'host listening' "$out/host.out" && break
 	kill -0 "$host" 2>/dev/null || break
@@ -48,7 +48,7 @@ view_flags=()
 if [[ ${DECODE_ONLY:-0} == 1 ]]; then
 	view_flags+=(-decode-only)
 fi
-KKDESK_CONFIG_DIR="$out/view-config" "$kkdesk" -connect "127.0.0.1:$port" -password 123456 -view-only ${view_flags[@]+"${view_flags[@]}"} -log "$out/view.jsonl" >"$out/view.out" 2>&1 & view=$!
+GODESK_CONFIG_DIR="$out/view-config" "$godesk" -connect "127.0.0.1:$port" -password 123456 -view-only ${view_flags[@]+"${view_flags[@]}"} -log "$out/view.jsonl" >"$out/view.out" 2>&1 & view=$!
 printf '%s %s\n' "$host" "$view" >"$out/pids.txt"
 sleep "$secs"
 cleanup

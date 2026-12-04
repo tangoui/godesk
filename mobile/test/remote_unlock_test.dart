@@ -4,9 +4,9 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kkdesk_mobile/desktop_meta.dart';
-import 'package:kkdesk_mobile/pairing/protocol.dart';
-import 'package:kkdesk_mobile/remote_unlock.dart';
+import 'package:godesk_mobile/desktop_meta.dart';
+import 'package:godesk_mobile/pairing/protocol.dart';
+import 'package:godesk_mobile/remote_unlock.dart';
 import 'package:local_auth/local_auth.dart';
 
 void main() {

@@ -8,10 +8,10 @@ import (
 
 func TestIPCClientIdentity(t *testing.T) {
 	want := localIdentity{
-		pid: 0, sid: "S-1-5-21-1", session: 4, image: `C:\Program Files\kkdesk\kkdesk.exe`,
+		pid: 0, sid: "S-1-5-21-1", session: 4, image: `C:\Program Files\godesk\godesk.exe`,
 	}
 	client := localIdentity{
-		pid: 21, sid: want.sid, session: want.session, image: `c:\PROGRAM FILES\kkdesk\kkdesk.exe`,
+		pid: 21, sid: want.sid, session: want.session, image: `c:\PROGRAM FILES\godesk\godesk.exe`,
 	}
 	if !client.matches(want) {
 		t.Fatal("same console user, session, and protected image were rejected")
@@ -20,7 +20,7 @@ func TestIPCClientIdentity(t *testing.T) {
 		{pid: 0, sid: client.sid, session: client.session, image: client.image},
 		{pid: client.pid, sid: "S-1-5-21-2", session: client.session, image: client.image},
 		{pid: client.pid, sid: client.sid, session: 8, image: client.image},
-		{pid: client.pid, sid: client.sid, session: client.session, image: `C:\Users\user\kkdesk.exe`},
+		{pid: client.pid, sid: client.sid, session: client.session, image: `C:\Users\user\godesk.exe`},
 	} {
 		if other.matches(want) {
 			t.Errorf("accepted unexpected client %+v", other)

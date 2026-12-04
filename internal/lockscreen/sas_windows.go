@@ -14,7 +14,7 @@ import (
 var sendSASProc = windows.NewLazySystemDLL("sas.dll").NewProc("SendSAS")
 
 func sasEventName(nonce string) *uint16 {
-	name, _ := windows.UTF16PtrFromString(`Global\KKDeskLockScreenSAS-` + nonce)
+	name, _ := windows.UTF16PtrFromString(`Global\GoDeskLockScreenSAS-` + nonce)
 	return name
 }
 

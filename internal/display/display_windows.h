@@ -2,8 +2,8 @@
 // frames are scaled (aspect fit, black bars) and converted to BGRA by a
 // D3D11 video processor. Plain C declarations shared by display_windows.go
 // (cgo) and display_windows.cpp.
-#ifndef KKDESK_DISPLAY_WINDOWS_H
-#define KKDESK_DISPLAY_WINDOWS_H
+#ifndef GODESK_DISPLAY_WINDOWS_H
+#define GODESK_DISPLAY_WINDOWS_H
 
 #include <stdint.h>
 

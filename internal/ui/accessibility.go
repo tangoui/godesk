@@ -40,13 +40,13 @@ func (g *accessibilityGuide) dialog(c *ui.Context, dev bool, check func() bool, 
 			if ui.Button(c, "我已授权，重新检测").Clicked() {
 				g.refresh(check())
 				if g.missing {
-					ui.Message(c, "info", "仍未检测到辅助功能权限。已开启权限后如仍无效，请重启 kkdesk。")
+					ui.Message(c, "info", "仍未检测到辅助功能权限。已开启权限后如仍无效，请重启 GoDesk。")
 				}
 				c.Invalidate()
 			}
 			if ui.Button(c, "打开系统设置").Primary().Clicked() {
 				if err := openSettings(); err != nil {
-					log.Printf("kkdesk: open Accessibility settings: %v", err)
+					log.Printf("godesk: open Accessibility settings: %v", err)
 					ui.Message(c, "error", "无法打开系统设置，请手动前往「隐私与安全性 › 辅助功能」。")
 				}
 			}
@@ -56,9 +56,9 @@ func (g *accessibilityGuide) dialog(c *ui.Context, dev bool, check func() bool, 
 			if dev {
 				ui.Text(c, "开发模式下，请给启动 tan dev 的终端应用开启权限。").Secondary()
 			} else {
-				ui.Text(c, "请在「隐私与安全性 › 辅助功能」中开启 kkdesk。列表里没有 kkdesk 时，点「＋」添加。").Secondary()
+				ui.Text(c, "请在「隐私与安全性 › 辅助功能」中开启 GoDesk。列表里没有 GoDesk 时，点「＋」添加。").Secondary()
 			}
-			ui.Text(c, "临时签名的版本更新后可能需要重新授权。如果列表里已有 kkdesk 但权限仍无效，点「−」删除旧条目，再重新添加并重启 kkdesk。").Secondary()
+			ui.Text(c, "临时签名的版本更新后可能需要重新授权。如果列表里已有 GoDesk 但权限仍无效，点「−」删除旧条目，再重新添加并重启 GoDesk。").Secondary()
 		}, layout.Gap(8))
 	})
 }

@@ -67,12 +67,12 @@ func (m *Main) hostCheckDialog(c *ui.Context) bool {
 		ui.Column(c, func() {
 			if hc.code == "" {
 				ui.Text(c, "第一次连接 "+hc.addr+"，对方没有提供设备码。")
-				ui.Alert(c, "error", "可能是对方的 kkdesk 版本太旧，也可能有人冒充那台电脑。无法核对时请取消，请对方升级后再连。").ShowIcon(true).Show()
+				ui.Alert(c, "error", "可能是对方的 GoDesk 版本太旧，也可能有人冒充那台电脑。无法核对时请取消，请对方升级后再连。").ShowIcon(true).Show()
 				return
 			}
 			ui.Text(c, "第一次连接 "+hc.addr+"，对方的设备码是：")
 			ui.Text(c, hc.code).Size(24).Strong()
-			ui.Alert(c, "warning", "请对照对方电脑 kkdesk「连接」页显示的「本机设备码」，完全一致才继续。不一致可能有人冒充那台电脑，请取消。").ShowIcon(true).Show()
+			ui.Alert(c, "warning", "请对照对方电脑 GoDesk「连接」页显示的「本机设备码」，完全一致才继续。不一致可能有人冒充那台电脑，请取消。").ShowIcon(true).Show()
 		}, layout.Gap(12), layout.Padding(insets(4, 0, 0, 0)))
 	})
 	if ok || cancel || md.Cancelled() || !open {

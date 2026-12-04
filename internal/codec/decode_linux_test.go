@@ -26,10 +26,10 @@ func TestLinuxDecoderPipeline(t *testing.T) {
 }
 
 func TestLinuxDecodeRoundTrip(t *testing.T) {
-	if os.Getenv("KKDESK_TEST_GSTREAMER") == "" {
+	if os.Getenv("GODESK_TEST_GSTREAMER") == "" {
 		t.Skip("requires GStreamer")
 	}
-	if os.Getenv("KKDESK_TEST_CISCO") != "" {
+	if os.Getenv("GODESK_TEST_CISCO") != "" {
 		t.Setenv("XDG_DATA_HOME", t.TempDir())
 		SetOpenH264Consent(func(context.Context) bool { return true })
 		t.Cleanup(func() { SetOpenH264Consent(nil) })
@@ -68,7 +68,7 @@ func TestLinuxDecodeRoundTrip(t *testing.T) {
 		if err := d.Decode(encoded, expected); err != nil {
 			t.Fatal(err)
 		}
-		if i == 0 && os.Getenv("KKDESK_TEST_CISCO") != "" {
+		if i == 0 && os.Getenv("GODESK_TEST_CISCO") != "" {
 			deadline := time.Now().Add(10 * time.Second)
 			for seen == 0 && time.Now().Before(deadline) {
 				time.Sleep(20 * time.Millisecond)
@@ -84,13 +84,13 @@ func TestLinuxDecodeRoundTrip(t *testing.T) {
 	if seen != 3 {
 		t.Fatalf("decoded %d frames", seen)
 	}
-	if os.Getenv("KKDESK_TEST_CISCO") != "" && !strings.Contains(d.(interface{ Info() string }).Info(), "Cisco") {
+	if os.Getenv("GODESK_TEST_CISCO") != "" && !strings.Contains(d.(interface{ Info() string }).Info(), "Cisco") {
 		t.Fatal("Cisco decoder was not selected")
 	}
 }
 
 func TestCiscoConsentDoesNotBlockVideoReceiver(t *testing.T) {
-	if os.Getenv("KKDESK_TEST_CISCO_ASYNC") == "" {
+	if os.Getenv("GODESK_TEST_CISCO_ASYNC") == "" {
 		t.Skip("requires H.264 encoder with system decoders disabled")
 	}
 	t.Setenv("XDG_DATA_HOME", t.TempDir())

@@ -17,16 +17,16 @@ trap cleanup EXIT
 stage="$work/stage"
 mount="$work/mount"
 mkdir "$stage" "$mount"
-ditto "$app" "$stage/kkdesk.app"
+ditto "$app" "$stage/GoDesk.app"
 ln -s /Applications "$stage/Applications"
-hdiutil create -volname kkdesk -srcfolder "$stage" -fs HFS+ -format UDZO "$image"
+hdiutil create -volname GoDesk -srcfolder "$stage" -fs HFS+ -format UDZO "$image"
 codesign --force --sign - "$image"
 codesign --verify --strict "$image"
 hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$image"
 mounted="$mount"
 test "$(readlink "$mount/Applications")" = /Applications
-codesign --verify --deep --strict "$mount/kkdesk.app"
-for plist in LaunchAgents/com.kkdesk.lockscreen.agent.plist LaunchDaemons/com.kkdesk.lockscreen.daemon.plist; do
-    cmp "$app/Contents/Library/$plist" "$mount/kkdesk.app/Contents/Library/$plist"
+codesign --verify --deep --strict "$mount/GoDesk.app"
+for plist in LaunchAgents/com.godesk.lockscreen.agent.plist LaunchDaemons/com.godesk.lockscreen.daemon.plist; do
+    cmp "$app/Contents/Library/$plist" "$mount/GoDesk.app/Contents/Library/$plist"
 done
-cmp "$app/Contents/MacOS/kkdesk" "$mount/kkdesk.app/Contents/MacOS/kkdesk"
+cmp "$app/Contents/MacOS/GoDesk" "$mount/GoDesk.app/Contents/MacOS/GoDesk"

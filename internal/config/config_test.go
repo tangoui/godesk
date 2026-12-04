@@ -335,8 +335,8 @@ func TestGroups(t *testing.T) {
 }
 
 func TestDirOverride(t *testing.T) {
-	t.Setenv(EnvDir, "/tmp/kkdesk-x")
-	if d, err := Dir(); err != nil || d != "/tmp/kkdesk-x" {
+	t.Setenv(EnvDir, "/tmp/godesk-x")
+	if d, err := Dir(); err != nil || d != "/tmp/godesk-x" {
 		t.Fatalf("Dir %q %v", d, err)
 	}
 	t.Setenv(EnvDir, "")
@@ -345,7 +345,7 @@ func TestDirOverride(t *testing.T) {
 		t.Fatal(err)
 	}
 	base, _ := os.UserConfigDir()
-	if d != filepath.Join(base, "kkdesk") {
+	if d != filepath.Join(base, "godesk") {
 		t.Fatalf("Dir %q", d)
 	}
 }

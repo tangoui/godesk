@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kkdesk_mobile/ui/files/media_upload.dart';
+import 'package:godesk_mobile/ui/files/media_upload.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -100,11 +100,11 @@ void main() {
   );
 
   test('upload uses selected metadata and reads the exported copy', () async {
-    final directory = Directory.systemTemp.createTempSync('kkdesk-media-test');
+    final directory = Directory.systemTemp.createTempSync('godesk-media-test');
     addTearDown(() => directory.deleteSync(recursive: true));
     final selected = File('${directory.path}/image_picker_cache.jpeg')
       ..writeAsBytesSync([1, 2, 3]);
-    const channel = MethodChannel('kkdesk/media_upload');
+    const channel = MethodChannel('godesk/media_upload');
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));

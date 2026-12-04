@@ -84,7 +84,7 @@ class PairTarget {
         uri.path.isNotEmpty ||
         uri.hasFragment ||
         fields.values.any((values) => values.length != 1)) {
-      throw const FormatException('请扫描 kkdesk 的配对二维码');
+      throw const FormatException('请扫描 GoDesk 的配对二维码');
     }
     final p = uri.queryParameters;
     if (uri.host == 'manual') {

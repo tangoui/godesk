@@ -1,19 +1,19 @@
-# kkdesk 锁屏远控阶段 0 · Windows
+# godesk 锁屏远控阶段 0 · Windows
 
-需要 Windows 10 或 11 x64、实体或 VM 的本地控制台、能手动锁定和解锁的账户，以及管理员权限。请用本机控制台操作。验证程序使用单独的按需启动服务 `KKDeskLockSpike`，把测试 exe、日志及截图放在受保护的 `%ProgramFiles%\KKDeskLockSpike`。辅助进程只在测试身份为 LocalSystem、会话已锁定且输入桌面名为 Winlogon 时探测。
+需要 Windows 10 或 11 x64、实体或 VM 的本地控制台、能手动锁定和解锁的账户，以及管理员权限。请用本机控制台操作。验证程序使用单独的按需启动服务 `GoDeskLockSpike`，把测试 exe、日志及截图放在受保护的 `%ProgramFiles%\GoDeskLockSpike`。辅助进程只在测试身份为 LocalSystem、会话已锁定且输入桌面名为 Winlogon 时探测。
 
 ## 1. 校验文件与安装（约 1–2 分钟）
 
-在 Windows 打开 PowerShell，切换到放置 `kkdesk-lockspike.exe` 的目录，查看 SHA-256 并与随包的 `SHA256SUMS` 比对。
+在 Windows 打开 PowerShell，切换到放置 `godesk-lockspike.exe` 的目录，查看 SHA-256 并与随包的 `SHA256SUMS` 比对。
 
 ```powershell
-Get-FileHash .\kkdesk-lockspike.exe -Algorithm SHA256
+Get-FileHash .\godesk-lockspike.exe -Algorithm SHA256
 ```
 
 以管理员身份打开 PowerShell，仍在同一目录运行：
 
 ```powershell
-.\kkdesk-lockspike.exe -spike-service-install
+.\godesk-lockspike.exe -spike-service-install
 ```
 
 打开管理员 PowerShell 时可能出现 UAC 确认或管理员密码提示，请直接在系统提示中处理。程序没有发布签名。安装命令会启动一次性验证流程，等待两分钟内出现锁屏。
@@ -27,9 +27,9 @@ Get-FileHash .\kkdesk-lockspike.exe -Algorithm SHA256
 在管理员 PowerShell 中运行：
 
 ```powershell
-$probe = Join-Path $env:ProgramFiles KKDeskLockSpike
+$probe = Join-Path $env:ProgramFiles GoDeskLockSpike
 Get-ChildItem $probe
-$report = Join-Path $env:TEMP ('KKDeskLockSpike-' + (Get-Date -Format yyyyMMdd-HHmmss))
+$report = Join-Path $env:TEMP ('GoDeskLockSpike-' + (Get-Date -Format yyyyMMdd-HHmmss))
 New-Item -ItemType Directory -Path $report | Out-Null
 Get-ChildItem $probe -File | Where-Object { $_.Extension -in '.log','.png' } |
   Copy-Item -Destination $report
@@ -43,9 +43,9 @@ Write-Output $report
 收集结果后，在原始 exe 所在目录执行：
 
 ```powershell
-.\kkdesk-lockspike.exe -spike-service-uninstall
-sc.exe query KKDeskLockSpike
-Test-Path (Join-Path $env:ProgramFiles KKDeskLockSpike)
+.\godesk-lockspike.exe -spike-service-uninstall
+sc.exe query GoDeskLockSpike
+Test-Path (Join-Path $env:ProgramFiles GoDeskLockSpike)
 ```
 
 预期服务不存在，且 `Test-Path` 返回 `False`。如需复测，先完成这一步再重新安装。结果发送完毕后可删除临时结果目录和测试 exe。

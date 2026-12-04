@@ -215,12 +215,12 @@ class MobileSettings extends ChangeNotifier {
   final SharedPreferences? _prefs;
   final _temporary = <String, String>{};
 
-  String? _read(String key) => _temporary[key] ?? _prefs?.getString(key);
+  String? _read(String key) => _temporary[key] ?? _prefs?.getString('godesk.$key');
 
   Future<void> _write(String key, String value) async {
     _temporary[key] = value;
     notifyListeners();
-    await _prefs?.setString(key, value);
+    await _prefs?.setString('godesk.$key', value);
   }
 
   ThemeMode get theme =>
@@ -282,7 +282,7 @@ class MobileServices {
 
 class DemoDeviceRepository extends ChangeNotifier implements DeviceRepository {
   DemoDeviceRepository(this._prefs) {
-    final saved = _prefs?.getString('demo.devices');
+    final saved = _prefs?.getString('godesk.demo.devices');
     if (saved == null) return;
     try {
       _computers
@@ -341,7 +341,7 @@ class DemoDeviceRepository extends ChangeNotifier implements DeviceRepository {
 
   Future<void> _save() async {
     notifyListeners();
-    await _prefs?.setString('demo.devices', jsonEncode(_computers));
+    await _prefs?.setString('godesk.demo.devices', jsonEncode(_computers));
   }
 
   @override
@@ -385,7 +385,7 @@ class DemoPairingService implements PairingService {
             (params['id']?.isEmpty ?? true) ||
             (params['c']?.isEmpty ?? true) ||
             (params['fp']?.isEmpty ?? true))) {
-      throw const FormatException('请扫描 kkdesk 的配对二维码，或输入 8 位配对码。');
+      throw const FormatException('请扫描 GoDesk 的配对二维码，或输入 8 位配对码。');
     }
     final code = params['c'] ?? raw;
     final result = switch (code) {

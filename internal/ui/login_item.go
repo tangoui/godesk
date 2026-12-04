@@ -16,12 +16,12 @@ type loginItemSetting struct {
 	err    error
 }
 
-var kkdeskLoginItem = autostart.Options{ID: "com.kkdesk.desktop", Name: "kkdesk"}
+var goDeskLoginItem = autostart.Options{ID: "com.godesk.desktop", Name: "GoDesk"}
 
 func (m *Main) loginItemSettings(c *ui.Context, f *ui.FormW) {
 	state := &m.set.loginItem
 	if !state.loaded {
-		state.on, state.err = autostart.IsEnabled(kkdeskLoginItem)
+		state.on, state.err = autostart.IsEnabled(goDeskLoginItem)
 		state.loaded = true
 	}
 	exe, exeErr := os.Executable()
@@ -39,11 +39,11 @@ func (m *Main) loginItemSettings(c *ui.Context, f *ui.FormW) {
 	case state.err != nil:
 		item.Error("无法读取登录项：" + state.err.Error())
 	case exeErr != nil:
-		item.Error("无法定位 kkdesk 程序。")
+		item.Error("无法定位 GoDesk 程序。")
 	case dev:
 		item.Help("请从固定位置启动安装版，再开启此项。")
 	default:
-		item.Help("登录当前系统账户后自动打开 kkdesk。")
+		item.Help("登录当前系统账户后自动打开 GoDesk。")
 	}
 	item.Body(func() {
 		controlRow(c, func() {
@@ -62,13 +62,13 @@ func setLoginItem(c *ui.Context, state *loginItemSetting, on bool) {
 	if on {
 		action = autostart.Enable
 	}
-	if err := action(kkdeskLoginItem); err != nil {
+	if err := action(goDeskLoginItem); err != nil {
 		ui.Message(c, "error", "无法更改登录项："+err.Error())
 		return
 	}
-	state.on, state.err = autostart.IsEnabled(kkdeskLoginItem)
+	state.on, state.err = autostart.IsEnabled(goDeskLoginItem)
 	if state.err == nil && state.on != on {
-		ui.Message(c, "warning", "请在系统的启动应用设置中启用 kkdesk。")
+		ui.Message(c, "warning", "请在系统的启动应用设置中启用 GoDesk。")
 	}
 	c.Invalidate()
 }

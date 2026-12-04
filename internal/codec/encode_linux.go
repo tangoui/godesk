@@ -79,7 +79,7 @@ func newLinuxEncoder(ctx context.Context, w, h, fps, bps int, out EncodeOutput) 
 	if err == nil {
 		return enc, nil
 	}
-	log.Printf("kkdesk codec: system encoder unavailable: %v", err)
+	log.Printf("godesk codec: system encoder unavailable: %v", err)
 	return newCiscoEncoder(ctx, w, h, fps, bps, out)
 }
 
@@ -92,7 +92,7 @@ func newGStreamerEncoder(w, h, fps, bps int, out EncodeOutput) (Encoder, error) 
 	enc, err := chooseElement(encoderElements[:], a.HasCodec, func(name string) (*gstEncoder, error) {
 		c, err := newGSTCodec(a, encoderPipeline(name, w, h, fps, bps))
 		if err != nil {
-			log.Printf("kkdesk codec: %s: %v", name, err)
+			log.Printf("godesk codec: %s: %v", name, err)
 			return nil, err
 		}
 		e := &gstEncoder{gstCodec: c, name: name, element: a.Element(c.pipe, "encoder"), w: w, h: h, fps: fps, out: out, force: true}
@@ -116,7 +116,7 @@ func newGStreamerEncoder(w, h, fps, bps int, out EncodeOutput) (Encoder, error) 
 			}
 			if err != nil {
 				e.Close()
-				log.Printf("kkdesk codec: %s: %v", name, err)
+				log.Printf("godesk codec: %s: %v", name, err)
 				return nil, err
 			}
 		}

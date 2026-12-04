@@ -6,13 +6,13 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_driver/driver_extension.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:kkdesk_mobile/files/file_transfer_service.dart';
-import 'package:kkdesk_mobile/lan_session.dart';
+import 'package:godesk_mobile/files/file_transfer_service.dart';
+import 'package:godesk_mobile/lan_session.dart';
 
-const _address = String.fromEnvironment('KKDESK_FILE_TEST_ADDRESS');
-const _password = String.fromEnvironment('KKDESK_FILE_TEST_PASSWORD');
-const _root = String.fromEnvironment('KKDESK_FILE_TEST_ROOT');
-const _pickPhoto = bool.fromEnvironment('KKDESK_FILE_TEST_PICK_PHOTO');
+const _address = String.fromEnvironment('GODESK_FILE_TEST_ADDRESS');
+const _password = String.fromEnvironment('GODESK_FILE_TEST_PASSWORD');
+const _root = String.fromEnvironment('GODESK_FILE_TEST_ROOT');
+const _pickPhoto = bool.fromEnvironment('GODESK_FILE_TEST_PICK_PHOTO');
 
 void main() {
   final status = ValueNotifier('正在连接电脑…');
@@ -42,7 +42,7 @@ void main() {
 }
 
 Future<Map<String, Object>> _verify(ValueNotifier<String> status) async {
-  final local = await Directory.systemTemp.createTemp('kkdesk-files-smoke');
+  final local = await Directory.systemTemp.createTemp('godesk-files-smoke');
   final session = LanSession(
     onStream: (_) => throw StateError('Files-only mode received a video track'),
     onEnded: (reason) => debugPrint(reason),

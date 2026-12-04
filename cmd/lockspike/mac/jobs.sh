@@ -3,19 +3,19 @@ set -euo pipefail
 umask 077
 base=$(cd "$(dirname "$0")" && pwd)
 source "$base/plist.sh"
-app="$base/KKDeskLockSpike.app"
+app="$base/GoDeskLockSpike.app"
 binary=Contents/MacOS/lockspike
 uid=$(id -u)
-rootdir='/Library/Application Support/com.kkdesk.lockspike'
+rootdir='/Library/Application Support/com.godesk.lockspike'
 action=${1:-}
 mode=${2:-}
-label="com.kkdesk.lockspike.legacy.$mode"
+label="com.godesk.lockspike.legacy.$mode"
 session=''
 case "$mode" in
     user) ;;
     aqua)
         domain="gui/$uid"
-        jobdir="$HOME/Library/Application Support/com.kkdesk.lockspike"
+        jobdir="$HOME/Library/Application Support/com.godesk.lockspike"
         plist="$jobdir/$label.plist"
         session=Aqua
         ;;
@@ -54,8 +54,8 @@ if [[ $action == uninstall ]]; then
                 sudo /bin/launchctl unload -S LoginWindow "$plist" || true
             fi
             sudo /bin/rm -f "$plist"
-            if [[ ! -e "/Library/LaunchDaemons/com.kkdesk.lockspike.legacy.daemon.plist" &&
-                  ! -e "/Library/LaunchAgents/com.kkdesk.lockspike.legacy.loginwindow.plist" ]]; then
+            if [[ ! -e "/Library/LaunchDaemons/com.godesk.lockspike.legacy.daemon.plist" &&
+                  ! -e "/Library/LaunchAgents/com.godesk.lockspike.legacy.loginwindow.plist" ]]; then
                 sudo /bin/rm -rf "$rootdir"
             fi
             ;;
@@ -92,13 +92,13 @@ fi
 sudo -v
 [[ ! -e "$plist" ]] || { printf '请先卸载上次的系统作业。\n' >&2; exit 1; }
 sudo /bin/mkdir -m 0700 "$rootdir"
-sudo /usr/bin/ditto --noacl "$app" "$rootdir/KKDeskLockSpike.app"
+sudo /usr/bin/ditto --noacl "$app" "$rootdir/GoDeskLockSpike.app"
 sudo /usr/sbin/chown -R root:wheel "$rootdir"
 sudo /bin/chmod -R go-w "$rootdir"
-sudo /usr/bin/codesign --verify --strict "$rootdir/KKDeskLockSpike.app"
+sudo /usr/bin/codesign --verify --strict "$rootdir/GoDeskLockSpike.app"
 sudo /bin/mkdir -m 0700 "$rootdir/result"
 expires=$(($(date +%s) + 60))
-make_job_plist "$staged" "$label" Program "$rootdir/KKDeskLockSpike.app/$binary" "$session" "$rootdir/result/probe.log" \
+make_job_plist "$staged" "$label" Program "$rootdir/GoDeskLockSpike.app/$binary" "$session" "$rootdir/result/probe.log" \
     lockspike --watch "$mode" "$tap" "$rootdir/result" "$expires"
 sudo /usr/bin/install -o root -g wheel -m 0644 "$staged" "$plist"
 if [[ $mode == daemon ]]; then

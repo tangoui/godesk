@@ -1,8 +1,8 @@
 // Media Foundation H.264 decoder (CLSID_MSH264DecoderMFT, D3D11 hardware
 // decoding when available, software otherwise). Plain C declarations shared
 // by decode_windows.go (cgo) and decode_windows.cpp.
-#ifndef KKDESK_DECODE_WINDOWS_H
-#define KKDESK_DECODE_WINDOWS_H
+#ifndef GODESK_DECODE_WINDOWS_H
+#define GODESK_DECODE_WINDOWS_H
 
 #include <stdint.h>
 

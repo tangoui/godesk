@@ -3,10 +3,10 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kkdesk_mobile/files/file_transfer_service.dart';
-import 'package:kkdesk_mobile/ui/files/file_browser.dart';
-import 'package:kkdesk_mobile/ui/files/transfer_center.dart';
-import 'package:kkdesk_mobile/ui/files/transfer_rows.dart';
+import 'package:godesk_mobile/files/file_transfer_service.dart';
+import 'package:godesk_mobile/ui/files/file_browser.dart';
+import 'package:godesk_mobile/ui/files/transfer_center.dart';
+import 'package:godesk_mobile/ui/files/transfer_rows.dart';
 
 void main() {
   test('file transfer errors are translated without wire details', () {
@@ -23,7 +23,7 @@ void main() {
     'browser navigates and starts download for multiple selected entries',
     (tester) async {
       final directory = Directory.systemTemp.createTempSync(
-        'kkdesk-test-download',
+        'godesk-test-download',
       );
       addTearDown(() => directory.deleteSync(recursive: true));
       final service = _Files();

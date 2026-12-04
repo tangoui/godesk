@@ -22,7 +22,7 @@ func main() {
 	var unref func(uintptr)
 	var focused bool
 	var previous geom.Rect
-	probe.Window("kkdesk PassInput", uihost.NativeHostOptions{
+	probe.Window("godesk PassInput", uihost.NativeHostOptions{
 		PassInput: *pass,
 		Create: func() (uintptr, error) {
 			gtk := probe.Open("libgtk-3.so.0")

@@ -18,9 +18,9 @@ func lockScreenReason(state session.LockScreenState) string {
 	case session.LockScreenPlatformUnsupported:
 		return "对方系统暂不支持锁屏远程操作"
 	case session.LockScreenSignatureRequired:
-		return "锁屏远控不可用（需要正式签名的 kkdesk）"
+		return "锁屏远控不可用（需要正式签名的 GoDesk）"
 	case session.LockScreenWrongInstallLocation:
-		return "对方的 kkdesk 未从安装位置运行，请在对方电脑上从安装位置启动 kkdesk"
+		return "对方的 GoDesk 未从安装位置运行，请在对方电脑上从安装位置启动 GoDesk"
 	case session.LockScreenServiceUnavailable:
 		return "对方锁屏远控服务未运行或无法连接助手"
 	case session.LockScreenComponentNeedsUpdate:

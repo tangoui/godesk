@@ -80,7 +80,7 @@ func (h *Host) startWebLANLocked() {
 	h.webLAN = webLANState{server: server, cancel: cancel, addr: ln.Addr().(*net.TCPAddr)}
 	h.wg.Go(func() {
 		if err := server.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
-			log.Printf("kkdesk LAN web: %v", err)
+			log.Printf("godesk LAN web: %v", err)
 		}
 	})
 }

@@ -1,6 +1,6 @@
 package main
 
-// Command-line flags. Without flags kkdesk opens its main window (tan dev).
+// Command-line flags. Without flags godesk opens its main window (tan dev).
 
 import (
 	"flag"
@@ -38,7 +38,7 @@ type options struct {
 
 func parseFlags(args []string) (options, *flag.FlagSet, error) {
 	var o options
-	fs := flag.NewFlagSet("kkdesk", flag.ContinueOnError)
+	fs := flag.NewFlagSet("godesk", flag.ContinueOnError)
 	fs.Bool(strings.TrimPrefix(autostart.LoginArg, "--"), false, "open from the system login item")
 	fs.BoolVar(&o.host, "host", false, "run as host: share this screen and accept connections")
 	fs.StringVar(&o.connect, "connect", "", "run as viewer: connect to the host at `addr`")
@@ -56,7 +56,7 @@ func parseFlags(args []string) (options, *flag.FlagSet, error) {
 	fs.StringVar(&o.listen, "listen", "", "host: listen on `addr` (default: the port of 设置, 21118)")
 	fs.StringVar(&o.appLog, "applog", defaultAppLog(), "write a human-readable diagnostic log to `file` (\"\" = none)")
 	fs.Usage = func() {
-		fmt.Fprintf(fs.Output(), "Usage:\n  kkdesk -selftest\n  kkdesk -host [-autoaccept] [-fps N] [-bitrate Mbps] [-log file]\n  kkdesk -connect addr -password pw [-view-only | -files] [-log file]\n\nFlags override the settings in the configuration file (%s in the\nuser configuration directory; the environment variable %s sets\nanother directory).\n\nFlags:\n", config.FileName, config.EnvDir)
+		fmt.Fprintf(fs.Output(), "Usage:\n  godesk -selftest\n  godesk -host [-autoaccept] [-fps N] [-bitrate Mbps] [-log file]\n  godesk -connect addr -password pw [-view-only | -files] [-log file]\n\nFlags override the settings in the configuration file (%s in the\nuser configuration directory; the environment variable %s sets\nanother directory).\n\nFlags:\n", config.FileName, config.EnvDir)
 		fs.PrintDefaults()
 	}
 	if err := fs.Parse(args); err != nil {
@@ -80,7 +80,7 @@ func parseFlags(args []string) (options, *flag.FlagSet, error) {
 func defaultAppLog() string {
 	if runtime.GOOS == "windows" || runtime.GOOS == "darwin" {
 		if dir, err := config.Dir(); err == nil {
-			return filepath.Join(dir, "kkdesk.log")
+			return filepath.Join(dir, "godesk.log")
 		}
 	}
 	return ""

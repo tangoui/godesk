@@ -1,6 +1,6 @@
 // VideoToolbox helpers for package codec (darwin, cgo).
-#ifndef KKDESK_CODEC_VT_H
-#define KKDESK_CODEC_VT_H
+#ifndef GODESK_CODEC_VT_H
+#define GODESK_CODEC_VT_H
 
 #include <stdint.h>
 #include <stddef.h>

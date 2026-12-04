@@ -1,10 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kkdesk_mobile/pairing/biometric_key.dart';
+import 'package:godesk_mobile/pairing/biometric_key.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('kkdesk/biometric-key');
+  const channel = MethodChannel('godesk/biometric-key');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   const key = BiometricKey();

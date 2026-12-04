@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:flutter_driver/flutter_driver.dart';
 
 Future<void> main() async {
-  final device = Platform.environment['KKDESK_SHOT_DEVICE']!;
-  final platform = Platform.environment['KKDESK_SHOT_PLATFORM']!;
+  final device = Platform.environment['GODESK_SHOT_DEVICE']!;
+  final platform = Platform.environment['GODESK_SHOT_PLATFORM']!;
   final ios = platform == 'ios';
   final driver = await FlutterDriver.connect();
   const timeout = Duration(seconds: 15);

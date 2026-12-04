@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_driver/flutter_driver.dart';
 
 Future<void> main() async {
-  final device = Platform.environment['KKDESK_SHOT_DEVICE']!;
+  final device = Platform.environment['GODESK_SHOT_DEVICE']!;
   final driver = await FlutterDriver.connect();
   final output = Directory('../docs/mobile-ui-shots/brand/system-icons')
     ..createSync(recursive: true);

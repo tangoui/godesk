@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kkdesk_mobile/main.dart';
-import 'package:kkdesk_mobile/mobile_services.dart';
-import 'package:kkdesk_mobile/touch_controller.dart';
+import 'package:godesk_mobile/main.dart';
+import 'package:godesk_mobile/mobile_services.dart';
+import 'package:godesk_mobile/touch_controller.dart';
 
 class _EndedSession extends ChangeNotifier implements RemoteSession {
   @override
@@ -70,7 +70,7 @@ void main() {
     );
     await tester.binding.setSurfaceSize(const Size(844, 390));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(KkdeskApp(services: services));
+    await tester.pumpWidget(GoDeskApp(services: services));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('connect-mac')));
     await tester.pumpAndSettle();

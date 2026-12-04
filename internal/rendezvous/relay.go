@@ -54,7 +54,7 @@ func StartRelay(cfg RelayConfig) (*Relay, error) {
 		}
 		return publicPeer(peer)
 	}
-	const realm = "kkdesk"
+	const realm = "godesk"
 	var mu sync.Mutex
 	allocations := make(map[string]int)
 	settings := turn.ServerConfig{

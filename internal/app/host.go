@@ -1,4 +1,4 @@
-// Package app wires the kkdesk pipelines: the host shares this screen
+// Package app wires the godesk pipelines: the host shares this screen
 // (capture → encode → session, session input → inject) and the viewer shows
 // a remote one (session → decode → display, UI input → session). It holds no
 // UI; package ui renders the state these types expose.
@@ -311,7 +311,7 @@ func (h *Host) scheduleLocked() {
 		}
 		h.mu.Unlock()
 		if due {
-			log.Printf("kkdesk host: temporary password rotated (%s)", h.cfg.Rotate)
+			log.Printf("godesk host: temporary password rotated (%s)", h.cfg.Rotate)
 			h.notify()
 		}
 	})
@@ -399,9 +399,9 @@ func (h *Host) SetFileAccess(on bool) {
 	srv := h.fsrv
 	h.mu.Unlock()
 	if on {
-		log.Printf("kkdesk host: file access on")
+		log.Printf("godesk host: file access on")
 	} else {
-		log.Printf("kkdesk host: file access off")
+		log.Printf("godesk host: file access off")
 	}
 	if srv != nil {
 		srv.CheckAllowed()
@@ -419,7 +419,7 @@ func (h *Host) SetClipboardAccess(on bool) {
 	if h.clipAccess.Swap(on) == on {
 		return
 	}
-	log.Printf("kkdesk host: clipboard access %v", on)
+	log.Printf("godesk host: clipboard access %v", on)
 	h.notify()
 }
 
@@ -440,7 +440,7 @@ func (h *Host) syncClipboard(p *session.Peer) (stop func()) {
 		Done:    p.Done(),
 		Allowed: h.clipAccess.Load,
 		MaxLen:  session.MaxClipboard,
-		Logf:    func(format string, args ...any) { log.Printf("kkdesk host: "+format, args...) },
+		Logf:    func(format string, args ...any) { log.Printf("godesk host: "+format, args...) },
 	})
 	if web {
 		p.OnWebClipboard(func(id uint32, text string) {
@@ -498,17 +498,17 @@ func ExcludeAppName() string {
 	if exe, err := os.Executable(); err == nil {
 		return filepath.Base(exe)
 	}
-	return "kkdesk"
+	return "GoDesk"
 }
 
-// excludeSelfWindows reports whether capture should hide kkdesk's own
+// excludeSelfWindows reports whether capture should hide godesk's own
 // windows. A ScreenCaptureKit filter that excludes applications makes
 // WindowServer composite a second, filtered image of the display every
 // frame: measured on a 4K/60 Hz M4 it dropped the whole screen (source app
 // and capture) from 60 to ~50 fps and delayed encoder output by ~9 ms. So
 // it is only used where it is needed: when the controller runs on this
 // machine (the viewer window would otherwise mirror itself). env
-// (KKDESK_EXCLUDE_SELF) "0" or "1" forces it off or on.
+// (GODESK_EXCLUDE_SELF) "0" or "1" forces it off or on.
 func excludeSelfWindows(remote string, local []string, env string) bool {
 	switch env {
 	case "0":
@@ -908,7 +908,7 @@ func (h *Host) acceptLoop(ctx context.Context, ln *session.Host) {
 			if ctx.Err() != nil || errors.Is(err, net.ErrClosed) {
 				return
 			}
-			log.Printf("kkdesk host: accept: %v", err)
+			log.Printf("godesk host: accept: %v", err)
 			continue
 		}
 		ip := c.RemoteAddr().String()
@@ -925,7 +925,7 @@ func (h *Host) acceptLoop(ctx context.Context, ln *session.Host) {
 			release()
 			if err != nil {
 				if ctx.Err() == nil && !errors.Is(err, session.ErrBadPassword) && !errors.Is(err, session.ErrProbe) && !errors.As(err, new(*session.PasswordLockedError)) {
-					log.Printf("kkdesk host: accept: %v", err)
+					log.Printf("godesk host: accept: %v", err)
 				}
 				return
 			}
@@ -984,7 +984,7 @@ func (h *Host) handle(p *session.Peer, listenCtx context.Context, remote bool, p
 		// while the connection was being set up: the old one stops working
 		// at once (a session the user accepts goes on).
 		h.mu.Unlock()
-		log.Printf("kkdesk host: refused %s: its password changed during setup", p.RemoteAddr())
+		log.Printf("godesk host: refused %s: its password changed during setup", p.RemoteAddr())
 		p.CloseWithReason("密码已更换，请用新密码重新连接")
 		return
 	}
@@ -1028,7 +1028,7 @@ func (h *Host) handle(p *session.Peer, listenCtx context.Context, remote bool, p
 	h.mobile.biometricEnrollment = false
 	if accepted.Load() && h.cfg.Rotate == config.RotateAfterSession {
 		h.newPasswordLocked() // 每次连接后更换
-		log.Printf("kkdesk host: temporary password rotated after the session")
+		log.Printf("godesk host: temporary password rotated after the session")
 	}
 	if h.ln != nil || h.remote.online {
 		h.phase = HostListening
@@ -1066,7 +1066,7 @@ func (h *Host) waitForSession(p *session.Peer, finished <-chan struct{}) (stalle
 	for {
 		n := runtime.Stack(stacks, true)
 		if n < len(stacks) {
-			log.Printf("kkdesk host: session %s teardown stalled for %s\n%s", p.RemoteAddr(), h.cfg.teardownTimeout, stacks[:n])
+			log.Printf("godesk host: session %s teardown stalled for %s\n%s", p.RemoteAddr(), h.cfg.teardownTimeout, stacks[:n])
 			return true
 		}
 		stacks = make([]byte, 2*len(stacks))
@@ -1133,7 +1133,7 @@ func (h *Host) runSession(p *session.Peer, listenCtx, forceCtx context.Context, 
 	h.admitAfterGrace()
 	if key := p.ViewerKey(); key != "" && h.cfg.Viewers != nil {
 		if err := h.cfg.Viewers.TrustViewer(key); err != nil {
-			log.Printf("kkdesk host: remember controller: %v", err)
+			log.Printf("godesk host: remember controller: %v", err)
 		}
 	}
 	h.serveFiles(p)
@@ -1156,7 +1156,7 @@ func (h *Host) runSession(p *session.Peer, listenCtx, forceCtx context.Context, 
 	}
 	if p.Mode() == session.ModeFiles {
 		p.OnPrivacy(func(session.PrivacyMessage) {})
-		log.Printf("kkdesk host: %s connected to transfer files", p.RemoteAddr())
+		log.Printf("godesk host: %s connected to transfer files", p.RemoteAddr())
 		<-p.Done()
 	} else {
 		var err error
@@ -1171,7 +1171,7 @@ func (h *Host) runSession(p *session.Peer, listenCtx, forceCtx context.Context, 
 		}
 		if err != nil {
 			h.setPeerErr(p, err.Error())
-			log.Printf("kkdesk host: %v", err)
+			log.Printf("godesk host: %v", err)
 			p.CloseWithReason("被控端出错：" + err.Error())
 			return
 		}
@@ -1193,7 +1193,7 @@ func (h *Host) serveFiles(p *session.Peer) {
 		return
 	}
 	srv := files.NewServer(ch, h.fileAccess.Load)
-	srv.SetLogf(func(format string, args ...any) { log.Printf("kkdesk host: "+format, args...) })
+	srv.SetLogf(func(format string, args ...any) { log.Printf("godesk host: "+format, args...) })
 	h.mu.Lock()
 	if h.peer == p {
 		h.fsrv = srv
@@ -1351,7 +1351,7 @@ func (h *Host) stream(p *session.Peer, forceCtx context.Context, vs *videoSender
 		case <-cursorTick.C:
 			sampleCursor()
 		case <-tk.C:
-			log.Printf("kkdesk host: %s", statsSummary(rec.Last(), desktop.stats()))
+			log.Printf("godesk host: %s", statsSummary(rec.Last(), desktop.stats()))
 		}
 	}
 }
@@ -1381,7 +1381,7 @@ func (h *Host) wireInput(p *session.Peer, lockInput func(input.Event) bool) (ref
 		refresh()
 	}
 	if help != "" {
-		log.Printf("kkdesk host: %s 远程输入将被忽略。", help)
+		log.Printf("godesk host: %s 远程输入将被忽略。", help)
 	}
 	var inj *inject.Injector
 	// On macOS the injector can be prepared before the user grants permission.
@@ -1389,12 +1389,12 @@ func (h *Host) wireInput(p *session.Peer, lockInput func(input.Event) bool) (ref
 		if in, err := inject.New(); err == nil {
 			inj = in
 			b := in.Bounds()
-			log.Printf("kkdesk host: inject: primary display %.0fx%.0f at (%.0f,%.0f)", b.W, b.H, b.X, b.Y)
+			log.Printf("godesk host: inject: primary display %.0fx%.0f at (%.0f,%.0f)", b.W, b.H, b.X, b.Y)
 		} else {
-			log.Printf("kkdesk host: inject: %v", err)
+			log.Printf("godesk host: inject: %v", err)
 		}
 		if lim := InjectLimits(); lim != "" {
-			injectLimitsOnce.Do(func() { log.Printf("kkdesk host: %s", lim) })
+			injectLimitsOnce.Do(func() { log.Printf("godesk host: %s", lim) })
 		}
 	}
 	var n atomic.Int64
@@ -1415,13 +1415,13 @@ func (h *Host) wireInput(p *session.Peer, lockInput func(input.Event) bool) (ref
 		}
 		if err := inj.Apply(e); err != nil {
 			if !errLogged.Swap(true) {
-				log.Printf("kkdesk host: inject: %v", err)
+				log.Printf("godesk host: inject: %v", err)
 			}
 			return
 		}
 		held.Track(e)
 		if n.Add(1) == 1 {
-			log.Printf("kkdesk host: injected first remote input event (kind %d)", e.Kind)
+			log.Printf("godesk host: injected first remote input event (kind %d)", e.Kind)
 		}
 	})
 	clearKeys := func() {
@@ -1433,7 +1433,7 @@ func (h *Host) wireInput(p *session.Peer, lockInput func(input.Event) bool) (ref
 			_ = inj.Apply(e)
 		}
 		if len(ups) > 0 {
-			log.Printf("kkdesk host: released %d keys/buttons left down by the controller", len(ups))
+			log.Printf("godesk host: released %d keys/buttons left down by the controller", len(ups))
 		}
 	}
 	releaseKeys = func() {
@@ -1508,7 +1508,7 @@ func (v *videoSender) frame(f capture.Frame) {
 			if errors.Is(err, context.Canceled) {
 				return
 			}
-			log.Printf("kkdesk host: encoder: %v", err)
+			log.Printf("godesk host: encoder: %v", err)
 			v.failed = true
 			reason := "被控端无法创建编码器"
 			if runtime.GOOS == "linux" {
@@ -1519,7 +1519,7 @@ func (v *videoSender) frame(f capture.Frame) {
 			return
 		}
 		v.enc, v.encW, v.encH = enc, f.Width, f.Height
-		log.Printf("kkdesk host: encoder %dx%d %d fps %d bps: %s", f.Width, f.Height, v.fps, v.bps, EncoderInfo(enc))
+		log.Printf("godesk host: encoder %dx%d %d fps %d bps: %s", f.Width, f.Height, v.fps, v.bps, EncoderInfo(enc))
 		v.forceKey.Store(true)
 	}
 	if !f.DisplayAt.IsZero() {
@@ -1532,7 +1532,7 @@ func (v *videoSender) frame(f capture.Frame) {
 		v.dispMu.Unlock()
 	}
 	if err := v.enc.Encode(codec.Frame{Pixels: f.Pixels, BGRA: f.BGRA, CaptureAt: f.CaptureAt}, v.forceKey.Swap(false)); err != nil {
-		log.Printf("kkdesk host: encode: %v", err)
+		log.Printf("godesk host: encode: %v", err)
 	}
 }
 
@@ -1603,5 +1603,5 @@ func (v *videoSender) setQuality(q session.Quality) {
 	if capt != nil {
 		capt.SetFPS(fps) // outside mu: it waits for ScreenCaptureKit
 	}
-	log.Printf("kkdesk host: quality %d bps, %d fps", bps, fps)
+	log.Printf("godesk host: quality %d bps, %d fps", bps, fps)
 }

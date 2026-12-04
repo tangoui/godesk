@@ -8,7 +8,7 @@ final class MediaUploadPicker: NSObject, PHPickerViewControllerDelegate,
   private var pending: FlutterResult?
 
   func register(with messenger: FlutterBinaryMessenger) {
-    let channel = FlutterMethodChannel(name: "kkdesk/media_upload", binaryMessenger: messenger)
+    let channel = FlutterMethodChannel(name: "godesk/media_upload", binaryMessenger: messenger)
     channel.setMethodCallHandler { [weak self] call, result in
       guard call.method == "pick" else {
         result(FlutterMethodNotImplemented)

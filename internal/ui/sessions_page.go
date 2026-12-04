@@ -129,7 +129,7 @@ func (m *Main) sessionActions(c *ui.Context, s app.SessionInfo) {
 		if ui.Button(c, "文件传输").Small().Clicked() {
 			a.Post(func() {
 				if err := OpenFiles(a, v, false, nil); err != nil {
-					log.Printf("kkdesk: file window: %v", err)
+					log.Printf("godesk: file window: %v", err)
 				}
 			})
 		}

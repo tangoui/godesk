@@ -248,7 +248,7 @@ func sameImage(a, b string) (bool, error) {
 }
 
 func managementLock() (func(), error) {
-	name, _ := windows.UTF16PtrFromString(`Global\KKDeskLockScreenManagement`)
+	name, _ := windows.UTF16PtrFromString(`Global\GoDeskLockScreenManagement`)
 	sd, err := windows.SecurityDescriptorFromString("O:BAD:P(A;;GA;;;SY)(A;;GA;;;BA)")
 	if err != nil {
 		return nil, err
@@ -334,7 +334,7 @@ func installWindows(control *mgr.Mgr, service **mgr.Service, source, path string
 	movedOld, movedNew := false, false
 	ops := installActions{
 		stage: func() error {
-			f, err := os.CreateTemp(filepath.Dir(path), "kkdesk.new-*")
+			f, err := os.CreateTemp(filepath.Dir(path), "godesk.new-*")
 			if err != nil {
 				return err
 			}
@@ -387,8 +387,8 @@ func installWindows(control *mgr.Mgr, service **mgr.Service, source, path string
 			var err error
 			job, err = control.CreateService(serviceName, path, mgr.Config{
 				StartType:   mgr.StartAutomatic,
-				DisplayName: "kkdesk Lock Screen",
-				Description: "Supports active kkdesk remote sessions on the locked local console",
+				DisplayName: "GoDesk Lock Screen",
+				Description: "Supports active GoDesk remote sessions on the locked local console",
 			}, "-lockscreen-service")
 			*service = job
 			return err
@@ -462,7 +462,7 @@ func removeWindows(dir string, service *mgr.Service) error {
 		stop:          func() error { return stopWindowsService(service) },
 		removeService: serviceDelete(service),
 		removeFiles: func() error {
-			for _, name := range []string{"kkdesk.exe", "kkdesk.exe.previous", "lockscreen-service.log"} {
+			for _, name := range []string{"GoDesk.exe", "GoDesk.exe.previous", "lockscreen-service.log"} {
 				if err := removeInstalledImage(filepath.Join(dir, name)); err != nil {
 					return err
 				}
@@ -497,7 +497,7 @@ func removeInstalledImage(path string) error {
 	if errors.Is(err, windows.ERROR_ACCESS_DENIED) || errors.Is(err, windows.ERROR_SHARING_VIOLATION) {
 		var id [16]byte
 		rand.Read(id[:])
-		retired := filepath.Join(filepath.Dir(path), "kkdesk.retired-"+hex.EncodeToString(id[:]))
+		retired := filepath.Join(filepath.Dir(path), "godesk.retired-"+hex.EncodeToString(id[:]))
 		if renameErr := os.Rename(path, retired); renameErr != nil {
 			return errors.Join(err, renameErr)
 		}

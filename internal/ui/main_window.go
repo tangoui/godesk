@@ -1,4 +1,4 @@
-// Package appui is kkdesk's interface (directory internal/ui): the main
+// Package appui is godesk's interface (directory internal/ui): the main
 // window (sidebar navigation; the 连接 page with this machine's address
 // and password, the form to control another machine and the recent
 // connections; 我的设备, 远程会话, 文件传输 and 设置; the
@@ -133,7 +133,7 @@ func OpenMain(o MainOptions) (*Main, error) {
 	}
 	setThemeSetting(st.Theme)
 	r, s, err := uihost.Open(o.App, uihost.Options{Theme: themeMode(), Surface: tango.SurfaceOptions{
-		Title:     "kkdesk",
+		Title:     "GoDesk",
 		Width:     1080,
 		Height:    720,
 		MinWidth:  720,
@@ -284,7 +284,7 @@ func (m *Main) sidebar(c *ui.Context, hs app.HostState) {
 					ui.Icon(c, icon.Monitor).Size(14).Color(th.TextOnPrimary)
 				}, layout.Size(24, 24), layout.Center()).Bg(th.Primary.Base).Radius(6)
 			}
-			ui.Text(c, "kkdesk").Strong().NoWrap()
+			ui.Text(c, "GoDesk").Strong().NoWrap()
 		}, layout.Gap(8), layout.Middle(), layout.PadVH(4, 16))
 		ui.Menu(c, navItems, &m.nav).Show()
 		ui.Spacer(c)
@@ -382,7 +382,7 @@ func (m *Main) connect(addr, pw, mode string) {
 				open = func(a *tango.App, v *app.Viewer, onEnd func(string)) error { return OpenFiles(a, v, true, onEnd) }
 			}
 			if err := open(m.o.App, v, onEnd); err != nil {
-				log.Printf("kkdesk: session window: %v", err)
+				log.Printf("godesk: session window: %v", err)
 				v.Close()
 			}
 			m.Invalidate()

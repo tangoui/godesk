@@ -135,7 +135,7 @@ func (s *linuxCapture) run() {
 		now := time.Now()
 		if !now.Before(nextGeometry) {
 			if _, err := s.refresh(); err != nil && !logged {
-				log.Printf("kkdesk capture: %v", err)
+				log.Printf("godesk capture: %v", err)
 				logged = true
 			}
 			nextGeometry = now.Add(500 * time.Millisecond)
@@ -159,7 +159,7 @@ func (s *linuxCapture) run() {
 			s.other.Add(1)
 			nextGeometry = time.Time{}
 			if !logged {
-				log.Printf("kkdesk capture: XShmGetImage failed")
+				log.Printf("godesk capture: XShmGetImage failed")
 				logged = true
 			}
 		}

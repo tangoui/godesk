@@ -5,13 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kkdesk_mobile/lan_remote_session.dart';
-import 'package:kkdesk_mobile/mobile_services.dart';
-import 'package:kkdesk_mobile/pairing/protocol.dart';
-import 'package:kkdesk_mobile/pairing/transport.dart';
-import 'package:kkdesk_mobile/ui/files/transfer_center.dart';
-import 'package:kkdesk_mobile/ui/kit/overlays.dart';
-import 'package:kkdesk_mobile/ui/remote.dart';
+import 'package:godesk_mobile/lan_remote_session.dart';
+import 'package:godesk_mobile/mobile_services.dart';
+import 'package:godesk_mobile/pairing/protocol.dart';
+import 'package:godesk_mobile/pairing/transport.dart';
+import 'package:godesk_mobile/ui/files/transfer_center.dart';
+import 'package:godesk_mobile/ui/kit/overlays.dart';
+import 'package:godesk_mobile/ui/remote.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -46,7 +46,7 @@ void main() {
         InMemorySharedPreferencesAsync.empty();
     addTearDown(() => SharedPreferencesAsyncPlatform.instance = preferences);
     final webRTC = _WebRTC(tester);
-    final shot = Platform.environment['KKDESK_MOBILE_ACCESSIBILITY_SHOT'];
+    final shot = Platform.environment['GODESK_MOBILE_ACCESSIBILITY_SHOT'];
     ui.Image? screenImage;
     if (shot != null) {
       await tester.runAsync(() async {
@@ -54,7 +54,7 @@ void main() {
           ..addFont(
             Future.value(
               ByteData.sublistView(
-                File(Platform.environment['KKDESK_SCREENSHOT_FONT']!)
+                File(Platform.environment['GODESK_SCREENSHOT_FONT']!)
                     .readAsBytesSync(),
               ),
             ),
@@ -108,7 +108,7 @@ void main() {
       final context = tester.element(find.byType(RemotePage));
       await tester.runAsync(
         () =>
-            precacheImage(const AssetImage('assets/kkdesk_mark.png'), context),
+            precacheImage(const AssetImage('assets/godesk_mark.png'), context),
       );
     }
     await tester.pump();

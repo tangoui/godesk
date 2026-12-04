@@ -1,8 +1,8 @@
-// Adapter and display enumeration for diagnostics (kkdesk -selftest and
+// Adapter and display enumeration for diagnostics (godesk -selftest and
 // the host log). Plain C declarations: included from the cgo preamble and
 // from sysinfo_windows.cpp.
-#ifndef KKDESK_WINMEDIA_SYSINFO_WINDOWS_H
-#define KKDESK_WINMEDIA_SYSINFO_WINDOWS_H
+#ifndef GODESK_WINMEDIA_SYSINFO_WINDOWS_H
+#define GODESK_WINMEDIA_SYSINFO_WINDOWS_H
 
 #include <stdint.h>
 

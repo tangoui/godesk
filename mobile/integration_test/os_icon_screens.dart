@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_driver/driver_extension.dart';
-import 'package:kkdesk_mobile/main.dart';
-import 'package:kkdesk_mobile/mobile_services.dart';
+import 'package:godesk_mobile/main.dart';
+import 'package:godesk_mobile/mobile_services.dart';
 
 Future<void> main() async {
   enableFlutterDriverExtension();
@@ -27,5 +27,5 @@ Future<void> main() async {
     text: '来自远程电脑的演示文本',
   ));
   await services.settings.setTheme(ThemeMode.light);
-  runApp(KkdeskApp(services: services));
+  runApp(GoDeskApp(services: services));
 }

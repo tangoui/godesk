@@ -4,12 +4,12 @@ package main
 // this binary on one machine, driven through Tango's automation channel
 // (no OS input, windows stay in the background). It needs a graphical
 // session and screen recording permission for the host, so it only runs
-// with TANGO_E2E=1 and KKDESK_E2E_FILES=<dir>, a scratch directory with
+// with TANGO_E2E=1 and GODESK_E2E_FILES=<dir>, a scratch directory with
 // src/big.bin, src/huge.bin, src/tree/ and empty dst-remote/, dst-local/:
 //
-//	TANGO_E2E=1 KKDESK_E2E_FILES=/tmp/kkdesk-f2 go test -run E2EFiles -v .
+//	TANGO_E2E=1 GODESK_E2E_FILES=/tmp/godesk-f2 go test -run E2EFiles -v .
 //
-// KKDESK_E2E_SHOTS=<dir> saves screenshots of the windows there.
+// GODESK_E2E_SHOTS=<dir> saves screenshots of the windows there.
 
 import (
 	"crypto/sha256"
@@ -26,11 +26,11 @@ import (
 )
 
 func TestE2EFiles(t *testing.T) {
-	root := os.Getenv("KKDESK_E2E_FILES")
+	root := os.Getenv("GODESK_E2E_FILES")
 	if root == "" {
-		t.Skip("KKDESK_E2E_FILES not set")
+		t.Skip("GODESK_E2E_FILES not set")
 	}
-	shots := os.Getenv("KKDESK_E2E_SHOTS")
+	shots := os.Getenv("GODESK_E2E_SHOTS")
 	shot := func(w *automation.Window, name string) {
 		if shots != "" {
 			w.SaveScreenshot(filepath.Join(shots, name))
@@ -40,7 +40,7 @@ func TestE2EFiles(t *testing.T) {
 
 	host := automation.Launch(t, ".", "-host", "-listen", ":21918", "-autoaccept", "-password", "123456", "-applog", "")
 	host.SetTimeout(30 * time.Second)
-	hw := host.Window("kkdesk")
+	hw := host.Window("GoDesk")
 	hw.FindContains(a11y.RoleNone, "等待连接").Wait()
 
 	viewer := automation.Launch(t, ".", "-connect", "127.0.0.1:21918", "-password", "123456", "-files", "-applog", "")
@@ -214,7 +214,7 @@ func partFiles(t *testing.T, dir string) []string {
 	t.Helper()
 	var out []string
 	filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
-		if err == nil && strings.HasSuffix(d.Name(), ".kkdesk-part") {
+		if err == nil && strings.HasSuffix(d.Name(), ".godesk-part") {
 			out = append(out, p)
 		}
 		return nil

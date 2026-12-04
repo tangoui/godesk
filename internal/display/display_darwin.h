@@ -1,5 +1,5 @@
-#ifndef KKDESK_DISPLAY_DARWIN_H
-#define KKDESK_DISPLAY_DARWIN_H
+#ifndef GODESK_DISPLAY_DARWIN_H
+#define GODESK_DISPLAY_DARWIN_H
 
 #include <stdint.h>
 

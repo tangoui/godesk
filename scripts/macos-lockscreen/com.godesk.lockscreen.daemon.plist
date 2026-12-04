@@ -3,12 +3,12 @@
 <plist version="1.0">
 <dict>
     <key>Label</key>
-    <string>com.kkdesk.lockscreen.daemon</string>
+    <string>com.godesk.lockscreen.daemon</string>
     <key>BundleProgram</key>
-    <string>Contents/MacOS/kkdesk</string>
+    <string>Contents/MacOS/GoDesk</string>
     <key>ProgramArguments</key>
     <array>
-        <string>kkdesk</string>
+        <string>GoDesk</string>
         <string>-lockscreen-mac-daemon</string>
     </array>
     <key>KeepAlive</key>

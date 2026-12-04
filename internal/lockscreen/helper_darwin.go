@@ -80,7 +80,7 @@ func (b *macCaptureBuffer) present(mapping []byte, seen, seq uint64, reply []byt
 func macSharedFrames() ([]byte, *os.File, error) {
 	var nonce [12]byte
 	rand.Read(nonce[:])
-	name := C.CString("/kkd-" + hex.EncodeToString(nonce[:]))
+	name := C.CString("/gd-" + hex.EncodeToString(nonce[:]))
 	defer C.free(unsafe.Pointer(name))
 	var w, r C.int
 	if code := C.kk_mac_shm(name, 2*macFrameSlotBytes, &w, &r); code != 0 {

@@ -1,14 +1,16 @@
+import java.security.KeyStore
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-val releaseKeystore = providers.environmentVariable("KKDESK_ANDROID_KEYSTORE").orNull
-val releasePassword = providers.environmentVariable("KKDESK_ANDROID_KEYSTORE_PASSWORD").orNull
+val releaseKeystore = providers.environmentVariable("GODESK_ANDROID_KEYSTORE").orNull
+val releasePassword = providers.environmentVariable("GODESK_ANDROID_KEYSTORE_PASSWORD").orNull
 
 android {
-    namespace = "com.kkdesk.kkdesk_mobile"
+    namespace = "com.godesk.mobile"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -19,7 +21,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.kkdesk.kkdesk_mobile"
+        applicationId = "com.godesk.mobile"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -35,13 +37,20 @@ android {
     signingConfigs {
         if (releaseKeystore != null) {
             create("release") {
-                storeFile = file(releaseKeystore)
-                storeType = "PKCS12"
-                storePassword = requireNotNull(releasePassword) {
-                    "KKDESK_ANDROID_KEYSTORE_PASSWORD is required when a release keystore is configured"
+                val keystoreFile = file(releaseKeystore)
+                val password = requireNotNull(releasePassword) {
+                    "GODESK_ANDROID_KEYSTORE_PASSWORD is required when a release keystore is configured"
                 }
-                keyAlias = "kkdesk"
-                keyPassword = storePassword
+                val keystore = KeyStore.getInstance(keystoreFile, password.toCharArray())
+                val signingAliases = keystore.aliases().toList().filter(keystore::isKeyEntry)
+                require(signingAliases.size == 1) {
+                    "The release keystore must contain exactly one signing key"
+                }
+                storeFile = keystoreFile
+                storeType = "PKCS12"
+                storePassword = password
+                keyAlias = signingAliases.single()
+                keyPassword = password
             }
         }
     }

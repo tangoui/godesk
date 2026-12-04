@@ -1,9 +1,9 @@
 package main
 
 // End-to-end rehearsal of a self-update, run by scripts/rehearse-update.sh
-// (which builds and signs kkdesk 0.0.1 and 0.0.2 and serves the 0.0.2
-// release). With TANGO_E2E=1, KKDESK_E2E_UPDATE=<installed 0.0.1 .app>,
-// KKDESK_E2E_UPDATE_URL=<its latest.json> and KKDESK_E2E_UPDATE_WANT=<the
+// (which builds and signs godesk 0.0.1 and 0.0.2 and serves the 0.0.2
+// release). With TANGO_E2E=1, GODESK_E2E_UPDATE=<installed 0.0.1 .app>,
+// GODESK_E2E_UPDATE_URL=<its latest.json> and GODESK_E2E_UPDATE_WANT=<the
 // 0.0.2 .app>: 0.0.1 checks for updates from 设置 › 通用, downloads and
 // installs 0.0.2 and restarts; the installed executable must then be 0.0.2
 // and the updater must see the new version confirm itself.
@@ -21,29 +21,29 @@ import (
 )
 
 func TestE2EUpdate(t *testing.T) {
-	bundle, url, want := os.Getenv("KKDESK_E2E_UPDATE"), os.Getenv("KKDESK_E2E_UPDATE_URL"), os.Getenv("KKDESK_E2E_UPDATE_WANT")
+	bundle, url, want := os.Getenv("GODESK_E2E_UPDATE"), os.Getenv("GODESK_E2E_UPDATE_URL"), os.Getenv("GODESK_E2E_UPDATE_WANT")
 	if bundle == "" || url == "" || want == "" {
 		t.Skip("run scripts/rehearse-update.sh")
 	}
-	exe := filepath.Join(bundle, "Contents", "MacOS", "kkdesk")
-	newExe, err := os.ReadFile(filepath.Join(want, "Contents", "MacOS", "kkdesk"))
+	exe := filepath.Join(bundle, "Contents", "MacOS", "GoDesk")
+	newExe, err := os.ReadFile(filepath.Join(want, "Contents", "MacOS", "GoDesk"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	state := filepath.Join(os.Getenv("HOME"), "Library", "Application Support", "tango-updater", "com.kkdesk.desktop")
+	state := filepath.Join(os.Getenv("HOME"), "Library", "Application Support", "tango-updater", "com.godesk.desktop")
 
 	app := automation.LaunchOptions(t, exe, automation.Options{
 		Args:    []string{"-listen", "127.0.0.1:0", "-applog", ""},
-		Env:     []string{"KKDESK_UPDATE_URL=" + url, "KKDESK_CONFIG_DIR=" + t.TempDir(), "TANGO_LAUNCH_BACKGROUND=1"},
+		Env:     []string{"GODESK_UPDATE_URL=" + url, "GODESK_CONFIG_DIR=" + t.TempDir(), "TANGO_LAUNCH_BACKGROUND=1"},
 		Timeout: 30 * time.Second,
 	})
-	w := app.Window("kkdesk")
+	w := app.Window("GoDesk")
 	if w.FindRegexp(a11y.RoleButton, "^(稍后|复制并分享)$").Name() == "稍后" {
 		w.Find(a11y.RoleButton, "稍后").Click()
 	}
 	w.Find(a11y.RoleMenuItem, "设置").Click()
 	w.Find(a11y.RoleMenuItem, "通用").Click()
-	w.FindContains(a11y.RoleNone, "kkdesk 0.0.1").Wait()
+	w.FindContains(a11y.RoleNone, "GoDesk 0.0.1").Wait()
 	w.Find(a11y.RoleButton, "检查更新").Click()
 
 	u := app.Window("软件更新") // updateui follows the system language (Chinese here)

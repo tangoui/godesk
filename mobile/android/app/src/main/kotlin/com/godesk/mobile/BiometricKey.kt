@@ -1,4 +1,4 @@
-package com.kkdesk.kkdesk_mobile
+package com.godesk.mobile
 
 import android.os.Build
 import android.security.keystore.KeyGenParameterSpec
@@ -26,7 +26,7 @@ internal class BiometricKey(private val activity: FragmentActivity) {
     private var prompt: BiometricPrompt? = null
 
     fun register(messenger: BinaryMessenger) {
-        channel = MethodChannel(messenger, "kkdesk/biometric-key").also {
+        channel = MethodChannel(messenger, "godesk/biometric-key").also {
             it.setMethodCallHandler { call, result ->
                 if (call.method !in listOf("prepare", "sign", "remove")) {
                     result.notImplemented()
@@ -43,7 +43,7 @@ internal class BiometricKey(private val activity: FragmentActivity) {
                     result.error("busy", null, null)
                     return@setMethodCallHandler
                 }
-                val alias = "kkdesk.biometric-key.v1.$id"
+                val alias = "godesk.biometric-key.v1.$id"
                 try {
                     val store = KeyStore.getInstance(keyStoreName).apply { load(null) }
                     when (call.method) {

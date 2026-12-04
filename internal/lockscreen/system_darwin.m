@@ -113,8 +113,8 @@ int kk_mac_console_locked(uint32_t uid) {
 int kk_mac_job_status(int agent) {
     @autoreleasepool {
         if (@available(macOS 13.0, *)) {
-            SMAppService *job = agent ? [SMAppService agentServiceWithPlistName:@"com.kkdesk.lockscreen.agent.plist"]
-                : [SMAppService daemonServiceWithPlistName:@"com.kkdesk.lockscreen.daemon.plist"];
+            SMAppService *job = agent ? [SMAppService agentServiceWithPlistName:@"com.godesk.lockscreen.agent.plist"]
+                : [SMAppService daemonServiceWithPlistName:@"com.godesk.lockscreen.daemon.plist"];
             return (int)job.status;
         }
         return -1;
@@ -124,8 +124,8 @@ int kk_mac_job_status(int agent) {
 int kk_mac_job_change(int agent, int install) {
     @autoreleasepool {
         if (@available(macOS 13.0, *)) {
-            SMAppService *job = agent ? [SMAppService agentServiceWithPlistName:@"com.kkdesk.lockscreen.agent.plist"]
-                : [SMAppService daemonServiceWithPlistName:@"com.kkdesk.lockscreen.daemon.plist"];
+            SMAppService *job = agent ? [SMAppService agentServiceWithPlistName:@"com.godesk.lockscreen.agent.plist"]
+                : [SMAppService daemonServiceWithPlistName:@"com.godesk.lockscreen.daemon.plist"];
             NSError *error = nil;
             BOOL ok = install ? [job registerAndReturnError:&error] : [job unregisterAndReturnError:&error];
             return ok ? 0 : (int)(error ? error.code : EIO);

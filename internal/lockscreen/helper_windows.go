@@ -153,7 +153,7 @@ func acceptClient(want localIdentity, valid func() bool, enter func() error, sas
 		_ = windows.CloseHandle(pipe)
 		return err
 	}
-	file := os.NewFile(uintptr(pipe), "kkdesk lock screen")
+	file := os.NewFile(uintptr(pipe), "godesk lock screen")
 	defer file.Close()
 	var client localIdentity
 	proc, err := pipeClient(pipe, &client)

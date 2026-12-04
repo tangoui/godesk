@@ -36,7 +36,7 @@ func pipeConnected(h windows.Handle) bool {
 }
 
 func pipeName(session uint32) *uint16 {
-	name, _ := windows.UTF16PtrFromString(fmt.Sprintf(`\\.\pipe\kkdesk-lockscreen-1-%d`, session))
+	name, _ := windows.UTF16PtrFromString(fmt.Sprintf(`\\.\pipe\godesk-lockscreen-1-%d`, session))
 	return name
 }
 
@@ -140,7 +140,7 @@ func openPipe(session uint32) (*os.File, error) {
 		_ = windows.CloseHandle(h)
 		return nil, err
 	}
-	return os.NewFile(uintptr(h), "kkdesk lock screen"), nil
+	return os.NewFile(uintptr(h), "godesk lock screen"), nil
 }
 
 // verifyPipeServer checks that a SYSTEM-owned pipe is served from session.

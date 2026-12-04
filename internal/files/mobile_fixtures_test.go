@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-// Regenerate with KKDESK_UPDATE_FILE_FIXTURES=1 go test ./internal/files -run TestMobileFileFixtures.
+// Regenerate with GODESK_UPDATE_FILE_FIXTURES=1 go test ./internal/files -run TestMobileFileFixtures.
 func TestMobileFileFixtures(t *testing.T) {
 	entry := Entry{Name: "文件&<.txt", Path: "C:\\文件&<.txt", Size: 3, ModTime: time.Date(2026, 11, 25, 8, 0, 0, 0, time.UTC), Hidden: true, Link: true}
 	const digest = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
@@ -41,7 +41,7 @@ func TestMobileFileFixtures(t *testing.T) {
 		messages["error_"+code] = errMsg(uint64(20+i), &RemoteError{Code: code, Detail: "test & detail"})
 	}
 	dir := "../../mobile/test/fixtures/files"
-	update := os.Getenv("KKDESK_UPDATE_FILE_FIXTURES") == "1"
+	update := os.Getenv("GODESK_UPDATE_FILE_FIXTURES") == "1"
 	if update {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			t.Fatal(err)

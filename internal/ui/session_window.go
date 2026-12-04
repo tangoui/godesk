@@ -84,7 +84,7 @@ type sessionWin struct {
 func OpenSession(a *tango.App, v *app.Viewer, onEnd func(msg string)) error {
 	w := &sessionWin{app: a, v: v}
 	r, s, err := uihost.Open(a, uihost.Options{Surface: tango.SurfaceOptions{
-		Title:     "kkdesk - " + v.Addr(),
+		Title:     "GoDesk - " + v.Addr(),
 		Width:     1280,
 		Height:    800,
 		MinWidth:  480,
@@ -352,7 +352,7 @@ func (w *sessionWin) popupMenu(x, y int, st app.ViewerState) {
 	t.Add("文件传输", func() {
 		w.app.Post(func() {
 			if err := OpenFiles(w.app, v, false, nil); err != nil {
-				log.Printf("kkdesk viewer: file window: %v", err)
+				log.Printf("godesk viewer: file window: %v", err)
 			}
 		})
 	})
@@ -363,7 +363,7 @@ func (w *sessionWin) popupMenu(x, y int, st app.ViewerState) {
 	go func() {
 		defer w.menuOpen.Store(false)
 		if err := menu.Popup(s, x, y, m); err != nil {
-			log.Printf("kkdesk viewer: menu: %v", err)
+			log.Printf("godesk viewer: menu: %v", err)
 		}
 		w.invalidate()
 	}()
@@ -394,7 +394,7 @@ func (w *sessionWin) toggleFullscreen() {
 			next = tango.StateNormal
 		}
 		if err := s.SetState(next); err != nil {
-			log.Printf("kkdesk viewer: toggle fullscreen: %v", err)
+			log.Printf("godesk viewer: toggle fullscreen: %v", err)
 		}
 	})
 }
@@ -534,7 +534,7 @@ func screenError(c *ui.Context, err error) {
 	if errors.Is(err, uihost.ErrNoNativeHost) {
 		// tan dev renders the window in another process, which cannot embed
 		// the native video view.
-		msg = "无法显示远程画面：当前窗口不能嵌入视频画面（例如在 tan dev 热重载下运行）。请用正式构建的 kkdesk 连接。"
+		msg = "无法显示远程画面：当前窗口不能嵌入视频画面（例如在 tan dev 热重载下运行）。请用正式构建的 GoDesk 连接。"
 	}
 	ui.Column(c, func() {
 		ui.Text(c, msg).Color(th.Error.Base)

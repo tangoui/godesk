@@ -33,7 +33,7 @@ func OutputDir() string {
 	if runtime.GOOS == "windows" {
 		if exe, err := os.Executable(); err == nil {
 			dir := filepath.Dir(exe)
-			if f, err := os.CreateTemp(dir, ".kkdesk-probe-*"); err == nil {
+			if f, err := os.CreateTemp(dir, ".godesk-probe-*"); err == nil {
 				name := f.Name()
 				f.Close()
 				os.Remove(name)
@@ -118,7 +118,7 @@ func (l *AppLog) Close() error {
 func SystemInfo() []string {
 	exe, _ := os.Executable()
 	out := []string{
-		"kkdesk version: " + Version,
+		"godesk version: " + Version,
 		"time: " + time.Now().Format(time.RFC3339),
 		fmt.Sprintf("go: %s %s/%s, %d logical CPUs", runtime.Version(), runtime.GOOS, runtime.GOARCH, runtime.NumCPU()),
 		"executable: " + exe,

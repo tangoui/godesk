@@ -23,13 +23,13 @@ jobs:
         run: |
           version=$(jq -er .version tan.json)
           tan build -platform darwin/arm64,darwin/amd64 -o build
-          bash scripts/bundle-macos-lockscreen.sh build/darwin-*/kkdesk.app
+          bash scripts/bundle-macos-lockscreen.sh build/darwin-*/GoDesk.app
           mkdir installers
           for arch in arm64 amd64; do
-            app="build/darwin-$arch/kkdesk.app"
+            app="build/darwin-$arch/GoDesk.app"
             codesign --force --deep --sign - "$app"
             codesign --verify --deep --strict "$app"
-            bash scripts/package-macos.sh "$app" "$PWD/installers/kkdesk-$version-darwin-$arch.dmg"
+            bash scripts/package-macos.sh "$app" "$PWD/installers/godesk-$version-darwin-$arch.dmg"
           done
           tar -czf macos-build.tar.gz build # keeps the bundles' permissions
       - uses: actions/upload-artifact@v7.0.2
@@ -63,10 +63,10 @@ jobs:
           version=$(jq -er .version tan.json)
           tan package -platform windows/amd64 -o build
           mkdir installers
-          mv "build/kkdesk-$version-windows-amd64-setup.exe" installers/
-          7z x -o"$RUNNER_TEMP/setup" installers/*-setup.exe kkdesk.exe
-          cmp build/windows-amd64/kkdesk.exe "$RUNNER_TEMP/setup/kkdesk.exe"
-          tar -czf windows-build.tar.gz build/windows-amd64/kkdesk.exe
+          mv "build/GoDesk-$version-windows-amd64-setup.exe" "installers/godesk-$version-windows-amd64-setup.exe"
+          7z x -o"$RUNNER_TEMP/setup" installers/*-setup.exe GoDesk.exe
+          cmp build/windows-amd64/GoDesk.exe "$RUNNER_TEMP/setup/GoDesk.exe"
+          tar -czf windows-build.tar.gz build/windows-amd64/GoDesk.exe
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: build-windows
@@ -110,31 +110,32 @@ jobs:
           echo "$APPIMAGETOOL_SHA256  $tool" | sha256sum --check
           chmod +x "$tool"
           echo "$RUNNER_TEMP/appimage-bin" >> "$GITHUB_PATH"
-      - name: Build and verify Linux packages and kkdesk-server
+      - name: Build and verify Linux packages and godesk-server
         env:
           APPIMAGE_EXTRACT_AND_RUN: "1" # hosted runners can package without mounting via FUSE
           TARGET_ARCH: ${{ matrix.arch }}
         run: |
           version=$(jq -er .version tan.json)
-          base="kkdesk-$version-linux-$TARGET_ARCH"
+          base="godesk-$version-linux-$TARGET_ARCH"
           tan package -platform "linux/$TARGET_ARCH" -format appimage,deb -o build
           mkdir installers
-          mv "build/$base.AppImage" "build/$base.deb" installers/
+          mv "build/GoDesk-$version-linux-$TARGET_ARCH.AppImage" "installers/$base.AppImage"
+          mv "build/GoDesk-$version-linux-$TARGET_ARCH.deb" "installers/$base.deb"
           bash scripts/add-linux-deb-recommends.sh "installers/$base.deb"
           bash scripts/check-linux-deb.sh "installers/$base.deb" "$TARGET_ARCH"
-          required_glibc=$(readelf --version-info "build/linux-$TARGET_ARCH/kkdesk" |
+          required_glibc=$(readelf --version-info "build/linux-$TARGET_ARCH/GoDesk" |
             awk '$3 ~ /^GLIBC_[0-9]/ { sub(/^GLIBC_/, "", $3); print $3 }' | sort -V | tail -1)
           test -n "$required_glibc"
           dpkg --compare-versions "$required_glibc" le 2.35
-          "build/linux-$TARGET_ARCH/kkdesk" -help >/dev/null 2>&1
+          "build/linux-$TARGET_ARCH/GoDesk" -help >/dev/null 2>&1
           dpkg-deb -x "installers/$base.deb" "$RUNNER_TEMP/deb"
-          cmp "build/linux-$TARGET_ARCH/kkdesk" "$RUNNER_TEMP/deb/usr/bin/kkdesk"
-          (cd "$RUNNER_TEMP" && "$GITHUB_WORKSPACE/installers/$base.AppImage" --appimage-extract usr/bin/kkdesk)
-          cmp "build/linux-$TARGET_ARCH/kkdesk" "$RUNNER_TEMP/squashfs-root/usr/bin/kkdesk"
+          cmp "build/linux-$TARGET_ARCH/GoDesk" "$RUNNER_TEMP/deb/usr/bin/GoDesk"
+          (cd "$RUNNER_TEMP" && "$GITHUB_WORKSPACE/installers/$base.AppImage" --appimage-extract usr/bin/GoDesk)
+          cmp "build/linux-$TARGET_ARCH/GoDesk" "$RUNNER_TEMP/squashfs-root/usr/bin/GoDesk"
           mkdir server
-          CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o server/kkdesk-server ./cmd/kkdesk-server
-          tar -czf "server/kkdesk-server-$version-linux-$TARGET_ARCH.tar.gz" -C server kkdesk-server
-          rm server/kkdesk-server
+          CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o server/godesk-server ./cmd/godesk-server
+          tar -czf "server/godesk-server-$version-linux-$TARGET_ARCH.tar.gz" -C server godesk-server
+          rm server/godesk-server
           tar -czf linux-build.tar.gz "build/linux-$TARGET_ARCH" server
       - uses: actions/upload-artifact@v7.0.2
         with:

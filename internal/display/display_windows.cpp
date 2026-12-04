@@ -21,7 +21,7 @@
 
 namespace {
 
-const wchar_t kClass[] = L"KkdeskVideo";
+const wchar_t kClass[] = L"GoDeskVideo";
 
 void logf(const char *fmt, ...) {
     char buf[1024];
@@ -403,7 +403,7 @@ int32_t mmdispw_new(mmDispW **out, void **hwnd) {
     mmDispW *d = new mmDispW();
     memset(d, 0, sizeof *d);
     InitializeCriticalSection(&d->cs);
-    d->hwnd = CreateWindowExW(0, kClass, L"kkdesk video", WS_POPUP | WS_CLIPSIBLINGS, 0, 0, 1, 1, nullptr, nullptr,
+    d->hwnd = CreateWindowExW(0, kClass, L"godesk video", WS_POPUP | WS_CLIPSIBLINGS, 0, 0, 1, 1, nullptr, nullptr,
                               GetModuleHandleW(nullptr), nullptr);
     if (!d->hwnd) {
         HRESULT hr = HRESULT_FROM_WIN32(GetLastError());

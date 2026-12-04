@@ -36,7 +36,7 @@ func (r *restarter) trigger(reason string) {
 	}
 	r.running = true
 	r.wg.Add(1)
-	log.Printf("kkdesk capture: stream stopped (%s); restarting", reason)
+	log.Printf("godesk capture: stream stopped (%s); restarting", reason)
 	go r.run(r.wake)
 }
 
@@ -60,11 +60,11 @@ func (r *restarter) run(wake chan struct{}) {
 		err := r.reopen()
 		if err == nil {
 			r.count.Add(1)
-			log.Printf("kkdesk capture: stream restarted after %d attempt(s)", i+1)
+			log.Printf("godesk capture: stream restarted after %d attempt(s)", i+1)
 			return
 		}
 		if i < 5 || i%30 == 0 {
-			log.Printf("kkdesk capture: restart attempt %d: %v", i+1, err)
+			log.Printf("godesk capture: restart attempt %d: %v", i+1, err)
 		}
 	}
 }

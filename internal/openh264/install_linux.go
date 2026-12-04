@@ -70,7 +70,7 @@ func Library(ctx context.Context, confirm func(context.Context) bool) (string, e
 		}
 		data = filepath.Join(home, ".local", "share")
 	}
-	return install(ctx, filepath.Join(data, "kkdesk", "openh264"), p, ciscoClient, confirm)
+	return install(ctx, filepath.Join(data, "godesk", "openh264"), p, ciscoClient, confirm)
 }
 
 func install(ctx context.Context, dir string, p release, client *http.Client, confirm func(context.Context) bool) (string, error) {

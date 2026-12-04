@@ -6,9 +6,9 @@ import 'package:cryptography/cryptography.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kkdesk_mobile/mobile_services.dart';
-import 'package:kkdesk_mobile/pairing/protocol.dart';
-import 'package:kkdesk_mobile/pairing/services.dart';
+import 'package:godesk_mobile/mobile_services.dart';
+import 'package:godesk_mobile/pairing/protocol.dart';
+import 'package:godesk_mobile/pairing/services.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -21,7 +21,7 @@ void main() {
         final credentials = PairCredentials();
         final identity = await credentials.key();
         final removedKeys = <String>[];
-        const channel = MethodChannel('kkdesk/biometric-key');
+        const channel = MethodChannel('godesk/biometric-key');
         final messenger =
             TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
         messenger.setMockMethodCallHandler(channel, (call) async {

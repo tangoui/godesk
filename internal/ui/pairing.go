@@ -56,7 +56,7 @@ func (m *Main) pairingQR(c *ui.Context) {
 			return
 		}
 		ui.Column(c, func() {
-			ui.Text(c, "打开 kkdesk App，点右上角的扫码按钮").Secondary()
+			ui.Text(c, "打开 GoDesk App，点右上角的扫码按钮").Secondary()
 			size := max(120, min(264, c.Size().W-86))
 			if showManual {
 				// Leave room for both manual fields and the footer in short windows.

@@ -1,5 +1,5 @@
-#ifndef KKDESK_CAPTURE_DARWIN_H
-#define KKDESK_CAPTURE_DARWIN_H
+#ifndef GODESK_CAPTURE_DARWIN_H
+#define GODESK_CAPTURE_DARWIN_H
 
 #include <stdint.h>
 #include <stddef.h>

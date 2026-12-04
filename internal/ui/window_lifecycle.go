@@ -13,7 +13,7 @@ type windowLifecycle struct {
 
 var windowLifecycles sync.Map // *tango.App -> *windowLifecycle
 
-// QuitAfterLastWindow tracks kkdesk windows on the main thread. Tango's
+// QuitAfterLastWindow tracks godesk windows on the main thread. Tango's
 // auxiliary updater window does not count. The caller manages app shutdown.
 func QuitAfterLastWindow(a *tango.App, quit func()) func() {
 	windowLifecycles.Store(a, &windowLifecycle{quit: quit})

@@ -2,7 +2,7 @@
 set -euo pipefail
 src=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$src/../../.." && pwd)
-out=${1:-/Users/admin/min/outputs/kkdesk-lockscreen-spike/win}
+out=${1:-/Users/admin/min/outputs/godesk-lockscreen-spike/win}
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
 tmp=$(mktemp -d)
@@ -11,7 +11,7 @@ cd "$repo"
 
 export GOOS=windows GOARCH=amd64 CGO_ENABLED=1
 export CC=x86_64-w64-mingw32-gcc CXX=x86_64-w64-mingw32-g++
-exe=kkdesk-lockspike.exe
+exe=godesk-lockspike.exe
 go build -trimpath -o "$tmp/$exe" ./cmd/lockspike/win
 x86_64-w64-mingw32-objdump -p "$tmp/$exe" >"$tmp/imports.txt"
 dlls=$(awk '/DLL Name:/ {print tolower($3)}' "$tmp/imports.txt" | sort -u)

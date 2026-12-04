@@ -1,7 +1,7 @@
 name: Documentation Pages
 
 # Builds the VitePress site in docs/ and publishes it to
-# https://tangoui.github.io/kkdesk/.
+# https://tangoui.github.io/godesk/.
 on:
   push:
     branches: [main]

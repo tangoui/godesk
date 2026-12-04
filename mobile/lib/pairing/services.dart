@@ -32,12 +32,12 @@ class PairCredentials {
   }
 
   Future<SimpleKeyPair> _loadKey() async {
-    final existing = await storage.read(key: 'pairing.seed.v1');
+    final existing = await storage.read(key: 'godesk.pairing.seed.v1');
     final seed = existing == null
         ? randomPairBytes(32)
         : decodePairBytes(existing, 32);
     if (existing == null) {
-      await storage.write(key: 'pairing.seed.v1', value: encodePairBytes(seed));
+      await storage.write(key: 'godesk.pairing.seed.v1', value: encodePairBytes(seed));
     }
     return Ed25519().newKeyPairFromSeed(seed);
   }
@@ -148,7 +148,7 @@ class PairNetwork {
 
 class PairedDevices extends ChangeNotifier implements DeviceRepository {
   PairedDevices(this.network);
-  static const _storageKey = 'pairing.computers.v1';
+  static const _storageKey = 'godesk.pairing.computers.v1';
   final PairNetwork network;
   final _records = <String, PairedComputer>{};
   final _presence =
@@ -410,7 +410,7 @@ class RealPairingService implements PairingService {
     }
     final computer = Computer(
       id: verifiedTarget.id,
-      name: name == null || name.isEmpty ? 'kkdesk 电脑' : name,
+      name: name == null || name.isEmpty ? 'GoDesk 电脑' : name,
       os: switch (challenge['os']) {
         'darwin' => ComputerOS.mac,
         'windows' => ComputerOS.windows,

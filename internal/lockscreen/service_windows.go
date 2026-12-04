@@ -20,7 +20,7 @@ import (
 	"golang.org/x/sys/windows/svc"
 )
 
-const serviceName = "KKDeskLockScreen"
+const serviceName = "GoDeskLockScreen"
 
 func Dispatch(args []string) (bool, error) {
 	if len(args) == 1 {
@@ -61,7 +61,7 @@ func protectedExe() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(dir, "kkdesk", "kkdesk.exe"), nil
+	return filepath.Join(dir, "GoDesk", "GoDesk.exe"), nil
 }
 
 func checkSystemImage() (string, error) {

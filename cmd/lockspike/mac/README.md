@@ -1,18 +1,18 @@
-# kkdesk 锁屏远控阶段 0 · macOS
+# godesk 锁屏远控阶段 0 · macOS
 
-需要 macOS 14 或更新版本。这里的 `KKDeskLockSpike.app` 是独立探测包，使用临时签名。它记录主显示器截图、接口返回值及进程身份。每次只测试一个身份和一个输入 tap。实际锁屏、系统设置批准和管理员认证均由操作人完成。
+需要 macOS 14 或更新版本。这里的 `GoDeskLockSpike.app` 是独立探测包，使用临时签名。它记录主显示器截图、接口返回值及进程身份。每次只测试一个身份和一个输入 tap。实际锁屏、系统设置批准和管理员认证均由操作人完成。
 
 ## 1. 查看初始状态（约 30 秒）
 
 打开 Terminal，运行以下命令。它们只读，不会注册作业或采集画面。
 
 ```bash
-cd /Users/admin/min/outputs/kkdesk-lockscreen-spike/mac
-./KKDeskLockSpike.app/Contents/MacOS/lockspike --inspect
+cd /Users/admin/min/outputs/godesk-lockscreen-spike/mac
+./GoDeskLockSpike.app/Contents/MacOS/lockspike --inspect
 for kind in daemon agent loginwindow; do ./sm.sh status "$kind"; done
 ```
 
-在「系统设置 › 隐私与安全性」的「屏幕与系统音频录制」和「辅助功能」里记录当前状态。如需对照授权前后的差异，先在现有状态下跑一轮，再为 `KKDeskLockSpike.app` 授权并重跑。普通进程从 Terminal 启动时，系统也可能按宿主 Terminal 判定授权，以 `preflight` 日志为准。关闭自动填充密码的工具，准备手动解锁。
+在「系统设置 › 隐私与安全性」的「屏幕与系统音频录制」和「辅助功能」里记录当前状态。如需对照授权前后的差异，先在现有状态下跑一轮，再为 `GoDeskLockSpike.app` 授权并重跑。普通进程从 Terminal 启动时，系统也可能按宿主 Terminal 判定授权，以 `preflight` 日志为准。关闭自动填充密码的工具，准备手动解锁。
 
 ## 2. 普通进程与 Aqua（每轮约 30–45 秒）
 
@@ -51,7 +51,7 @@ for kind in daemon agent loginwindow; do ./sm.sh status "$kind"; done
 用 Finder 将验证 app 放到 `/Applications`。若 Finder 请求管理员权限，由操作人确认。保留验证 app 的独立名字。注册的三个作业只做身份标记。
 
 ```bash
-export LOCKSPIKE_APP=/Applications/KKDeskLockSpike.app
+export LOCKSPIKE_APP=/Applications/GoDeskLockSpike.app
 for kind in daemon agent loginwindow; do
   ./sm.sh status "$kind"
   ./sm.sh register "$kind"
@@ -84,7 +84,7 @@ done
 
 ```bash
 mkdir -m 700 -p results/recovered
-sudo /usr/bin/tar -C '/Library/Application Support/com.kkdesk.lockspike/result' -cf - . \
+sudo /usr/bin/tar -C '/Library/Application Support/com.godesk.lockspike/result' -cf - . \
   | /usr/bin/tar -C results/recovered -xf -
 ```
 

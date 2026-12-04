@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>kkdesk</string>
+	<string>GoDesk</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>kkdesk_mobile</string>
+	<string>GoDesk</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -25,13 +25,13 @@
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>NSCameraUsageDescription</key>
-	<string>扫描电脑端 kkdesk 的配对二维码。</string>
+	<string>扫描电脑端 GoDesk 的配对二维码。</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>从相册选择 kkdesk 的配对二维码截图。</string>
+	<string>从相册选择 GoDesk 的配对二维码截图。</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>使用面容 ID 解锁 kkdesk 并确认免确认连接。</string>
+	<string>使用面容 ID 解锁 GoDesk 并确认免确认连接。</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>连接到同一局域网中运行 kkdesk 的电脑。</string>
+	<string>连接到同一局域网中运行 GoDesk 的电脑。</string>
 	<key>UIFileSharingEnabled</key>
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>

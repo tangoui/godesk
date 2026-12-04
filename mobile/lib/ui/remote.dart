@@ -106,7 +106,7 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
   Future<void> _setImmersive(bool active) async {
     if (defaultTargetPlatform == TargetPlatform.android) {
       try {
-        await const MethodChannel('kkdesk/display')
+        await const MethodChannel('godesk/display')
             .invokeMethod<void>('setImmersive', active);
         return;
       } on MissingPluginException {

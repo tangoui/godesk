@@ -13,14 +13,14 @@
 #include "privacy_windows.h"
 #include "_cgo_export.h"
 
-static const wchar_t className[] = L"KKDeskPrivacyScreen";
+static const wchar_t className[] = L"GoDeskPrivacyScreen";
 static constexpr UINT stopMessage = WM_APP + 1;
 static constexpr UINT rebuildMessage = WM_APP + 2;
 static constexpr UINT countdownMessage = WM_APP + 3;
 static constexpr UINT_PTR topmostTimer = 1;
 static constexpr int exitHotkey = 1;
 static constexpr DWORD excludeFromCapture = 0x11;
-static const wchar_t countdownProperty[] = L"KKDeskLockCountdown";
+static const wchar_t countdownProperty[] = L"GoDeskLockCountdown";
 
 struct WindowsScreen {
     HWND control = nullptr;

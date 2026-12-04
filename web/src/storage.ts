@@ -21,7 +21,7 @@ function newIdentity(generation = 0): BrowserData {
 
 function openDB(): Promise<IDBDatabase> {
 	return new Promise((resolve, reject) => {
-		const request = indexedDB.open("kkdesk-web", 1);
+		const request = indexedDB.open("godesk-web", 1);
 		request.onupgradeneeded = () => request.result.createObjectStore("browser");
 		request.onsuccess = () => resolve(request.result);
 		request.onerror = () => reject(request.error);

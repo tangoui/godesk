@@ -24,7 +24,7 @@ typedef ClipboardEntry = ({
 class ActivityHistory extends ChangeNotifier {
   ActivityHistory([this._preferences]) {
     for (final saved
-        in _preferences?.getStringList('connections') ?? const <String>[]) {
+        in _preferences?.getStringList('godesk.connections') ?? const <String>[]) {
       try {
         final data = jsonDecode(saved) as List<dynamic>;
         if (data.length < 4) continue;
@@ -58,7 +58,7 @@ class ActivityHistory extends ChangeNotifier {
     _connections.insert(0, entry);
     if (_connections.length > 30) _connections.removeLast();
     notifyListeners();
-    await _preferences?.setStringList('connections', [
+    await _preferences?.setStringList('godesk.connections', [
       for (final item in _connections)
         jsonEncode([
           item.computer,

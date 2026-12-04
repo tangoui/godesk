@@ -127,11 +127,11 @@ func (v *View) tick() int32 {
 		err = v.api.Start(v.pipe)
 		if err == nil {
 			v.started = true
-			log.Printf("kkdesk viewer: display: GStreamer %s (GTK widget mounted)", v.sink)
+			log.Printf("godesk viewer: display: GStreamer %s (GTK widget mounted)", v.sink)
 		}
 	}
 	if err != nil {
-		log.Printf("kkdesk viewer: display: %s: %v", v.sink, err)
+		log.Printf("godesk viewer: display: %s: %v", v.sink, err)
 		v.closePipeline()
 		if v.sink == "gtkglsink" {
 			if fallbackErr := v.makePipeline("gtksink"); fallbackErr == nil {

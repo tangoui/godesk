@@ -15,4 +15,4 @@ type Store interface {
 }
 
 // System returns the native credential store, or nil on unsupported platforms.
-func System() Store { return nativeStore("kkdesk.unlock") }
+func System() Store { return nativeStore("godesk.unlock") }

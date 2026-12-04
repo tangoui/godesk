@@ -29,8 +29,8 @@ func desktopInstall() windowsDesktopInstall {
 		return windowsDesktopInstall{}
 	}
 	install := windowsDesktopInstall{protected: true}
-	// The 32-bit NSIS installer writes this entry even for amd64 kkdesk.
-	const uninstallKey = `Software\Microsoft\Windows\CurrentVersion\Uninstall\com.kkdesk.desktop`
+	// The 32-bit NSIS installer writes this entry even for amd64 godesk.
+	const uninstallKey = `Software\Microsoft\Windows\CurrentVersion\Uninstall\com.godesk.desktop`
 	key, err := registry.OpenKey(registry.CURRENT_USER, uninstallKey, registry.QUERY_VALUE|registry.WOW64_32KEY)
 	if err != nil {
 		return install
@@ -40,7 +40,7 @@ func desktopInstall() windowsDesktopInstall {
 	if err != nil || !filepath.IsAbs(dir) {
 		return install
 	}
-	path := filepath.Join(dir, "kkdesk.exe")
+	path := filepath.Join(dir, "GoDesk.exe")
 	if lockscreen.IsProtectedExecutable(path) {
 		return install
 	}
@@ -58,7 +58,7 @@ func (windowsInstalledApp) Component() (lockscreen.ComponentInfo, error) {
 
 func (windowsInstalledApp) StartInstalled(path string) error {
 	if windows.GetCurrentProcessToken().IsElevated() {
-		return errors.New("请先用普通用户权限打开 kkdesk")
+		return errors.New("请先用普通用户权限打开 godesk")
 	}
 	// An inherited handle refers to this process even after it exits. A
 	// PID opened by the replacement can already have been recycled.
@@ -94,10 +94,10 @@ func waitForInstalledParent(args []string) ([]string, bool, error) {
 	defer windows.CloseHandle(parent)
 	result, err := windows.WaitForSingleObject(parent, 30_000)
 	if err != nil {
-		return nil, true, fmt.Errorf("wait for previous kkdesk process: %w", err)
+		return nil, true, fmt.Errorf("wait for previous godesk process: %w", err)
 	}
 	if result != windows.WAIT_OBJECT_0 {
-		return nil, true, errors.New("timed out waiting for previous kkdesk process")
+		return nil, true, errors.New("timed out waiting for previous godesk process")
 	}
 	return args[1:], true, nil
 }

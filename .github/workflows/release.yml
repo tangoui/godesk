@@ -1,8 +1,8 @@
 name: Release
 
-# Pushing a tag vX.Y.Z (equal to "version" in tan.json) builds kkdesk for
+# Pushing a tag vX.Y.Z (equal to "version" in tan.json) builds godesk for
 # macOS (Apple silicon and Intel, ad-hoc signed), Windows (x64) and Linux (x64 and
-# arm64), plus kkdesk-server and an Android APK. It signs the update manifest (latest.json, with
+# arm64), plus godesk-server and an Android APK. It signs the update manifest (latest.json, with
 # binary patches from the previous release) and publishes a GitHub release.
 # Clients find it at releases/latest/download/latest.json (internal/update).
 #
@@ -79,9 +79,12 @@ jobs:
         run: |
           prev=$(gh release view --json tagName -q .tagName 2>/dev/null || true)
           if [ -n "$prev" ] && [ "$prev" != "$GITHUB_REF_NAME" ]; then
-            gh release download "$prev" -D prev
-            echo "PREV_ARGS=-prev prev" >> "$GITHUB_ENV"
-            echo "patches from $prev"
+            gh release download "$prev" -p latest.json -D prev
+            if jq -e '.manifest.app == "com.godesk.desktop"' prev/latest.json >/dev/null; then
+              gh release download "$prev" --skip-existing -D prev
+              echo "PREV_ARGS=-prev prev" >> "$GITHUB_ENV"
+              echo "patches from $prev"
+            fi
           fi
       - name: Sign the update manifest
         env:
@@ -89,7 +92,7 @@ jobs:
         run: |
           notes=()
           [ -f "docs/releases/$VERSION.md" ] && notes=(-notes "@docs/releases/$VERSION.md")
-          tan release-manifest -build build -o release -windows exe -linux dir $PREV_ARGS \
+          bash scripts/release-manifest.sh . build release $PREV_ARGS \
             -url "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/" "${notes[@]}"
           cp server/*.tar.gz artifacts/build-android/*.apk artifacts/installers-*/* release/
           (cd release && sha256sum * > SHA256SUMS)
@@ -97,9 +100,9 @@ jobs:
       - name: Publish the release
         run: |
           notes="docs/releases/$VERSION.md"
-          [ -f "$notes" ] || { echo "kkdesk $VERSION" > "$RUNNER_TEMP/notes.md"; notes="$RUNNER_TEMP/notes.md"; }
+          [ -f "$notes" ] || { echo "GoDesk $VERSION" > "$RUNNER_TEMP/notes.md"; notes="$RUNNER_TEMP/notes.md"; }
           # A version with a pre-release suffix (0.1.0-beta.1) is published as a
           # pre-release: it is not "latest", so installed apps do not update to it.
           pre=()
           case "$VERSION" in *-*) pre=(--prerelease --latest=false) ;; esac
-          gh release create "$GITHUB_REF_NAME" release/* --title "kkdesk $VERSION" --notes-file "$notes" --verify-tag "${pre[@]}"
+          gh release create "$GITHUB_REF_NAME" release/* --title "GoDesk $VERSION" --notes-file "$notes" --verify-tag "${pre[@]}"

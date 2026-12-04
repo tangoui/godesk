@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kkdesk_mobile/activity_history.dart';
-import 'package:kkdesk_mobile/mobile_services.dart';
+import 'package:godesk_mobile/activity_history.dart';
+import 'package:godesk_mobile/mobile_services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -12,7 +12,7 @@ void main() {
     'connections retain device ID and operating system across reloads',
     () async {
       SharedPreferences.setMockInitialValues({
-        'connections': [
+        'godesk.connections': [
           jsonEncode(['旧电脑', '2026-11-25T19:00:00Z', 54000, '直连']),
         ],
       });

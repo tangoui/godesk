@@ -45,7 +45,7 @@ class RemoteUnlock {
     final host = _hostKey();
     if (host == null) return null;
     try {
-      return 'remote.unlock.v1.${fingerprint(decodePairBytes(host, 32))}';
+      return 'godesk.remote.unlock.v1.${fingerprint(decodePairBytes(host, 32))}';
     } on FormatException {
       return null;
     }

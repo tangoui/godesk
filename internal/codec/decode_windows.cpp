@@ -215,7 +215,7 @@ int32_t mmdec_create(void *device, void *manager, int32_t software, mmDecW **out
         mmdec_destroy(d);
         return hr;
     }
-    const char *why = software ? "KKDESK_DECODER=software" : nullptr;
+    const char *why = software ? "GODESK_DECODER=software" : nullptr;
     IMFAttributes *attr = nullptr;
     if (SUCCEEDED(d->mft->GetAttributes(&attr)) && attr) {
         attr->SetUINT32(CODECAPI_AVLowLatencyMode, TRUE);

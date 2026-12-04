@@ -20,11 +20,11 @@ func TestSingleInstanceOnlyForTheAppItself(t *testing.T) {
 }
 
 func TestSingleInstanceKeyFollowsConfigDir(t *testing.T) {
-	a, b := singleInstanceKey(`C:\Users\a\AppData\Roaming\kkdesk`), singleInstanceKey(`D:\tmp\kkdesk-b`)
+	a, b := singleInstanceKey(`C:\Users\a\AppData\Roaming\godesk`), singleInstanceKey(`D:\tmp\godesk-b`)
 	if a == b {
 		t.Fatal("instances with different configuration folders share a key")
 	}
-	if a != singleInstanceKey(`C:\Users\a\AppData\Roaming\kkdesk`) {
+	if a != singleInstanceKey(`C:\Users\a\AppData\Roaming\godesk`) {
 		t.Fatal("key is not stable")
 	}
 }

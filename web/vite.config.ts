@@ -6,7 +6,7 @@ export default defineConfig({
 	build: { target: ["chrome110", "firefox115", "safari16.4"] },
 	plugins: [
 		{
-			name: "kkdesk-precompressed-assets",
+			name: "godesk-precompressed-assets",
 			apply: "build",
 			generateBundle: {
 				order: "post",

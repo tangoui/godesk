@@ -129,7 +129,7 @@ class TransferCenter extends ChangeNotifier {
   late final Future<void> _loading;
   Future<void> _saving = Future.value();
   bool _disposed = false;
-  static const _historyKey = 'files.ui.history.v1';
+  static const _historyKey = 'godesk.files.ui.history.v1';
 
   List<ActiveTransfer> get active => [
     for (final connection in _connections.keys)

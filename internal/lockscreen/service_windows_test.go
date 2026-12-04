@@ -28,7 +28,7 @@ func TestHelperTokenCanMoveToTheConsoleSession(t *testing.T) {
 // cannot open the SYSTEM helper process. A pipe this test serves reports this
 // session, and is refused because its owner is not LocalSystem.
 func TestPipeServerVerificationUsesThePipe(t *testing.T) {
-	name, _ := windows.UTF16PtrFromString(`\\.\pipe\kkdesk-lockscreen-test-` + t.Name())
+	name, _ := windows.UTF16PtrFromString(`\\.\pipe\godesk-lockscreen-test-` + t.Name())
 	server, err := windows.CreateNamedPipe(name, windows.PIPE_ACCESS_DUPLEX, windows.PIPE_TYPE_BYTE, 1, 4096, 4096, 0, nil)
 	if err != nil {
 		t.Fatal(err)

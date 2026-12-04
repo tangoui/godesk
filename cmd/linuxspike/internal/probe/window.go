@@ -12,7 +12,7 @@ import (
 )
 
 func Window(title string, opts uihost.NativeHostOptions, observe func(*ui.Context, *uihost.NativeHostW)) {
-	app := tango.New(tango.Options{Name: title, ID: "com.kkdesk.linuxspike"})
+	app := tango.New(tango.Options{Name: title, ID: "com.godesk.linuxspike"})
 	app.OnReady(func() {
 		_, _, err := uihost.Open(app, uihost.Options{Surface: tango.SurfaceOptions{
 			Title: title, Width: 672, Height: 432, Resizable: true, Centered: true,

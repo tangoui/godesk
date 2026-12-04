@@ -15,7 +15,7 @@ class BrandMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Image.asset(
-    'assets/kkdesk_mark.png',
+    'assets/godesk_mark.png',
     width: size,
     height: size,
     excludeFromSemantics: true,
@@ -176,7 +176,7 @@ Future<bool> confirmForgetLanIdentity(
   final confirmed = await kConfirm(
     context,
     title: '忘记这台电脑的身份',
-    message: '只有确认对方重装了 kkdesk 时才这样做，否则可能连到冒充的电脑。',
+    message: '只有确认对方重装了 GoDesk 时才这样做，否则可能连到冒充的电脑。',
     confirm: '忘记身份',
     danger: true,
   );

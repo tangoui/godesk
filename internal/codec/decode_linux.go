@@ -90,10 +90,10 @@ func (d *linuxDecoder) choose(au []byte, pts uint64) (uintptr, error) {
 	})
 	if err == nil {
 		d.gst = &c
-		log.Printf("kkdesk viewer: decoder: %s", d.info)
+		log.Printf("godesk viewer: decoder: %s", d.info)
 		return sample, nil
 	}
-	log.Printf("kkdesk codec: system decoder unavailable: %v", err)
+	log.Printf("godesk codec: system decoder unavailable: %v", err)
 	ctx, cancel := cancelOnDone(d.done)
 	d.cancelInstall = cancel
 	result := make(chan ciscoInstallation, 1)
@@ -132,7 +132,7 @@ func (d *linuxDecoder) openCisco(au []byte, pts uint64) (uintptr, error) {
 		return 0, fmt.Errorf("%w: %v", ErrDecoderUnavailable, err)
 	}
 	d.info = "Cisco OpenH264 2.6.0 (software)"
-	log.Printf("kkdesk viewer: decoder: %s", d.info)
+	log.Printf("godesk viewer: decoder: %s", d.info)
 	return d.decodeCisco(au, pts)
 }
 

@@ -4,6 +4,9 @@ set -euo pipefail
 deb=$1
 arch=$2
 test "$(dpkg-deb -f "$deb" Architecture)" = "$arch"
+test "$(dpkg-deb -f "$deb" Package)" = godesk
+dpkg-deb --fsys-tarfile "$deb" | tar -xOf - ./usr/share/applications/com.godesk.desktop.desktop |
+    awk '/^Name=GoDesk$/ { name = 1 } /^Exec=GoDesk %U$/ { exec = 1 } END { exit !(name && exec) }'
 require_field() {
     local field=$1 package
     shift

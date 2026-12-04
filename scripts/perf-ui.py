@@ -44,14 +44,14 @@ def measure(binary, output, port, allow_remote, sample_idle):
     output.mkdir()
     cfg = output / "cfg"
     cfg.mkdir()
-    (cfg / "kkdesk.json").write_text(json.dumps({
+    (cfg / "godesk.json").write_text(json.dumps({
         "version": 1,
         "settings": {"allowRemote": allow_remote, "port": port},
         "devices": [{"id": "d1", "name": "UI perf fixture", "addr": f"127.0.0.1:{port}"}],
     }))
     token = output / "automation.json"
     env = dict(os.environ, TANGO_LAUNCH_BACKGROUND="1", TANGO_AUTOMATION="127.0.0.1:0",
-               TANGO_AUTOMATION_TOKEN_FILE=str(token), KKDESK_CONFIG_DIR=str(cfg))
+               TANGO_AUTOMATION_TOKEN_FILE=str(token), GODESK_CONFIG_DIR=str(cfg))
     with (output / "desktop.log").open("w") as log:
         start = time.monotonic_ns()
         proc = subprocess.Popen([binary], env=env, stdout=log, stderr=log)
@@ -61,7 +61,7 @@ def measure(binary, output, port, allow_remote, sample_idle):
             with socket.create_connection((host, int(port)), timeout=15) as conn:
                 call(conn, "hello", token=channel["token"])
                 window = until(lambda: next((w["id"] for w in call(conn, "windows").get("windows", [])
-                                             if w["title"] == "kkdesk" and w["visible"]), None))
+                                             if w["title"] == "godesk" and w["visible"]), None))
                 def find(name, role="", op="find", contains=False):
                     query = {"name": name, "role": role}
                     if contains:

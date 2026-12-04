@@ -26,9 +26,9 @@ func TestE2EPairingDialogs(t *testing.T) {
 	dir := t.TempDir()
 	instance := automation.LaunchOptions(t, ".", automation.Options{
 		Args: []string{"-listen", "127.0.0.1:0", "-applog", ""},
-		Env:  []string{"KKDESK_CONFIG_DIR=" + dir, "TANGO_LAUNCH_BACKGROUND=1"},
+		Env:  []string{"GODESK_CONFIG_DIR=" + dir, "TANGO_LAUNCH_BACKGROUND=1"},
 	})
-	window := instance.Window("kkdesk")
+	window := instance.Window("GoDesk")
 	if first := window.FindRegexp(a11y.RoleButton, "^(稍后|复制并分享)$"); first.Name() == "稍后" {
 		first.Click()
 	}
@@ -36,7 +36,7 @@ func TestE2EPairingDialogs(t *testing.T) {
 	window.Find(a11y.RoleText, "手动配对码").Wait()
 	window.FindRegexp(a11y.RoleText, "^[A-Z2-7]{4}(-[A-Z2-7]{4}){3}$").Wait()
 	window.FindRegexp(a11y.RoleText, "[0-9]{2}:[0-9]{2} 后自动刷新").Wait()
-	shots := os.Getenv("KKDESK_PAIRING_SHOTS")
+	shots := os.Getenv("GODESK_PAIRING_SHOTS")
 	if shots != "" {
 		if err := os.MkdirAll(shots, 0755); err != nil {
 			t.Fatal(err)
@@ -79,7 +79,7 @@ for barcode in request.results ?? [] {
 		t.Fatalf("decode rendered QR: %v", err)
 	}
 	uri, err := url.Parse(string(bytes.TrimSpace(out)))
-	if err != nil || uri.Scheme != "kkdesk" || uri.Host != "pair" {
+	if err != nil || uri.Scheme != "godesk" || uri.Host != "pair" {
 		t.Fatalf("rendered QR does not contain a pairing invitation: %v", err)
 	}
 	qr := uri.Query()

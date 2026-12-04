@@ -44,7 +44,7 @@ func (m *Main) remoteDeviceCode(c *ui.Context, hs app.HostState) {
 // cross-network service, then the service's address, public key and token.
 func (m *Main) remoteSettings(c *ui.Context, f *ui.FormW, hs app.HostState) {
 	s := &m.set
-	f.Item("当前状态").Help("两台电脑不在同一个网络时，通过自己部署的跨网服务（kkdesk-server）用设备码连接。").Body(func() {
+	f.Item("当前状态").Help("两台电脑不在同一个网络时，通过自己部署的跨网服务（godesk-server）用设备码连接。").Body(func() {
 		controlRow(c, func() {
 			th := c.Theme
 			switch {
@@ -82,7 +82,7 @@ func (m *Main) remoteSettings(c *ui.Context, f *ui.FormW, hs app.HostState) {
 		ui.Input(c, &s.remotePublicKey).Placeholder("IP 模式填服务端输出的公钥").A11yLabel("跨网服务器公钥")
 	})
 	helpGap(c)
-	f.Item("服务密钥").Help("服务端的 KKDESK_SERVER_TOKEN，两台电脑填同一个。").Body(func() {
+	f.Item("服务密钥").Help("服务端的 GODESK_SERVER_TOKEN，两台电脑填同一个。").Body(func() {
 		ui.Row(c, func() {
 			field := ui.Input(c, &s.remoteToken).Password().A11yLabel("跨网服务密钥")
 			field.Layout(layout.Grow(1), layout.MinW(0))

@@ -1,4 +1,4 @@
-package com.kkdesk.kkdesk_mobile
+package com.godesk.mobile
 
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -47,7 +47,7 @@ internal class MediaUploadPicker(private val activity: FlutterFragmentActivity) 
     }
 
     fun register(messenger: BinaryMessenger) {
-        MethodChannel(messenger, "kkdesk/media_upload").setMethodCallHandler { call, result ->
+        MethodChannel(messenger, "godesk/media_upload").setMethodCallHandler { call, result ->
             when {
                 call.method != "pick" -> result.notImplemented()
                 pending != null -> result.error("media_picker_busy", "Picker already open", null)

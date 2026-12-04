@@ -5,10 +5,10 @@ import 'dart:io';
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kkdesk_mobile/desktop_meta.dart';
-import 'package:kkdesk_mobile/lan_session.dart';
-import 'package:kkdesk_mobile/pairing/protocol.dart';
-import 'package:kkdesk_mobile/pairing/transport.dart';
+import 'package:godesk_mobile/desktop_meta.dart';
+import 'package:godesk_mobile/lan_session.dart';
+import 'package:godesk_mobile/pairing/protocol.dart';
+import 'package:godesk_mobile/pairing/transport.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:shared_preferences_platform_interface/types.dart';
@@ -40,7 +40,7 @@ void main() {
       final host = await Ed25519().newKeyPairFromSeed(Uint8List(32));
       final key = encodePairBytes((await host.extractPublicKey()).bytes);
       final signature = await Ed25519().sign([
-        ...utf8.encode('kkdesk host answer v2\x00'),
+        ...utf8.encode('godesk host answer v2\x00'),
         0,
         0,
         0,

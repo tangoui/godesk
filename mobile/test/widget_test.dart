@@ -2,15 +2,15 @@ import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kkdesk_mobile/main.dart';
-import 'package:kkdesk_mobile/mobile_services.dart';
-import 'package:kkdesk_mobile/touch_controller.dart';
+import 'package:godesk_mobile/main.dart';
+import 'package:godesk_mobile/mobile_services.dart';
+import 'package:godesk_mobile/touch_controller.dart';
 
 Future<MobileServices> openApp(WidgetTester tester) async {
   await tester.binding.setSurfaceSize(const Size(390, 844));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   final services = MobileServices.demo();
-  await tester.pumpWidget(KkdeskApp(services: services));
+  await tester.pumpWidget(GoDeskApp(services: services));
   await tester.pumpAndSettle();
   return services;
 }
@@ -119,7 +119,7 @@ void main() {
     final services = MobileServices.demo();
     await tester.binding.setSurfaceSize(const Size(844, 390));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(KkdeskApp(services: services));
+    await tester.pumpWidget(GoDeskApp(services: services));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('connect-mac')));
     await tester.pump();
@@ -194,7 +194,7 @@ void main() {
     (tester) async {
       final biometrics = _RejectBiometrics();
       final services = MobileServices.demo(biometrics: biometrics);
-      await tester.pumpWidget(KkdeskApp(services: services));
+      await tester.pumpWidget(GoDeskApp(services: services));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('connect-office')));
       await tester.pumpAndSettle();

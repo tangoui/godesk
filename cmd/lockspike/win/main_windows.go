@@ -18,7 +18,7 @@ import (
 	"golang.org/x/sys/windows/svc/mgr"
 )
 
-const serviceName = "KKDeskLockSpike"
+const serviceName = "GoDeskLockSpike"
 
 func main() {
 	if err := run(os.Args[1:]); err != nil {
@@ -29,7 +29,7 @@ func main() {
 
 func run(args []string) error {
 	if len(args) != 1 {
-		return errors.New("usage: kkdesk-lockspike.exe -spike-service-install | -spike-service-uninstall")
+		return errors.New("usage: godesk-lockspike.exe -spike-service-install | -spike-service-uninstall")
 	}
 	switch args[0] {
 	case "-spike-service-install":
@@ -80,11 +80,11 @@ func installDir() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(programFiles, "KKDeskLockSpike"), nil
+	return filepath.Join(programFiles, "GoDeskLockSpike"), nil
 }
 
 func exePath(dir string) string {
-	return filepath.Join(dir, "kkdesk-lockspike.exe")
+	return filepath.Join(dir, "godesk-lockspike.exe")
 }
 
 func checkSystemProcess() (string, error) {
@@ -157,7 +157,7 @@ func install() (retErr error) {
 	}
 	job, err := control.CreateService(serviceName, exePath(dir), mgr.Config{
 		StartType:   mgr.StartManual,
-		DisplayName: "KKDesk Lock Screen Spike",
+		DisplayName: "GoDesk Lock Screen Spike",
 		Description: "One-shot local lock screen feasibility probe",
 	}, "-service")
 	if err != nil {
@@ -224,7 +224,7 @@ func removeInstallFiles(dir string) error {
 	if attrs&windows.FILE_ATTRIBUTE_REPARSE_POINT != 0 {
 		return fmt.Errorf("refusing to remove reparse point %s", dir)
 	}
-	for _, name := range []string{"kkdesk-lockspike.exe", "service.log", "helper.log", "before.png", "after.png"} {
+	for _, name := range []string{"godesk-lockspike.exe", "service.log", "helper.log", "before.png", "after.png"} {
 		err := os.Remove(filepath.Join(dir, name))
 		if err != nil && !errors.Is(err, os.ErrNotExist) {
 			return err

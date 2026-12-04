@@ -19,7 +19,7 @@ import (
 )
 
 const (
-	macSocket = "/var/run/com.kkdesk.lockscreen.sock"
+	macSocket = "/var/run/com.godesk.lockscreen.sock"
 	macHost   = 1
 	macAgent  = 2
 	macFD     = 3
@@ -214,7 +214,7 @@ func runMacAgent() error {
 		if macConsoleUser() == uid {
 			if err := macAgentSession(uid); err != nil && !errors.Is(err, ErrUnavailable) && !errors.Is(err, ErrService) &&
 				!errors.Is(err, io.EOF) && !errors.Is(err, os.ErrDeadlineExceeded) {
-				log.Printf("kkdesk lock screen agent: %v", err)
+				log.Printf("godesk lock screen agent: %v", err)
 			}
 		}
 		time.Sleep(time.Second)

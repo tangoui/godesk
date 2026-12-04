@@ -57,7 +57,7 @@ func (g *screenRecordingGuide) dialog(c *ui.Context, dev bool, openSettings func
 			if dev {
 				ui.Text(c, "请在「录屏与系统录音」中允许启动 tan dev 的终端应用（如 MinCode）。").Secondary()
 			} else {
-				ui.Text(c, "请在「录屏与系统录音」中开启 kkdesk 的权限。").Secondary()
+				ui.Text(c, "请在「录屏与系统录音」中开启 GoDesk 的权限。").Secondary()
 			}
 			ui.Text(c, "列表中没有对应应用时，点「＋」添加。").Secondary()
 			ui.Text(c, "如果 macOS 提示退出并重新打开，请按提示操作。").Secondary()
@@ -67,7 +67,7 @@ func (g *screenRecordingGuide) dialog(c *ui.Context, dev bool, openSettings func
 		return
 	}
 	if err := openSettings(); err != nil {
-		log.Printf("kkdesk: open Screen Recording settings: %v", err)
+		log.Printf("godesk: open Screen Recording settings: %v", err)
 		ui.Message(c, "error", "无法打开系统设置，请手动前往「隐私与安全性 › 录屏与系统录音」。")
 		return
 	}

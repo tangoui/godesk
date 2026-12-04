@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kkdesk_mobile/lan_protocol.dart';
+import 'package:godesk_mobile/lan_protocol.dart';
 
 void main() {
   test(

@@ -2,10 +2,10 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kkdesk_mobile/ui/kit/kit.dart';
+import 'package:godesk_mobile/ui/kit/kit.dart';
 
 void main() {
-  test('app source uses kkdesk controls', () {
+  test('app source uses godesk controls', () {
     final forbidden = RegExp(
       r'\b(AlertDialog|SnackBar|ListTile|AppBar|CircularProgressIndicator|FilledButton|TextButton|OutlinedButton|TextField|TextFormField|showDialog|showModalBottomSheet|showAboutDialog)\b',
     );

@@ -1,5 +1,5 @@
-#ifndef KKDESK_PRIVACY_DARWIN_H
-#define KKDESK_PRIVACY_DARWIN_H
+#ifndef GODESK_PRIVACY_DARWIN_H
+#define GODESK_PRIVACY_DARWIN_H
 
 #include <stddef.h>
 #include <stdint.h>

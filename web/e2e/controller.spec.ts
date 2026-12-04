@@ -7,14 +7,14 @@ import { homedir, tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { expect, test } from "@playwright/test";
 
-const token = "isolated-test-service-token-kkdesk";
-const turnSecret = "isolated-test-relay-secret-kkdesk";
+const token = "isolated-test-service-token-godesk";
+const turnSecret = "isolated-test-relay-secret-godesk";
 const webToken = "isolated-web-password";
-const evidence = process.env.KKDESK_WEB_EVIDENCE;
+const evidence = process.env.GODESK_WEB_EVIDENCE;
 const hash = (value: Buffer) =>
 	createHash("sha256").update(value).digest("hex");
-const fixturePath = process.env.KKDESK_WEB_FIXTURE;
-const serverPath = process.env.KKDESK_WEB_SERVER;
+const fixturePath = process.env.GODESK_WEB_FIXTURE;
+const serverPath = process.env.GODESK_WEB_SERVER;
 
 async function tcpPort() {
 	const server = createServer();
@@ -75,10 +75,10 @@ async function read(name: string) {
 test.beforeAll(async ({ request }, info) => {
 	if (!fixturePath || !serverPath)
 		throw new Error(
-			"Build kkdesk-server and go test -c ./internal/app, then set KKDESK_WEB_SERVER and KKDESK_WEB_FIXTURE.",
+			"Build godesk-server and go test -c ./internal/app, then set GODESK_WEB_SERVER and GODESK_WEB_FIXTURE.",
 		);
-	dir = await mkdtemp(join(tmpdir(), "kkdesk-web-e2e-"));
-	folder = await mkdtemp(join(homedir(), "kkdesk-web-transfer-"));
+	dir = await mkdtemp(join(tmpdir(), "godesk-web-e2e-"));
+	folder = await mkdtemp(join(homedir(), "godesk-web-transfer-"));
 	const port = await tcpPort();
 	const cert = join(dir, "cert.pem");
 	const key = join(dir, "key.pem");
@@ -107,7 +107,7 @@ test.beforeAll(async ({ request }, info) => {
 	);
 
 	remote = `https://127.0.0.1:${port}`;
-	const env = { KKDESK_SERVER_TOKEN: token, KKDESK_TURN_SECRET: turnSecret };
+	const env = { GODESK_SERVER_TOKEN: token, GODESK_TURN_SECRET: turnSecret };
 	server = launch(
 		serverPath,
 		[
@@ -147,9 +147,9 @@ test.beforeAll(async ({ request }, info) => {
 		["-test.run=^TestWebE2EHost$", "-test.v", "-test.timeout=4m"],
 		{
 			...env,
-			KKDESK_WEB_E2E_DIR: dir,
-			KKDESK_WEB_E2E_SERVER: remote,
-			KKDESK_WEB_E2E_CA: cert,
+			GODESK_WEB_E2E_DIR: dir,
+			GODESK_WEB_E2E_SERVER: remote,
+			GODESK_WEB_E2E_CA: cert,
 		},
 		join(dir, "host.log"),
 	);
@@ -304,7 +304,7 @@ for (const method of ["remote", "lan"] as const) {
 		await page.mouse.move(380, 12);
 		await page.locator("#open-clipboard").click();
 		await expect(page.locator("#remote-clipboard")).toHaveValue(
-			"来自被控端 · kkdesk",
+			"来自被控端 · GoDesk",
 		);
 		await page.locator("#send-clipboard").fill(`浏览器 → 被控端 · ${method}`);
 		await page.locator("#paste-remote").click();

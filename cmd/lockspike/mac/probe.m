@@ -169,7 +169,7 @@ static void captureDisplayStream(NSString *path) {
         report(@"CGDisplayStream no main display");
         return;
     }
-    dispatch_queue_t queue = dispatch_queue_create("com.kkdesk.lockspike.displaystream", DISPATCH_QUEUE_SERIAL);
+    dispatch_queue_t queue = dispatch_queue_create("com.godesk.lockspike.displaystream", DISPATCH_QUEUE_SERIAL);
     dispatch_semaphore_t ready = dispatch_semaphore_create(0);
     __block CGImageRef image = NULL;
     __block BOOL finished = NO;
@@ -301,11 +301,11 @@ static int watch(NSString *mode, NSString *tap, NSString *directory, NSString *e
 static int service(NSString *action, NSString *kind) {
     SMAppService *job;
     if ([kind isEqualToString:@"daemon"]) {
-        job = [SMAppService daemonServiceWithPlistName:@"com.kkdesk.lockspike.sm.daemon.plist"];
+        job = [SMAppService daemonServiceWithPlistName:@"com.godesk.lockspike.sm.daemon.plist"];
     } else if ([kind isEqualToString:@"agent"]) {
-        job = [SMAppService agentServiceWithPlistName:@"com.kkdesk.lockspike.sm.agent.plist"];
+        job = [SMAppService agentServiceWithPlistName:@"com.godesk.lockspike.sm.agent.plist"];
     } else if ([kind isEqualToString:@"loginwindow"]) {
-        job = [SMAppService agentServiceWithPlistName:@"com.kkdesk.lockspike.sm.loginwindow.plist"];
+        job = [SMAppService agentServiceWithPlistName:@"com.godesk.lockspike.sm.loginwindow.plist"];
     } else {
         return 2;
     }

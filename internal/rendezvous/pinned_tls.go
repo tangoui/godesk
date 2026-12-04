@@ -77,7 +77,7 @@ func createIdentityKey(path string) error {
 	if err != nil {
 		return err
 	}
-	file, err := os.CreateTemp(filepath.Dir(path), ".kkdesk-identity-*")
+	file, err := os.CreateTemp(filepath.Dir(path), ".godesk-identity-*")
 	if err != nil {
 		return err
 	}

@@ -1,4 +1,4 @@
-package com.kkdesk.kkdesk_mobile
+package com.godesk.mobile
 
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -21,7 +21,7 @@ class MainActivity : FlutterFragmentActivity() {
         super.configureFlutterEngine(flutterEngine)
         mediaUploadPicker.register(flutterEngine.dartExecutor.binaryMessenger)
         biometricKey.register(flutterEngine.dartExecutor.binaryMessenger)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "kkdesk/display")
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "godesk/display")
             .setMethodCallHandler { call, result ->
                 if (call.method != "setImmersive") {
                     result.notImplemented()

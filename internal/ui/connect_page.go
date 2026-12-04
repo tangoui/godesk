@@ -172,7 +172,7 @@ func hostStatus(hs app.HostState) string {
 // shareText is what 复制并分享 puts on the clipboard.
 func shareText(hs app.HostState) string {
 	var b strings.Builder
-	b.WriteString("用 kkdesk 远程协助我：\n")
+	b.WriteString("用 GoDesk 远程协助我：\n")
 	for _, a := range hs.Addrs {
 		fmt.Fprintf(&b, "局域网地址 %s:%d\n", a, hs.Port)
 	}

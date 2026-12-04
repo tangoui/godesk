@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kkdesk_mobile/files/file_protocol.dart';
+import 'package:godesk_mobile/files/file_protocol.dart';
 
 void main() {
   final fixtures = Directory('test/fixtures/files');

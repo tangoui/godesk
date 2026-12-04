@@ -1,12 +1,12 @@
-// Package config is kkdesk's local configuration: the settings of the 设置
+// Package config is GoDesk's local configuration: the settings of the 设置
 // page and the address book of 我的设备. Everything lives in one JSON file
 // in the user's configuration directory (macOS ~/Library/Application
-// Support/kkdesk, Windows %APPDATA%\kkdesk; KKDESK_CONFIG_DIR overrides
+// Support/godesk, Windows %APPDATA%\godesk; GODESK_CONFIG_DIR overrides
 // it). There is no account: nothing leaves this machine.
 //
 // Writes are atomic (temporary file, then rename), the Store is safe for
 // concurrent use, and a file that cannot be read is moved aside as
-// kkdesk.json.bad so that the program still starts with the defaults.
+// godesk.json.bad so that the program still starts with the defaults.
 package config
 
 import (
@@ -23,10 +23,10 @@ import (
 
 // EnvDir overrides the configuration directory (tests, a second instance
 // next to "tan dev").
-const EnvDir = "KKDESK_CONFIG_DIR"
+const EnvDir = "GODESK_CONFIG_DIR"
 
 // FileName is the configuration file inside the directory.
-const FileName = "kkdesk.json"
+const FileName = "godesk.json"
 
 // DefaultPort is the default listening port of the host.
 const DefaultPort = 21118
@@ -208,8 +208,8 @@ type Store struct {
 	nextID     int
 }
 
-// Dir returns the configuration directory: $KKDESK_CONFIG_DIR, else
-// os.UserConfigDir()/kkdesk.
+// Dir returns the configuration directory: $GODESK_CONFIG_DIR, else
+// os.UserConfigDir()/godesk.
 func Dir() (string, error) {
 	if d := os.Getenv(EnvDir); d != "" {
 		return d, nil
@@ -218,12 +218,12 @@ func Dir() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(base, "kkdesk"), nil
+	return filepath.Join(base, "godesk"), nil
 }
 
-// Open loads dir/kkdesk.json. It always returns a usable store: when the
+// Open loads dir/godesk.json. It always returns a usable store: when the
 // file is missing it holds the defaults (the file is created by the first
-// change); when the file is corrupt it is moved to kkdesk.json.bad, the
+// change); when the file is corrupt it is moved to godesk.json.bad, the
 // defaults are used and the error (ErrCorrupt) is also kept for Err; when
 // it cannot be read the defaults are used and the error returned.
 func Open(dir string) (*Store, error) {

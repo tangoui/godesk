@@ -46,14 +46,14 @@ func TestE2ERemote(t *testing.T) {
 	start := func(cfgDir string) *automation.App {
 		app := automation.LaunchOptions(t, ".", automation.Options{
 			Args: []string{"-listen", "127.0.0.1:0", "-applog", ""},
-			Env:  []string{"KKDESK_CONFIG_DIR=" + cfgDir, "TANGO_LAUNCH_BACKGROUND=1"},
+			Env:  []string{"GODESK_CONFIG_DIR=" + cfgDir, "TANGO_LAUNCH_BACKGROUND=1"},
 		})
 		t.Cleanup(func() {
 			if t.Failed() {
 				t.Log(app.Output())
 			}
 		})
-		w := app.Window("kkdesk")
+		w := app.Window("GoDesk")
 		if w.FindRegexp(a11y.RoleButton, "^(稍后|复制并分享)$").Name() == "稍后" {
 			w.Find(a11y.RoleButton, "稍后").Click()
 		}
@@ -68,7 +68,7 @@ func TestE2ERemote(t *testing.T) {
 	}
 	hostCfg := t.TempDir()
 	host, guest := start(hostCfg), start(t.TempDir())
-	hostWindow, guestWindow := host.Window("kkdesk"), guest.Window("kkdesk")
+	hostWindow, guestWindow := host.Window("GoDesk"), guest.Window("GoDesk")
 	code := hostWindow.FindRegexp(a11y.RoleText, "^GD-[A-Z2-7]{12}$").Name()
 	guestWindow.Find(a11y.RoleTextbox, "对方地址").SetValue(code)
 	store, err := config.Open(hostCfg)

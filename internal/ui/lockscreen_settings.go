@@ -65,7 +65,7 @@ func (m *Main) lockScreenSettings(c *ui.Context, f *ui.FormW, lastFailure sessio
 	} else if s.info.NeedsInstalledLaunch() && m.o.RestartError != nil {
 		item.Error(m.o.RestartError.Error())
 	} else if s.info.State == lockscreen.ComponentNeedsApproval {
-		item.Help("在 macOS「系统设置 › 通用 › 登录项与扩展」中批准 kkdesk。")
+		item.Help("在 macOS「系统设置 › 通用 › 登录项与扩展」中批准 GoDesk。")
 	} else if s.info.NeedsInstalledLaunch() {
 		item.Help("安装位置为 " + s.info.InstalledPath)
 	} else if runtime.GOOS == "darwin" {
@@ -83,7 +83,7 @@ func (m *Main) lockScreenSettings(c *ui.Context, f *ui.FormW, lastFailure sessio
 			case s.statusErr != nil:
 				ui.Text(c, "无法检查锁屏远控组件")
 			case s.info.NeedsInstalledLaunch():
-				ui.Text(c, "已安装，当前 kkdesk 未从安装位置运行")
+				ui.Text(c, "已安装，当前 GoDesk 未从安装位置运行")
 				if m.o.RestartInstalled != nil && ui.Button(c, "从安装位置重新启动").Clicked() {
 					m.checkLockScreenSettings(m.o.RestartInstalled)
 				}
@@ -106,7 +106,7 @@ func (m *Main) lockScreenSettings(c *ui.Context, f *ui.FormW, lastFailure sessio
 				}
 			case s.info.State == lockscreen.ComponentAbsent:
 				if s.info.InstalledPath == "" {
-					ui.Text(c, "当前 kkdesk 安装包没有锁屏远控组件")
+					ui.Text(c, "当前 GoDesk 安装包没有锁屏远控组件")
 				} else {
 					ui.Text(c, "未安装")
 				}

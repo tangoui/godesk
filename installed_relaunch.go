@@ -10,7 +10,7 @@ import (
 	"github.com/tangoui/tango/sys/autostart"
 )
 
-var errInstalledRelaunchUnconfirmed = errors.New("上次切换未能打开安装版 kkdesk，请手动重试")
+var errInstalledRelaunchUnconfirmed = errors.New("上次切换未能打开安装版 GoDesk，请手动重试")
 
 type installedAppPlatform interface {
 	Component() (lockscreen.ComponentInfo, error)
@@ -56,7 +56,7 @@ func (r *installedRelaunch) attempt(automatic bool) (bool, error) {
 		return false, err
 	}
 	if err := r.platform.StartInstalled(info.InstalledPath); err != nil {
-		return false, fmt.Errorf("无法从安装位置重新启动 kkdesk：%w", err)
+		return false, fmt.Errorf("无法从安装位置重新启动 GoDesk：%w", err)
 	}
 	return true, nil
 }

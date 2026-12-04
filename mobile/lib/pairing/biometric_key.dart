@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 class BiometricKey {
   const BiometricKey();
 
-  static const _channel = MethodChannel('kkdesk/biometric-key');
+  static const _channel = MethodChannel('godesk/biometric-key');
 
   Future<Uint8List> prepare(String id) async {
     final publicKey = await _invoke<Uint8List>('prepare', {'id': id});

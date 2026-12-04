@@ -125,7 +125,7 @@ func (d *hostDesktop) startLocked(ctx context.Context) error {
 		if changed {
 			// Start errors contain component, OS and IPC details only.
 			// Unlock requests use a separate path.
-			log.Printf("kkdesk host: start lock screen capture: %v", err)
+			log.Printf("godesk host: start lock screen capture: %v", err)
 		}
 		d.h.setLockScreenFailure(d.video.peer, state)
 		return nil
@@ -195,7 +195,7 @@ func (d *hostDesktop) stopSource() {
 	if normal != nil {
 		st := normal.Stats()
 		normal.Close()
-		log.Printf("kkdesk host: capture frames complete=%d idle=%d other=%d display-after-callback=%d resent=%d reopened=%d",
+		log.Printf("godesk host: capture frames complete=%d idle=%d other=%d display-after-callback=%d resent=%d reopened=%d",
 			st.Complete, st.Idle, st.Other, st.Late, st.Resent, st.Reopened)
 	}
 	d.video.mu.Lock()
@@ -244,10 +244,10 @@ func (d *hostDesktop) input(e input.Event) bool {
 			d.held.Track(e)
 		}
 		if reason := fmt.Sprint(err); err != nil && reason != d.inputErr {
-			log.Printf("kkdesk host: lock screen input: %v", err)
+			log.Printf("godesk host: lock screen input: %v", err)
 			d.inputErr = reason
 		} else if err == nil && d.inputErr != "" {
-			log.Printf("kkdesk host: lock screen input works again")
+			log.Printf("godesk host: lock screen input works again")
 			d.inputErr = ""
 		}
 	}

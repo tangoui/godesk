@@ -625,7 +625,7 @@ func errText(err error) string {
 	case errors.Is(err, files.ErrClosed):
 		return "连接已断开"
 	case errors.Is(err, files.ErrVersion):
-		return "对方的 kkdesk 版本不兼容，请升级"
+		return "对方的 GoDesk 版本不兼容，请升级"
 	case errors.Is(err, files.ErrInvalid):
 		return with("路径无效")
 	case errors.Is(err, context.DeadlineExceeded):
@@ -635,7 +635,7 @@ func errText(err error) string {
 	case detail != "":
 		return detail
 	}
-	log.Printf("kkdesk files: %v", err)
+	log.Printf("godesk files: %v", err)
 	return err.Error()
 }
 

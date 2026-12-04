@@ -27,11 +27,11 @@ else
     if [[ $mode == loginwindow ]]; then read -r _; fi
 fi
 case "$mode" in
-    aqua) launchctl print "gui/$(id -u)/com.kkdesk.lockspike.legacy.aqua" >>"$dest/launch.log" 2>&1 || true ;;
+    aqua) launchctl print "gui/$(id -u)/com.godesk.lockspike.legacy.aqua" >>"$dest/launch.log" 2>&1 || true ;;
     daemon|loginwindow)
-        root='/Library/Application Support/com.kkdesk.lockspike/result'
+        root='/Library/Application Support/com.godesk.lockspike/result'
         if [[ $mode == daemon ]]; then
-            launchctl print system/com.kkdesk.lockspike.legacy.daemon >>"$dest/launch.log" 2>&1 || true
+            launchctl print system/com.godesk.lockspike.legacy.daemon >>"$dest/launch.log" 2>&1 || true
         fi
         if ! sudo /usr/bin/tar -C "$root" -cf - . | /usr/bin/tar -C "$dest" -xf -; then
             printf '结果提取失败，先保留系统目录并查看 README 的恢复命令。\n' >&2

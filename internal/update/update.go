@@ -1,6 +1,6 @@
-// Package update configures kkdesk's self-update: Tango's service/updater
+// Package update configures godesk's self-update: Tango's service/updater
 // checks a signed manifest published with each GitHub release, downloads
-// the new version (a binary patch when possible), installs it after kkdesk
+// the new version (a binary patch when possible), installs it after godesk
 // quits and rolls back if the new version does not start. The window is
 // Tango's updateui. Releases are made by .github/workflows/release.yml.
 package update
@@ -20,13 +20,13 @@ const (
 	// TANGO_UPDATE_KEY secret of the release workflow).
 	PublicKey = "3jqU7A3Q7d3I1KjTQWbh4gf9+zOBDn1bIqYNJqy9imI="
 	// AppID must match the manifest's "app" (the id in tan.json).
-	AppID = "com.kkdesk.desktop"
+	AppID = "com.godesk.desktop"
 
 	// EnvURL replaces ManifestURL, for testing a release from a local
 	// server; the manifest must still be signed with the release key.
-	EnvURL = "KKDESK_UPDATE_URL"
+	EnvURL = "GODESK_UPDATE_URL"
 	// EnvOff turns self-update off (any non-empty value).
-	EnvOff = "KKDESK_NO_UPDATE"
+	EnvOff = "GODESK_NO_UPDATE"
 )
 
 // New returns the updater for this build, or nil when it cannot update
@@ -58,7 +58,7 @@ func ForDesktopInstall(u *updater.Updater, platform, exe, appImage string, prote
 			u.Target = userExe
 		}
 	case "linux":
-		if appImage != "" || exe == "/usr/bin/kkdesk" || exe == "/bin/kkdesk" {
+		if appImage != "" || exe == "/usr/bin/GoDesk" || exe == "/bin/GoDesk" {
 			return nil
 		}
 	}

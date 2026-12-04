@@ -11,6 +11,6 @@ import (
 // Gatekeeper checks it before it is opened or run, like a browser
 // download. Best effort.
 func markFromInternet(path string) {
-	v := fmt.Sprintf("0081;%08x;kkdesk;", time.Now().Unix())
+	v := fmt.Sprintf("0081;%08x;godesk;", time.Now().Unix())
 	_ = unix.Setxattr(path, "com.apple.quarantine", []byte(v), 0)
 }

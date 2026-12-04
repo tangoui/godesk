@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kkdesk_mobile/desktop_meta.dart';
+import 'package:godesk_mobile/desktop_meta.dart';
 
 void main() {
   test('requests use the Go meta bytes', () {

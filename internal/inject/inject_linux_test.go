@@ -38,7 +38,7 @@ func TestInjectRejectsWayland(t *testing.T) {
 }
 
 func TestXTestInjection(t *testing.T) {
-	if os.Getenv("KKDESK_TEST_X11") == "" {
+	if os.Getenv("GODESK_TEST_X11") == "" {
 		t.Skip("requires an X11 server or Xvfb")
 	}
 	t.Setenv("XDG_SESSION_TYPE", "x11")

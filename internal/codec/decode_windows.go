@@ -59,13 +59,13 @@ type mfDecoder struct {
 
 // NewDecoder creates the H.264 decoder: D3D11 hardware decoding through
 // the shared device when the in-box decoder supports it, software decoding
-// otherwise (also when KKDESK_DECODER=software). The returned value also
+// otherwise (also when GODESK_DECODER=software). The returned value also
 // implements Info() string.
 func NewDecoder(out DecodeOutput) (Decoder, error) {
 	if out == nil {
 		return nil, errors.New("codec: nil decoder output")
 	}
-	d := &mfDecoder{out: out, software: os.Getenv("KKDESK_DECODER") == "software", captures: map[int64]time.Time{}}
+	d := &mfDecoder{out: out, software: os.Getenv("GODESK_DECODER") == "software", captures: map[int64]time.Time{}}
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	if err := d.open(); err != nil {

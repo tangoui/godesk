@@ -6,7 +6,7 @@ import (
 )
 
 func TestMacLockScreenRequiresTrustedPeerAndLockedConsole(t *testing.T) {
-	self := macCodeIdentity{team: "TEAM123456", identifier: "com.kkdesk.desktop"}
+	self := macCodeIdentity{team: "TEAM123456", identifier: "com.godesk.desktop"}
 	user := macPeer{uid: 501, code: self}
 	root := macPeer{uid: 0, code: self}
 	if !macPeerAllowed(self, user, 501) || !macPeerAllowed(self, root, 0) {

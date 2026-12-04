@@ -40,7 +40,7 @@ func main() {
 	var removeSource func(uint32) int32
 	var startSource uint32
 	var previous geom.Rect
-	probe.Window("kkdesk "+*sinkType, uihost.NativeHostOptions{
+	probe.Window("godesk "+*sinkType, uihost.NativeHostOptions{
 		PassInput: true,
 		Create: func() (uintptr, error) {
 			gst = probe.NewGST()

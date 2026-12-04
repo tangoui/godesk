@@ -4,11 +4,11 @@ import LocalAuthentication
 import Security
 
 final class BiometricKey {
-  private let queue = DispatchQueue(label: "kkdesk.biometric-key", qos: .userInitiated)
+  private let queue = DispatchQueue(label: "godesk.biometric-key", qos: .userInitiated)
   private var busy = false
 
   func register(with messenger: FlutterBinaryMessenger) {
-    let channel = FlutterMethodChannel(name: "kkdesk/biometric-key", binaryMessenger: messenger)
+    let channel = FlutterMethodChannel(name: "godesk/biometric-key", binaryMessenger: messenger)
     channel.setMethodCallHandler { [self] call, result in
       guard ["prepare", "sign", "remove"].contains(call.method) else {
         result(FlutterMethodNotImplemented)
@@ -33,7 +33,7 @@ final class BiometricKey {
       queue.async {
         let response: Any?
         do {
-          let tag = Data("kkdesk.biometric-key.v1.\(id)".utf8)
+          let tag = Data("godesk.biometric-key.v1.\(id)".utf8)
           let query = self.keyQuery(tag)
           switch method {
           case "prepare":

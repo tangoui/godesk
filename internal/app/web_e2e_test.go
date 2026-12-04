@@ -46,11 +46,11 @@ func (c *webTestClipboard) WriteText(value string) error {
 // production host signaling, local admission, clipboard and file handling.
 // The fixture generates video from one synthetic IDR and records input.
 func TestWebE2EHost(t *testing.T) {
-	dir := os.Getenv("KKDESK_WEB_E2E_DIR")
+	dir := os.Getenv("GODESK_WEB_E2E_DIR")
 	if dir == "" {
 		t.Skip("started by the browser integration tests")
 	}
-	ca, err := os.ReadFile(os.Getenv("KKDESK_WEB_E2E_CA"))
+	ca, err := os.ReadFile(os.Getenv("GODESK_WEB_E2E_CA"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -80,13 +80,13 @@ func TestWebE2EHost(t *testing.T) {
 		// accept and reject requests through the files written below.
 		Rotate: config.RotateNever, Clipboard: board,
 		Remote: rendezvous.Config{
-			URL: os.Getenv("KKDESK_WEB_E2E_SERVER"), Token: os.Getenv("KKDESK_SERVER_TOKEN"),
+			URL: os.Getenv("GODESK_WEB_E2E_SERVER"), Token: os.Getenv("GODESK_SERVER_TOKEN"),
 		},
 		streamDesktop: func(p *session.Peer, _ context.Context) error {
 			_ = p.SendAccessibility(true)
 			_ = p.SendCursor(session.CursorPointer)
 			_ = p.SendLockScreen(session.LockScreenUnlocked)
-			_ = p.SendClipboard("来自被控端 · kkdesk")
+			_ = p.SendClipboard("来自被控端 · GoDesk")
 			p.OnInput(func(event input.Event) { _ = results.Encode(event) })
 			defer p.OnInput(nil)
 			ticker := time.NewTicker(time.Second / 20)

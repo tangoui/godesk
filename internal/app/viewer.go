@@ -218,7 +218,7 @@ func (v *Viewer) Files() *files.Client {
 	if v.files == nil && v.peer != nil {
 		if ch := v.peer.FileChannel(); ch != nil {
 			v.files = files.NewClient(ch)
-			v.files.SetLogf(func(format string, args ...any) { log.Printf("kkdesk viewer: "+format, args...) })
+			v.files.SetLogf(func(format string, args ...any) { log.Printf("godesk viewer: "+format, args...) })
 		}
 	}
 	return v.files
@@ -237,7 +237,7 @@ const confirmWait = 5 * time.Second
 // the password from offline. It returns the confirmed key to expect. A
 // stranger controls its own answers, so nothing it does skips the question:
 // a failed probe fails the connection, and a host naming no key (an old
-// kkdesk, or someone hiding) is asked about with no code to compare
+// godesk, or someone hiding) is asked about with no code to compare
 // (ConfirmHost gets ""); only if the user goes on anyway is it dialed
 // without an expected key.
 func (v *Viewer) confirmFirstHost(ctx context.Context, isRemote bool) (string, error) {
@@ -406,7 +406,7 @@ func (v *Viewer) syncClipboard(p *session.Peer) (stop func()) {
 		Send:    p.SendClipboard,
 		Allowed: func() bool { return !v.ViewOnly() },
 		MaxLen:  session.MaxClipboard,
-		Logf:    func(format string, args ...any) { log.Printf("kkdesk viewer: "+format, args...) },
+		Logf:    func(format string, args ...any) { log.Printf("godesk viewer: "+format, args...) },
 	})
 	p.OnClipboard(cs.Receive)
 	return func() { p.OnClipboard(nil); cs.Stop() }
@@ -546,7 +546,7 @@ func (v *Viewer) SetQuality(bitrateBps, fps int) {
 	v.mu.Unlock()
 	if p != nil {
 		if err := p.SendQuality(session.Quality{BitrateBps: bitrateBps, FPS: fps}); err != nil {
-			log.Printf("kkdesk viewer: quality: %v", err)
+			log.Printf("godesk viewer: quality: %v", err)
 		}
 	}
 	v.notify()
@@ -592,7 +592,7 @@ func (v *Viewer) video(frame []byte, captureAt time.Time) {
 	if v.dec == nil {
 		d, err := codec.NewSessionDecoder(v.peerDone(), v.decoded)
 		if err != nil {
-			log.Printf("kkdesk viewer: decoder: %v", err)
+			log.Printf("godesk viewer: decoder: %v", err)
 			if runtime.GOOS == "linux" {
 				go v.end(err.Error())
 			} else {
@@ -602,7 +602,7 @@ func (v *Viewer) video(frame []byte, captureAt time.Time) {
 		}
 		v.dec = d
 		if in, ok := d.(interface{ Info() string }); ok && runtime.GOOS != "linux" {
-			log.Printf("kkdesk viewer: decoder: %s", in.Info())
+			log.Printf("godesk viewer: decoder: %s", in.Info())
 		}
 		go func() { <-v.peerDone(); d.Close() }()
 		// The first frame means the host accepted and streams: start the
@@ -623,7 +623,7 @@ func (v *Viewer) video(frame []byte, captureAt time.Time) {
 			return
 		}
 		if n := v.diagLogs.Add(1); n <= maxDiagLogs {
-			log.Printf("kkdesk viewer: decode %d bytes: %v", len(frame), err)
+			log.Printf("godesk viewer: decode %d bytes: %v", len(frame), err)
 		}
 		if time.Since(v.lastPLI) > 500*time.Millisecond {
 			v.lastPLI = time.Now()
@@ -648,7 +648,7 @@ func (v *Viewer) decoded(pix uintptr, captureAt time.Time) {
 		// Normal for the first pictures while the session window creates the
 		// view; for good when the window cannot host it (e.g. under tan dev).
 		if !v.noViewLogged.Swap(true) {
-			log.Printf("kkdesk viewer: decoded a picture but no display view is attached (logged once)")
+			log.Printf("godesk viewer: decoded a picture but no display view is attached (logged once)")
 		}
 		return
 	}
@@ -658,7 +658,7 @@ func (v *Viewer) decoded(pix uintptr, captureAt time.Time) {
 		enq, err = view.Enqueue(pix, captureAt)
 		if err != nil {
 			if n := v.diagLogs.Add(1); n <= maxDiagLogs {
-				log.Printf("kkdesk viewer: display: %v", err)
+				log.Printf("godesk viewer: display: %v", err)
 			}
 			return
 		}

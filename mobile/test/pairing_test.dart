@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kkdesk_mobile/pairing/protocol.dart';
+import 'package:godesk_mobile/pairing/protocol.dart';
 
 void main() {
   test('rejects an invitation with ambiguous or unsafe server settings', () {
     const base =
-        'kkdesk://pair?v=1&id=AAAAAAAAAAAAAAAAAAAAAA'
+        'godesk://pair?v=1&id=AAAAAAAAAAAAAAAAAAAAAA'
         '&c=one_time_code_abcdefghijklmnopqrstuvwxyz'
         '&fp=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
     expect(PairTarget.parse('$base&lan=192.168.1.2%3A21118').lan, [

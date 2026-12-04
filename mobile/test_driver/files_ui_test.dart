@@ -4,11 +4,11 @@ import 'package:flutter_driver/flutter_driver.dart';
 
 Future<void> main() async {
   final env = Platform.environment;
-  final platform = env['KKDESK_FILES_PLATFORM']!;
-  final device = env['KKDESK_FILES_DEVICE']!;
-  final host = env['KKDESK_FILES_ADDRESS']!;
-  final password = env['KKDESK_FILES_PASSWORD']!;
-  final fixture = env['KKDESK_FILES_FIXTURE']!;
+  final platform = env['GODESK_FILES_PLATFORM']!;
+  final device = env['GODESK_FILES_DEVICE']!;
+  final host = env['GODESK_FILES_ADDRESS']!;
+  final password = env['GODESK_FILES_PASSWORD']!;
+  final fixture = env['GODESK_FILES_FIXTURE']!;
   final output = Directory('../docs/mobile-ui-shots/files/$platform')
     ..createSync(recursive: true);
   final driver = await FlutterDriver.connect();
@@ -139,9 +139,9 @@ Future<void> main() async {
   }
 
   try {
-    if (env['KKDESK_FILES_PHOTO'] == 'skip') {
-      appearance = env['KKDESK_FILES_THEME'] ?? 'light';
-      if (env['KKDESK_FILES_RETURN_HOME'] == '1') {
+    if (env['GODESK_FILES_PHOTO'] == 'skip') {
+      appearance = env['GODESK_FILES_THEME'] ?? 'light';
+      if (env['GODESK_FILES_RETURN_HOME'] == '1') {
         await tip('返回');
         await tip('返回');
       }
@@ -151,7 +151,7 @@ Future<void> main() async {
       await phase(photos: false);
       return;
     }
-    if (env['KKDESK_FILES_RESUME_PHOTO'] == '1') {
+    if (env['GODESK_FILES_RESUME_PHOTO'] == '1') {
       await driver.waitFor(find.text('暂无进行中的传输'), timeout: timeout);
       await tip('返回');
       await tip('返回');

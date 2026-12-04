@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kkdesk_mobile/main.dart';
-import 'package:kkdesk_mobile/mobile_services.dart';
-import 'package:kkdesk_mobile/pairing/protocol.dart' show PairTarget;
-import 'package:kkdesk_mobile/ui/common.dart';
+import 'package:godesk_mobile/main.dart';
+import 'package:godesk_mobile/mobile_services.dart';
+import 'package:godesk_mobile/pairing/protocol.dart' show PairTarget;
+import 'package:godesk_mobile/ui/common.dart';
 
 void main() {
   testWidgets('manual pairing formats the code and hands a LAN URI to scan', (
@@ -14,7 +14,7 @@ void main() {
     final pairing = _RecordingPairingService();
     final demo = MobileServices.demo();
     await tester.pumpWidget(
-      KkdeskApp(
+      GoDeskApp(
         services: MobileServices(
           devices: demo.devices,
           pairing: pairing,
@@ -69,7 +69,7 @@ void main() {
     await tester.pumpAndSettle();
     final raw = pairing.inputs.single;
     final input = Uri.parse(raw);
-    expect(input.scheme, 'kkdesk');
+    expect(input.scheme, 'godesk');
     expect(input.host, 'manual');
     expect(input.queryParameters, {
       'lan': '[fd00::23]:9876',

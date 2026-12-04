@@ -13,7 +13,7 @@ import (
 func TestCredentialRoundTrip(t *testing.T) {
 	var suffix [16]byte
 	rand.Read(suffix[:])
-	store := nativeStore("kkdesk.unlock.test." + hex.EncodeToString(suffix[:]))
+	store := nativeStore("godesk.unlock.test." + hex.EncodeToString(suffix[:]))
 	account := "test-account"
 	t.Cleanup(func() {
 		if err := store.Delete(account); err != nil && !errors.Is(err, ErrNotFound) && !errors.Is(err, errStoreUnavailable) {

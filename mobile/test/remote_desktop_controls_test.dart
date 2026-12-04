@@ -2,13 +2,13 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kkdesk_mobile/desktop_meta.dart';
-import 'package:kkdesk_mobile/desktop_status.dart';
-import 'package:kkdesk_mobile/mobile_services.dart';
-import 'package:kkdesk_mobile/remote_unlock.dart';
-import 'package:kkdesk_mobile/touch_controller.dart';
-import 'package:kkdesk_mobile/ui/files/transfer_center.dart';
-import 'package:kkdesk_mobile/ui/remote.dart';
+import 'package:godesk_mobile/desktop_meta.dart';
+import 'package:godesk_mobile/desktop_status.dart';
+import 'package:godesk_mobile/mobile_services.dart';
+import 'package:godesk_mobile/remote_unlock.dart';
+import 'package:godesk_mobile/touch_controller.dart';
+import 'package:godesk_mobile/ui/files/transfer_center.dart';
+import 'package:godesk_mobile/ui/remote.dart';
 
 void main() {
   test('lock screen diagnostics match desktop wording', () {
@@ -18,8 +18,8 @@ void main() {
       '对方电脑已锁屏',
       '对方电脑未安装锁屏远控组件',
       '对方系统暂不支持锁屏远程操作',
-      '锁屏远控不可用（需要正式签名的 kkdesk）',
-      '对方的 kkdesk 未从安装位置运行，请在对方电脑上从安装位置启动 kkdesk',
+      '锁屏远控不可用（需要正式签名的 GoDesk）',
+      '对方的 GoDesk 未从安装位置运行，请在对方电脑上从安装位置启动 GoDesk',
       '对方锁屏远控服务未运行或无法连接助手',
       '请在对方电脑上更新锁屏远控组件',
       '对方锁屏远控组件出错，详见对方日志',

@@ -18,16 +18,16 @@ import flutter_webrtc
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
-    if let mediaRegistrar = engineBridge.pluginRegistry.registrar(forPlugin: "KKDeskMediaUpload") {
+    if let mediaRegistrar = engineBridge.pluginRegistry.registrar(forPlugin: "GoDeskMediaUpload") {
       mediaUploadPicker.register(with: mediaRegistrar.messenger())
     }
-    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "KKDeskBiometricKey") {
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "GoDeskBiometricKey") {
       biometricKey.register(with: registrar.messenger())
     }
-    guard let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "KKDeskSpike") else {
+    guard let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "GoDeskSpike") else {
       return
     }
-    let channel = FlutterMethodChannel(name: "kkdesk/spike", binaryMessenger: registrar.messenger())
+    let channel = FlutterMethodChannel(name: "godesk/spike", binaryMessenger: registrar.messenger())
     channel.setMethodCallHandler { [weak self] call, result in
       switch call.method {
       case "startFrameProbe":
@@ -68,7 +68,7 @@ import flutter_webrtc
 
   private func appendStats(_ line: String) throws {
     let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-    let file = documents.appendingPathComponent("kkdesk-spike.jsonl")
+    let file = documents.appendingPathComponent("godesk-spike.jsonl")
     let data = Data((line + "\n").utf8)
     if !FileManager.default.fileExists(atPath: file.path) {
       try data.write(to: file)
@@ -82,7 +82,7 @@ import flutter_webrtc
 }
 
 // The decoder delivers the original RTP timestamp. Read the wall clock on
-// this thread, before hopping to Dart, to match kkdesk's capture messages.
+// this thread, before hopping to Dart, to match godesk's capture messages.
 private final class FrameProbe: NSObject, RTCVideoRenderer {
   private var track: RTCVideoTrack?
   private let lock = NSLock()

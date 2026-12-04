@@ -13,20 +13,20 @@ jq --arg version "$previous" '.version = $version' tan.json > "$work/previous-pr
 # The previous manifest uses the same executable bytes. This reliably
 # yields a small patch even when the actual previous release is unavailable.
 tan keygen -o "$work/test-key"
-tan release-manifest -C "$work/previous-project" -build "$build" -key "$work/test-key.key" \
-    -windows exe -linux dir -o "$work/previous"
-tan release-manifest -build "$build" -key "$work/test-key.key" -windows exe -linux dir \
-    -prev "$work/previous" -o "$out"
+bash scripts/release-manifest.sh "$work/previous-project" "$build" "$work/previous" \
+    -key "$work/test-key.key"
+bash scripts/release-manifest.sh . "$build" "$out" \
+    -key "$work/test-key.key" -prev "$work/previous"
 manifest="$out/latest.json"
 jq -e --arg version "$version" '
     (.signature | length > 0) and
-    (.manifest.app == "com.kkdesk.desktop") and (.manifest.version == $version) and
+    (.manifest.app == "com.godesk.desktop") and (.manifest.version == $version) and
     (.manifest.platforms | length == 5)
 ' "$manifest" >/dev/null
 
 check_platform() {
     local platform=$1 format=$2 suffix=$3
-    local asset="kkdesk-$version-$platform$suffix"
+    local asset="godesk-$version-$platform$suffix"
     jq -e --arg platform "$platform" --arg format "$format" --arg asset "$asset" --arg previous "$previous" '
         .manifest.platforms[$platform] |
         .format == $format and .url == $asset and
@@ -45,4 +45,4 @@ check_platform darwin-amd64 app .app.tar.gz
 check_platform windows-amd64 exe .exe
 check_platform linux-amd64 dir .tar.gz
 check_platform linux-arm64 dir .tar.gz
-cmp "$build/windows-amd64/kkdesk.exe" "$out/kkdesk-$version-windows-amd64.exe"
+cmp "$build/windows-amd64/GoDesk.exe" "$out/godesk-$version-windows-amd64.exe"

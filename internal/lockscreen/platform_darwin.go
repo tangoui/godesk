@@ -20,8 +20,8 @@ import (
 )
 
 const (
-	macAgentPlist  = "com.kkdesk.lockscreen.agent.plist"
-	macDaemonPlist = "com.kkdesk.lockscreen.daemon.plist"
+	macAgentPlist  = "com.godesk.lockscreen.agent.plist"
+	macDaemonPlist = "com.godesk.lockscreen.daemon.plist"
 )
 
 func PlatformStart() StartFunc { return startMac }

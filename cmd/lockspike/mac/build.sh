@@ -1,20 +1,20 @@
 #!/bin/bash
 set -euo pipefail
 src=$(cd "$(dirname "$0")" && pwd)
-out=${1:-/Users/admin/min/outputs/kkdesk-lockscreen-spike/mac}
+out=${1:-/Users/admin/min/outputs/godesk-lockscreen-spike/mac}
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
 source "$src/plist.sh"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-app="$tmp/KKDeskLockSpike.app"
+app="$tmp/GoDeskLockSpike.app"
 contents="$app/Contents"
 mkdir -p "$contents"/{MacOS,Library/LaunchAgents,Library/LaunchDaemons}
 plist="$contents/Info.plist"
 plutil -create xml1 "$plist"
 plutil -insert CFBundleExecutable -string lockspike "$plist"
-plutil -insert CFBundleIdentifier -string com.kkdesk.lockspike "$plist"
-plutil -insert CFBundleName -string KKDeskLockSpike "$plist"
+plutil -insert CFBundleIdentifier -string com.godesk.lockspike "$plist"
+plutil -insert CFBundleName -string GoDeskLockSpike "$plist"
 plutil -insert CFBundlePackageType -string APPL "$plist"
 plutil -insert CFBundleVersion -string 1 "$plist"
 plutil -insert CFBundleShortVersionString -string 0.1 "$plist"
@@ -26,7 +26,7 @@ xcrun clang -fobjc-arc -fblocks -mmacosx-version-min=14.0 \
     -framework ImageIO -framework ScreenCaptureKit -framework Security -framework ServiceManagement \
     "$src/probe.m" -o "$contents/MacOS/lockspike"
 for kind in daemon agent loginwindow; do
-    label="com.kkdesk.lockspike.sm.$kind"
+    label="com.godesk.lockspike.sm.$kind"
     directory=LaunchAgents
     session=Aqua
     case "$kind" in
@@ -39,11 +39,11 @@ done
 
 codesign --force --sign "${LOCKSPIKE_SIGN_IDENTITY:--}" --options runtime "$app"
 codesign --verify --strict "$app"
-if [[ -e "$out/KKDeskLockSpike.app" ]]; then
+if [[ -e "$out/GoDeskLockSpike.app" ]]; then
     printf '请用空目录构建，以保留现有 app 和 TCC 授权记录。\n' >&2
     exit 1
 fi
-ditto "$app" "$out/KKDeskLockSpike.app"
+ditto "$app" "$out/GoDeskLockSpike.app"
 for script in install uninstall jobs probe-after-lock sm; do
     install -m 0755 "$src/$script.sh" "$out/$script.sh"
 done

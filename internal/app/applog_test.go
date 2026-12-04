@@ -20,7 +20,7 @@ func TestAppLogWithoutStderr(t *testing.T) {
 	os.Stderr = dead
 	defer func() { os.Stderr = saved }()
 
-	path := filepath.Join(t.TempDir(), "kkdesk.log")
+	path := filepath.Join(t.TempDir(), "godesk.log")
 	l, err := OpenAppLog(path)
 	if err != nil {
 		t.Fatal(err)

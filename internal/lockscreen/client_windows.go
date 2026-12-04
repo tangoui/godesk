@@ -200,7 +200,7 @@ func (s *windowsRemote) frames(ctx context.Context, maxWidth int, out func(captu
 				return
 			}
 			if err := conv.update(f, maxWidth, s.view+uintptr(off)); err != nil {
-				log.Printf("kkdesk lock screen: frame conversion: %v", err)
+				log.Printf("godesk lock screen: frame conversion: %v", err)
 				return
 			}
 			lastSequence = f.sequence

@@ -144,7 +144,7 @@ func checkSolid1080p(t *testing.T) {
 func TestDecode1080pCropped(t *testing.T) { checkSolid1080p(t) }
 
 func TestDecodeSoftware(t *testing.T) {
-	t.Setenv("KKDESK_DECODER", "software")
+	t.Setenv("GODESK_DECODER", "software")
 	c := &collector{t: t}
 	dec, err := NewDecoder(c.out)
 	if err != nil {
@@ -289,7 +289,7 @@ func checkChroma(t *testing.T) {
 func TestDecodeChroma(t *testing.T) { checkChroma(t) }
 
 func TestDecodeChromaSoftware(t *testing.T) {
-	t.Setenv("KKDESK_DECODER", "software")
+	t.Setenv("GODESK_DECODER", "software")
 	checkChroma(t)
 }
 

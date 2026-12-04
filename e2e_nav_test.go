@@ -1,16 +1,16 @@
 package main
 
 // End-to-end test of the 我的设备, 远程会话, 文件传输 and 设置 pages: one
-// kkdesk instance with its own configuration directory connects to itself
+// godesk instance with its own configuration directory connects to itself
 // (files only: no screen capture) and is driven through Tango's
 // automation channel; windows stay in the background. It runs only with
-// TANGO_E2E=1 and KKDESK_E2E_NAV=<scratch dir> (the configuration goes to
+// TANGO_E2E=1 and GODESK_E2E_NAV=<scratch dir> (the configuration goes to
 // <dir>/cfg, a test file to <dir>/src, uploads to <dir>/dst):
 //
-//	TANGO_E2E=1 KKDESK_E2E_NAV=/tmp/kkdesk-nav go test -run E2ENav -v .
+//	TANGO_E2E=1 GODESK_E2E_NAV=/tmp/godesk-nav go test -run E2ENav -v .
 //
-// KKDESK_E2E_SHOTS=<dir> saves page-{devices,sessions,files,settings}.png
-// there. KKDESK_E2E_ACCESSIBILITY_SHOTS saves the macOS permission state.
+// GODESK_E2E_SHOTS=<dir> saves page-{devices,sessions,files,settings}.png
+// there. GODESK_E2E_ACCESSIBILITY_SHOTS saves the macOS permission state.
 // It listens on 21918 and moves to 21919.
 
 import (
@@ -29,9 +29,9 @@ import (
 )
 
 func TestE2ENav(t *testing.T) {
-	root := os.Getenv("KKDESK_E2E_NAV")
+	root := os.Getenv("GODESK_E2E_NAV")
 	if root == "" {
-		t.Skip("KKDESK_E2E_NAV not set")
+		t.Skip("GODESK_E2E_NAV not set")
 	}
 	// Start from scratch: a configuration left by an earlier run (devices,
 	// theme, port) would change what the pages show.
@@ -40,7 +40,7 @@ func TestE2ENav(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	shots := os.Getenv("KKDESK_E2E_SHOTS")
+	shots := os.Getenv("GODESK_E2E_SHOTS")
 	shot := func(w *automation.Window, name string) {
 		if shots != "" {
 			time.Sleep(3500 * time.Millisecond) // toasts fade out
@@ -54,12 +54,12 @@ func TestE2ENav(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if err := os.WriteFile(filepath.Join(src, "hello.txt"), []byte("kkdesk nav e2e\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(src, "hello.txt"), []byte("godesk nav e2e\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	app := automation.LaunchOptions(t, ".", automation.Options{
 		Args:    []string{autostart.LoginArg, "-listen", ":21918", "-applog", ""},
-		Env:     []string{"KKDESK_CONFIG_DIR=" + cfgDir, "TANGO_LAUNCH_BACKGROUND=1"},
+		Env:     []string{"GODESK_CONFIG_DIR=" + cfgDir, "TANGO_LAUNCH_BACKGROUND=1"},
 		Timeout: 20 * time.Second,
 	})
 	defer func() {
@@ -67,14 +67,14 @@ func TestE2ENav(t *testing.T) {
 			t.Logf("output:\n%s", app.Output())
 		}
 	}()
-	w := app.Window("kkdesk")
+	w := app.Window("GoDesk")
 	if w.FindRegexp(a11y.RoleButton, "^(稍后|复制并分享)$").Name() == "稍后" {
 		w.Find(a11y.RoleButton, "稍后").Click()
 		w.Find(a11y.RoleDialog, "需要屏幕录制权限").WaitGone()
 	}
 	w.FindContains(a11y.RoleNone, "等待连接").Wait()
 	accessibilityShot := func(w *automation.Window, name string) {
-		if dir := os.Getenv("KKDESK_E2E_ACCESSIBILITY_SHOTS"); dir != "" {
+		if dir := os.Getenv("GODESK_E2E_ACCESSIBILITY_SHOTS"); dir != "" {
 			w.SaveScreenshot(filepath.Join(dir, name))
 		}
 	}
@@ -205,7 +205,7 @@ func TestE2ENav(t *testing.T) {
 	fw.Find(a11y.RoleRow, "hello.txt").Nth(0).ClickPointer()
 	fw.Find(a11y.RoleButton, "上传 →").Click()
 	fw.FindContains(a11y.RoleText, "完成 ·").Wait()
-	if b, err := os.ReadFile(filepath.Join(dst, "hello.txt")); err != nil || string(b) != "kkdesk nav e2e\n" {
+	if b, err := os.ReadFile(filepath.Join(dst, "hello.txt")); err != nil || string(b) != "godesk nav e2e\n" {
 		t.Fatalf("uploaded file: %q %v", b, err)
 	}
 	nav("文件传输")

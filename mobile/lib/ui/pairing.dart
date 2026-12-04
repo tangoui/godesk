@@ -102,7 +102,7 @@ class _ScanPageState extends State<ScanPage> {
         } else {
           KNotice.show(
             context,
-            '相册图片中没有 kkdesk 配对二维码',
+            '相册图片中没有 GoDesk 配对二维码',
             kind: KNoticeKind.error,
           );
         }
@@ -283,7 +283,7 @@ class _ScanPageState extends State<ScanPage> {
                 child: Column(
                   children: [
                     const Text(
-                      '对准电脑上 kkdesk 的二维码',
+                      '对准电脑上 GoDesk 的二维码',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: Colors.white,

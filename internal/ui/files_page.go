@@ -56,7 +56,7 @@ func (m *Main) filesPage(c *ui.Context) {
 							v, a := s.Viewer, m.o.App
 							a.Post(func() {
 								if err := OpenFiles(a, v, false, nil); err != nil {
-									log.Printf("kkdesk: file window: %v", err)
+									log.Printf("godesk: file window: %v", err)
 								}
 							})
 						}

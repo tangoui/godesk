@@ -1,4 +1,4 @@
-// kkdesk is a remote desktop built with Tango. Its window is drawn by
+// godesk is a remote desktop built with Tango. Its window is drawn by
 // package ui (no WebView); the remote screen is a native video view hosted
 // with uihost.NativeHost.
 //
@@ -85,14 +85,14 @@ func main() {
 	stats.Trace("main", time.Now())
 	if handled, err := lockscreen.Dispatch(os.Args[1:]); handled {
 		if err != nil {
-			fmt.Fprintln(os.Stderr, "kkdesk:", err)
+			fmt.Fprintln(os.Stderr, "godesk:", err)
 			os.Exit(1)
 		}
 		return
 	}
 	args, handedOff, err := waitForInstalledParent(os.Args[1:])
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "kkdesk:", err)
+		fmt.Fprintln(os.Stderr, "godesk:", err)
 		os.Exit(1)
 	}
 	if handedOff {
@@ -105,7 +105,7 @@ func main() {
 		return
 	}
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "kkdesk:", err)
+		fmt.Fprintln(os.Stderr, "godesk:", err)
 		fs.Usage()
 		os.Exit(2)
 	}
@@ -116,14 +116,14 @@ func main() {
 		return
 	}
 	if err := run(o, handedOff); err != nil {
-		fmt.Fprintln(os.Stderr, "kkdesk:", err)
+		fmt.Fprintln(os.Stderr, "godesk:", err)
 		os.Exit(1)
 	}
 }
 
 func run(o options, handedOff bool) error {
 	keepLoop := false // Host.Close can dispatch native cleanup to the main thread.
-	a := tango.New(tango.Options{Name: "kkdesk", ID: "com.kkdesk.desktop", QuitOnLastClose: &keepLoop})
+	a := tango.New(tango.Options{Name: "GoDesk", ID: "com.godesk.desktop", QuitOnLastClose: &keepLoop})
 	configureCodecConsent(a)
 	devRole := ""
 	if !releaseBuild {
@@ -146,11 +146,11 @@ func run(o options, handedOff bool) error {
 			},
 		})
 		if !primary {
-			log.Printf("kkdesk: already running; handed over to it (%v)", err)
+			log.Printf("godesk: already running; handed over to it (%v)", err)
 			return nil
 		}
 		if err != nil {
-			log.Printf("kkdesk: single instance: %v", err)
+			log.Printf("godesk: single instance: %v", err)
 		} else {
 			claimed = true
 		}
@@ -160,16 +160,16 @@ func run(o options, handedOff bool) error {
 	if o.appLog != "" {
 		if !o.set["applog"] {
 			if err := os.MkdirAll(filepath.Dir(o.appLog), 0700); err != nil {
-				fmt.Fprintln(os.Stderr, "kkdesk: diagnostic log directory:", err)
+				fmt.Fprintln(os.Stderr, "godesk: diagnostic log directory:", err)
 			}
 		}
 		l, err := app.OpenAppLog(o.appLog)
 		if err != nil {
-			fmt.Fprintln(os.Stderr, "kkdesk: diagnostic log:", err)
+			fmt.Fprintln(os.Stderr, "godesk: diagnostic log:", err)
 		} else {
 			appLog = l
 			defer l.Close()
-			log.Printf("kkdesk: diagnostic log %s, args %q", l.Path, redactArgs(os.Args[1:]))
+			log.Printf("godesk: diagnostic log %s, args %q", l.Path, redactArgs(os.Args[1:]))
 			go l.LogSystemInfo()
 		}
 	}
@@ -192,7 +192,7 @@ func run(o options, handedOff bool) error {
 				if err := platform.StartInstalled(install.userExe); err == nil {
 					return nil
 				} else {
-					log.Printf("kkdesk: start updated user app: %v", err)
+					log.Printf("godesk: start updated user app: %v", err)
 				}
 			}
 			var switched bool
@@ -201,7 +201,7 @@ func run(o options, handedOff bool) error {
 				return nil
 			}
 			if restartErr != nil {
-				log.Printf("kkdesk: check installed lock screen app: %v", restartErr)
+				log.Printf("godesk: check installed lock screen app: %v", restartErr)
 			}
 		}
 	}
@@ -236,7 +236,7 @@ func run(o options, handedOff bool) error {
 	hcfg := hostConfig(o, store, logw)
 	identity, identityErr := pairing.Open(filepath.Dir(store.Path()))
 	if identityErr != nil {
-		log.Printf("kkdesk: desktop identity in %s: %v", filepath.Dir(store.Path()), identityErr)
+		log.Printf("godesk: desktop identity in %s: %v", filepath.Dir(store.Path()), identityErr)
 	}
 	hcfg.Pairing, hcfg.IdentityErr = identity, identityErr
 	hcfg.Viewers = store
@@ -248,36 +248,36 @@ func run(o options, handedOff bool) error {
 	// Never prompt for permissions here (measurement runs); explain instead.
 	if o.host {
 		if help := app.CaptureHelp(); help != "" {
-			log.Printf("kkdesk: %s", help)
+			log.Printf("godesk: %s", help)
 			return errors.New(help)
 		}
 		if help := app.InjectHelp(); help != "" {
-			fmt.Fprintln(os.Stderr, "kkdesk:", help)
+			fmt.Fprintln(os.Stderr, "godesk:", help)
 		}
 		if lim := app.InjectLimits(); lim != "" {
-			log.Printf("kkdesk: %s", lim)
+			log.Printf("godesk: %s", lim)
 		}
 	}
 	if o.connect == "" && (o.host || store.Settings().AllowRemote) {
 		if err := host.SetEnabled(true); err != nil && o.host {
-			log.Printf("kkdesk: %v", err)
+			log.Printf("godesk: %v", err)
 			return err
 		}
 		if o.host {
-			fmt.Println("kkdesk host listening on", host.ListenAddr(), "password", host.State().Password)
+			fmt.Println("godesk host listening on", host.ListenAddr(), "password", host.State().Password)
 			hs := host.State()
 			if hs.WebLANError != "" {
 				return errors.New(hs.WebLANError)
 			}
 			for _, addr := range hs.WebLANAddresses {
-				fmt.Println("kkdesk LAN web listening on", addr)
+				fmt.Println("godesk LAN web listening on", addr)
 			}
 			// The log is meant to be sent to others: no password in it.
-			appLog.FileOnly("kkdesk host listening on %s (local addresses %v)", host.ListenAddr(), app.LocalIPv4())
+			appLog.FileOnly("godesk host listening on %s (local addresses %v)", host.ListenAddr(), app.LocalIPv4())
 		}
 		if !o.host {
 			if help := app.CaptureHelp(); help != "" {
-				log.Printf("kkdesk: %s", help)
+				log.Printf("godesk: %s", help)
 			}
 		}
 	}
@@ -315,7 +315,7 @@ func run(o options, handedOff bool) error {
 				a.Post(requestQuit)
 			}
 			if err != nil {
-				log.Printf("kkdesk: restart installed lock screen app: %v", err)
+				log.Printf("godesk: restart installed lock screen app: %v", err)
 			}
 			return err
 		}
@@ -358,7 +358,7 @@ func run(o options, handedOff bool) error {
 		stats.Trace("main-open", time.Now())
 		if relaunch != nil {
 			if err := relaunch.confirm(); err != nil {
-				log.Printf("kkdesk: confirm installed lock screen app: %v", err)
+				log.Printf("godesk: confirm installed lock screen app: %v", err)
 			}
 		}
 	}
@@ -384,7 +384,7 @@ func run(o options, handedOff bool) error {
 				// Confirms a just-installed version (otherwise it is rolled
 				// back), then checks once a day in the background.
 				if _, err := updateui.Start(a, upd, updateui.Options{}); err != nil {
-					log.Printf("kkdesk: update: %v", err)
+					log.Printf("godesk: update: %v", err)
 				}
 			}
 			return
@@ -394,7 +394,7 @@ func run(o options, handedOff bool) error {
 			Remote: rendezvous.Config{URL: settings.RemoteURL, Token: settings.RemoteToken, PublicKey: settings.RemotePublicKey}, Clipboard: board, Devices: store}, nil)
 		go func() {
 			if err := viewer.Connect(context.Background()); err != nil {
-				fmt.Fprintln(os.Stderr, "kkdesk:", err)
+				fmt.Fprintln(os.Stderr, "godesk:", err)
 				if o.decodeOnly {
 					a.Post(requestQuit)
 					return
@@ -409,7 +409,7 @@ func run(o options, handedOff bool) error {
 			a.Post(func() {
 				onEnd := func(msg string) {
 					if msg != "" {
-						fmt.Fprintln(os.Stderr, "kkdesk:", msg)
+						fmt.Fprintln(os.Stderr, "godesk:", msg)
 					}
 				}
 				var err error
@@ -419,7 +419,7 @@ func run(o options, handedOff bool) error {
 					err = appui.OpenSession(a, viewer, onEnd)
 				}
 				if err != nil {
-					fmt.Fprintln(os.Stderr, "kkdesk: window:", err)
+					fmt.Fprintln(os.Stderr, "godesk: window:", err)
 					requestQuit()
 				}
 			})
@@ -460,12 +460,12 @@ func run(o options, handedOff bool) error {
 func openStore() *config.Store {
 	dir, err := config.Dir()
 	if err != nil {
-		log.Printf("kkdesk: configuration directory: %v", err)
+		log.Printf("godesk: configuration directory: %v", err)
 		dir = "."
 	}
 	store, err := config.Open(dir)
 	if err != nil {
-		log.Printf("kkdesk: configuration: %v", err)
+		log.Printf("godesk: configuration: %v", err)
 	}
 	return store
 }
@@ -505,7 +505,7 @@ func hostConfig(o options, store *config.Store, logw io.Writer) app.HostConfig {
 		// from the next start on. Not with -listen (measurement scripts).
 		cfg.OnPortMoved = func(port int) {
 			if err := store.UpdateSettings(func(s *config.Settings) { s.Port = port }); err != nil {
-				log.Printf("kkdesk: save port: %v", err)
+				log.Printf("godesk: save port: %v", err)
 			}
 		}
 	}
@@ -532,7 +532,7 @@ func hostConfig(o options, store *config.Store, logw io.Writer) app.HostConfig {
 	if !fixedPW {
 		cfg.OnPassword = func(t config.TempPassword) {
 			if err := store.SetTempPassword(t); err != nil {
-				log.Printf("kkdesk: save temporary password: %v", err)
+				log.Printf("godesk: save temporary password: %v", err)
 			}
 		}
 	}
@@ -565,7 +565,7 @@ func wantsSingleInstance(o options, devRole string) bool {
 }
 
 // singleInstanceKey names the app instance of a configuration folder, so a
-// second instance with its own KKDESK_CONFIG_DIR still runs.
+// second instance with its own GODESK_CONFIG_DIR still runs.
 func singleInstanceKey(configDir string) string {
 	if abs, err := filepath.Abs(configDir); err == nil {
 		configDir = abs
@@ -574,5 +574,5 @@ func singleInstanceKey(configDir string) string {
 		configDir = strings.ToLower(configDir)
 	}
 	sum := sha256.Sum256([]byte(filepath.Clean(configDir)))
-	return "com.kkdesk.desktop-" + hex.EncodeToString(sum[:8])
+	return "com.godesk.desktop-" + hex.EncodeToString(sum[:8])
 }

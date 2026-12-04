@@ -215,7 +215,7 @@ class _IncomingFile {
     if (size < 0) {
       throw const FileTransferError('invalid', 'Negative file size');
     }
-    final tempName = _availableName(directory, '.$name.kkdesk-part');
+    final tempName = _availableName(directory, '.$name.godesk-part');
     _temp = File(_join(directory, tempName));
     _temp.createSync(exclusive: true);
     try {

@@ -99,7 +99,7 @@ func (l *webLimiter) acquire(ip string, now time.Time) func() {
 }
 
 func logWebFailure(ip, reason string) {
-	log.Printf("kkdesk web join from %s: %s", ip, reason)
+	log.Printf("godesk web join from %s: %s", ip, reason)
 }
 
 // WebSignaling serves browser joins independently of the authenticated device
@@ -132,7 +132,7 @@ func (s *Server) WebSignaling(token string) http.Handler {
 		release := limit.acquire(ip, time.Now())
 		if release == nil {
 			if count := limited.Add(1); count == 1 || count%100 == 0 {
-				log.Printf("kkdesk web join: %d requests rate limited", count)
+				log.Printf("godesk web join: %d requests rate limited", count)
 			}
 			http.Error(w, "too many requests", http.StatusTooManyRequests)
 			return

@@ -17,8 +17,8 @@ import 'pairing/transport.dart';
 part 'lan_session_mobile_controls.dart';
 
 const _exchangeTimeout = Duration(seconds: 12);
-const _measure = bool.fromEnvironment('KKDESK_SPIKE_METRICS');
-const _probeChannel = MethodChannel('kkdesk/spike');
+const _measure = bool.fromEnvironment('GODESK_SPIKE_METRICS');
+const _probeChannel = MethodChannel('godesk/spike');
 
 typedef PairedConnection = Future<void> Function(
   Future<void> Function(AuthenticatedPair pair) negotiate,
@@ -565,12 +565,12 @@ class LanSession {
 
   Future<void> _recordStats(Map<String, dynamic> data) async {
     final line = jsonEncode(data);
-    debugPrint('kkdesk: $line');
+    debugPrint('godesk: $line');
     if (Platform.isIOS) {
       try {
         await _probeChannel.invokeMethod<void>('appendStats', line);
       } catch (error) {
-        debugPrint('kkdesk: write stats: $error');
+        debugPrint('godesk: write stats: $error');
       }
     }
   }

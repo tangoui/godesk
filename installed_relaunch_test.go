@@ -34,7 +34,7 @@ func TestInstalledRelaunchUsesMatchingInstalledCopy(t *testing.T) {
 		{state: lockscreen.ComponentRunning, want: true},
 		{state: lockscreen.ComponentStopped, want: true},
 	} {
-		f := &fakeInstalledApp{info: lockscreen.ComponentInfo{State: tc.state, UsingInstall: tc.installed, InstalledPath: "installed/kkdesk.exe"}}
+		f := &fakeInstalledApp{info: lockscreen.ComponentInfo{State: tc.state, UsingInstall: tc.installed, InstalledPath: "installed/godesk.exe"}}
 		r := &installedRelaunch{platform: f, pending: filepath.Join(t.TempDir(), "pending")}
 		started, err := r.attempt(true)
 		if err != nil || started != tc.want || (len(f.starts) == 1) != tc.want {
@@ -49,7 +49,7 @@ func TestInstalledRelaunchUsesMatchingInstalledCopy(t *testing.T) {
 func TestInstalledRelaunchStopsAfterUnconfirmedStart(t *testing.T) {
 	for _, startErr := range []error{nil, errors.New("CreateProcess failed")} {
 		f := &fakeInstalledApp{
-			info:     lockscreen.ComponentInfo{State: lockscreen.ComponentRunning, InstalledPath: "installed/kkdesk.exe"},
+			info:     lockscreen.ComponentInfo{State: lockscreen.ComponentRunning, InstalledPath: "installed/godesk.exe"},
 			startErr: startErr,
 		}
 		pending := filepath.Join(t.TempDir(), "pending")

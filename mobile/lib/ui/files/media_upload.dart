@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 
 import '../../files/file_transfer_service.dart';
 
-const _channel = MethodChannel('kkdesk/media_upload');
+const _channel = MethodChannel('godesk/media_upload');
 final _temporaryName = RegExp(
   r'^(?:image_picker(?:_.*)?|fullsizerender(?:-\d+)?|image|photo|video|file|\d{1,7}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:[-_].*)?)$',
   caseSensitive: false,
