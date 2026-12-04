@@ -2,7 +2,7 @@
   "$schema": "https://tangoui.github.io/tango/schema/tan.schema.json",
   "name": "GoDesk",
   "id": "com.godesk.desktop",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "icon": "icon.png",
   "cgo": true,
   "permissions": [],
