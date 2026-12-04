@@ -142,7 +142,7 @@ func TestPinnedMobileGuestTURNOverTCPRelayOnly(t *testing.T) {
 	case <-ctx.Done():
 		t.Fatal("TURN TCP data channel did not open")
 	}
-	const payload = "kkdesk relay over TCP"
+	const payload = "godesk relay over TCP"
 	if err := dc.SendText(payload); err != nil {
 		t.Fatal(err)
 	}

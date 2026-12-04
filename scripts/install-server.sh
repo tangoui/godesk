@@ -6,17 +6,17 @@ usage() {
 Usage: sudo bash install-server.sh DOMAIN PUBLIC_IPV4 [--binary PATH]
        sudo bash install-server.sh --ip PUBLIC_IPV4 [--listen-port PORT] [--web auto] [--binary PATH]
 
-Installs kkdesk-server on Debian or Ubuntu with systemd.
+Installs godesk-server on Debian or Ubuntu with systemd.
 Point DOMAIN at PUBLIC_IPV4 before running. The installer reuses a
 Let's Encrypt certificate for DOMAIN or obtains one on TCP 80.
 IP mode generates a persistent server identity and defaults to TCP 8443.
-Copy its public key into the kkdesk clients.
+Copy its public key into the GoDesk clients.
 Use --web auto with a compatible binary to add HTTPS on TCP 443 at
 the IPv4 address written with hyphens, followed by .sslip.io.
 EOF
 }
 
-fail() { printf 'kkdesk-server: %s\n' "$*" >&2; exit 1; }
+fail() { printf 'godesk-server: %s\n' "$*" >&2; exit 1; }
 
 print_web_url() {
   printf '网页版入口  https://%s.sslip.io/\n' "${public_ip//./-}"
@@ -26,7 +26,7 @@ print_web_url() {
 prepare_web_upgrade() {
   local dropin dropin_paths
   local -a dropins
-  dropin_paths=$(systemctl show --property=DropInPaths --value kkdesk-server.service) || return 1
+  dropin_paths=$(systemctl show --property=DropInPaths --value godesk-server.service) || return 1
   read -r -a dropins <<< "$dropin_paths"
   for dropin in "${dropins[@]}"; do
     if [[ ! -r $dropin ]] || grep -Eq '^[[:blank:]]*ExecStart[[:blank:]]*=' "$dropin"; then
@@ -69,7 +69,7 @@ prepare_web_upgrade() {
     }
     { print }
     END { if (count != 1 || collecting) exit 1 }
-  ' "$unit_file" >"$work_dir/kkdesk-server.service"
+  ' "$unit_file" >"$work_dir/godesk-server.service"
 }
 
 check_web_port() {
@@ -82,7 +82,7 @@ check_web_port() {
     fail '无法检查 TCP 443，请确认可以读取 /proc/net/tcp。'
   [[ -n $listeners ]] || return 0
   if [[ ${1:-} == web ]]; then
-    own_pid=$(systemctl show --property=MainPID --value kkdesk-server.service)
+    own_pid=$(systemctl show --property=MainPID --value godesk-server.service)
   fi
   for inode in $listeners; do
     if [[ $own_pid =~ ^[1-9][0-9]*$ ]]; then
@@ -134,7 +134,7 @@ fi
 while (( $# )); do
   [[ $# -ge 2 ]] || fail "missing value for $1"
   case $1 in
-    --binary) binary=$2; [[ -f $binary && -r $binary ]] || fail 'use --binary with a readable kkdesk-server file' ;;
+    --binary) binary=$2; [[ -f $binary && -r $binary ]] || fail 'use --binary with a readable godesk-server file' ;;
     --listen-port) listen_port=$2 ;;
     --web) [[ $mode == --ip && $2 == auto ]] || fail 'use --web auto with --ip'; web=$2 ;;
     *) fail "unknown option $1" ;;
@@ -168,17 +168,17 @@ case $(uname -m) in
   *) fail 'supported architectures are x86_64 and aarch64' ;;
 esac
 
-install_dir=/etc/kkdesk-server
+install_dir=/etc/godesk-server
 env_file=$install_dir/server.env
 config_file=$install_dir/server.json
-installed_binary=/usr/local/bin/kkdesk-server
-unit_file=/etc/systemd/system/kkdesk-server.service
+installed_binary=/usr/local/bin/godesk-server
+unit_file=/etc/systemd/system/godesk-server.service
 lineage=/etc/letsencrypt/live/$service_host
-renewal_hook=/etc/letsencrypt/renewal-hooks/deploy/kkdesk-server
-identity_file=/var/lib/kkdesk-server/tls-identity.pem
+renewal_hook=/etc/letsencrypt/renewal-hooks/deploy/godesk-server
+identity_file=/var/lib/godesk-server/tls-identity.pem
 web_args=
 if [[ $web == auto ]]; then
-  web_args='-web-listen :443 -web-acme auto -web-acme-cache /var/lib/kkdesk-server/web-acme'
+  web_args='-web-listen :443 -web-acme auto -web-acme-cache /var/lib/godesk-server/web-acme'
 fi
 required_flag=-config
 if [[ $mode == --ip ]]; then
@@ -189,15 +189,15 @@ if (( listen_port != 443 )); then
   service_url+=:$listen_port
 fi
 
-exec 9>/run/lock/kkdesk-server-install.lock
+exec 9>/run/lock/godesk-server-install.lock
 flock -n 9 || fail 'another installation is in progress'
 umask 077
 work_dir=$(mktemp -d)
 trap 'rm -rf "$work_dir"' EXIT
 
-unit_state=$(systemctl show --property=LoadState --value kkdesk-server.service)
+unit_state=$(systemctl show --property=LoadState --value godesk-server.service)
 if [[ $unit_state != not-found ]]; then
-  fragment=$(systemctl show --property=FragmentPath --value kkdesk-server.service)
+  fragment=$(systemctl show --property=FragmentPath --value godesk-server.service)
   [[ $unit_state == loaded && $fragment == "$unit_file" ]] ||
     fail 'existing service uses a different systemd unit; follow the manual upgrade instructions'
 fi
@@ -226,7 +226,7 @@ fi
 if [[ -z $binary && $web == auto ]]; then
   if [[ ! -x $installed_binary ]] || ! "$installed_binary" -help >"$work_dir/help" 2>&1 ||
       ! grep -Fq -- '-web-listen' "$work_dir/help"; then
-    fail 'use --binary with a kkdesk-server build that supports -web-listen'
+    fail 'use --binary with a godesk-server build that supports -web-listen'
   fi
 fi
 
@@ -251,12 +251,9 @@ else
 fi
 
 if [[ -z $binary && $server != "$installed_binary" ]]; then
-  # Build a fixed, published server revision (never a moving branch: this
-  # runs as root and installs a service). It has -config, /healthz, pinned
-  # public keys for --ip, the phone rendezvous, signed device-code
-  # registration and per-computer phone credentials. A local build can be
-  # supplied with --binary.
-  revision=v0.0.0-20261126133313-757fc1858421
+  # Pin the first release with the GoDesk protocol and module path.
+  # Before publishing that release, supply a local build with --binary.
+  revision=v0.3.0
   if [[ $(go version 2>/dev/null || true) =~ go1\.([0-9]+) ]] && (( BASH_REMATCH[1] >= 27 )); then
     go_bin=$(command -v go)
   else
@@ -270,18 +267,18 @@ if [[ -z $binary && $server != "$installed_binary" ]]; then
     tar -xzf "$work_dir/go.tar.gz" -C "$work_dir"
     go_bin=$work_dir/go/bin/go
   fi
-  printf 'Building kkdesk-server for Linux %s\n' "$arch"
+  printf 'Building godesk-server for Linux %s\n' "$arch"
   export GOBIN="$work_dir" GOENV=off GOWORK=off GOTOOLCHAIN=local GOOS=linux GOARCH="$arch" CGO_ENABLED=0
-  if ! "$go_bin" install -trimpath "github.com/tangoui/kkdesk/cmd/kkdesk-server@$revision"; then
+  if ! "$go_bin" install -trimpath "github.com/tangoui/godesk/cmd/godesk-server@$revision"; then
     printf 'Retrying the server build\n' >&2
-    "$go_bin" install -trimpath "github.com/tangoui/kkdesk/cmd/kkdesk-server@$revision"
+    "$go_bin" install -trimpath "github.com/tangoui/godesk/cmd/godesk-server@$revision"
   fi
-  binary=$work_dir/kkdesk-server
+  binary=$work_dir/godesk-server
 fi
 
 if [[ -n $binary ]]; then
   install -m 0755 "$binary" "$server"
-  "$server" -help >"$work_dir/help" 2>&1 || fail 'unable to run the supplied kkdesk-server on this machine'
+  "$server" -help >"$work_dir/help" 2>&1 || fail 'unable to run the supplied godesk-server on this machine'
   grep -Fq -- "$required_flag" "$work_dir/help" || fail "the server binary must support $required_flag"
 fi
 
@@ -301,17 +298,17 @@ if [[ -e $unit_file ]]; then
     cp -p "$unit_file" "$work_dir/previous.service"
   fi
   if [[ -n $binary ]]; then
-    effective_start=$(systemctl show --property=ExecStart --value kkdesk-server.service)
+    effective_start=$(systemctl show --property=ExecStart --value godesk-server.service)
     [[ -x $installed_binary && $effective_start == "{ path=$installed_binary ;"* ]] ||
       fail 'existing unit requires a manual upgrade of its server binary'
     cp -pL "$installed_binary" "$work_dir/previous-server"
   fi
-  if { [[ $web != auto ]] || replace_file "$work_dir/kkdesk-server.service" "$unit_file" 0644; } &&
+  if { [[ $web != auto ]] || replace_file "$work_dir/godesk-server.service" "$unit_file" 0644; } &&
       { [[ -z $binary ]] || replace_file "$server" "$installed_binary" 0755; } &&
-      systemctl daemon-reload && systemctl restart kkdesk-server.service &&
+      systemctl daemon-reload && systemctl restart godesk-server.service &&
       { [[ $web != auto ]] || check_health "$public_ip" "$probe_port" "$probe_host" --insecure --pinnedpubkey "$work_dir/public.pem"; } &&
-      sleep 1 && systemctl is-active --quiet kkdesk-server.service; then
-    printf 'kkdesk-server 已重启，原有启动参数已保留。\n'
+      sleep 1 && systemctl is-active --quiet godesk-server.service; then
+    printf 'godesk-server 已重启，原有启动参数已保留。\n'
     if [[ $web == auto ]]; then
       print_web_url
     fi
@@ -323,9 +320,9 @@ if [[ -e $unit_file ]]; then
       replace_file "$work_dir/previous.service" "$unit_file" 0644
     fi
     systemctl daemon-reload
-    systemctl reset-failed kkdesk-server.service || true
-    systemctl restart kkdesk-server.service || true
-    fail 'upgrade failed. Run sudo journalctl -u kkdesk-server -n 50 --no-pager'
+    systemctl reset-failed godesk-server.service || true
+    systemctl restart godesk-server.service || true
+    fail 'upgrade failed. Run sudo journalctl -u godesk-server -n 50 --no-pager'
   fi
   exit
 fi
@@ -343,37 +340,37 @@ fi
 [[ $mode == --ip || ( -s $lineage/fullchain.pem && -s $lineage/privkey.pem ) ]] ||
   fail "certificate files are missing under $lineage"
 
-getent group kkdesk-server >/dev/null || groupadd --system kkdesk-server
-if ! id -u kkdesk-server >/dev/null 2>&1; then
-  useradd --system --gid kkdesk-server --home-dir /nonexistent --shell /usr/sbin/nologin kkdesk-server
+getent group godesk-server >/dev/null || groupadd --system godesk-server
+if ! id -u godesk-server >/dev/null 2>&1; then
+  useradd --system --gid godesk-server --home-dir /nonexistent --shell /usr/sbin/nologin godesk-server
 fi
-[[ $(id -gn kkdesk-server) == kkdesk-server ]] || fail 'the kkdesk-server account must use the kkdesk-server group'
+[[ $(id -gn godesk-server) == godesk-server ]] || fail 'the godesk-server account must use the godesk-server group'
 
-install -d -o root -g kkdesk-server -m 0750 "$install_dir"
+install -d -o root -g godesk-server -m 0750 "$install_dir"
 if [[ ! -e $env_file ]]; then
-  printf 'KKDESK_SERVER_TOKEN=%s\nKKDESK_TURN_SECRET=%s\n' \
+  printf 'GODESK_SERVER_TOKEN=%s\nGODESK_TURN_SECRET=%s\n' \
     "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" >"$work_dir/server.env"
   install -m 0600 "$work_dir/server.env" "$env_file"
 fi
 if [[ ! -e $config_file ]]; then
   printf '{}\n' >"$work_dir/server.json"
-  install -o root -g kkdesk-server -m 0640 "$work_dir/server.json" "$config_file"
+  install -o root -g godesk-server -m 0640 "$work_dir/server.json" "$config_file"
 fi
-chgrp kkdesk-server "$config_file"
+chgrp godesk-server "$config_file"
 chmod 0640 "$config_file"
 
-cat >"$work_dir/kkdesk-server.service" <<EOF
+cat >"$work_dir/godesk-server.service" <<EOF
 [Unit]
-Description=kkdesk cross-network service
+Description=godesk cross-network service
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 EnvironmentFile=$env_file
 ExecStart=$installed_binary -config $config_file -listen :$listen_port $tls_args -turn-public-ip $public_ip -turn-host $service_host -turn-tls-listen :5349${web_args:+ $web_args}
-User=kkdesk-server
-Group=kkdesk-server
-StateDirectory=kkdesk-server
+User=godesk-server
+Group=godesk-server
+StateDirectory=godesk-server
 StateDirectoryMode=0700
 AmbientCapabilities=CAP_NET_BIND_SERVICE
 CapabilityBoundingSet=CAP_NET_BIND_SERVICE
@@ -390,10 +387,10 @@ cat >"$work_dir/renewal-hook" <<EOF
 set -eu
 if [ "\${RENEWED_LINEAGE:-}" = "$lineage" ] &&
     [ "\$(cat "$install_dir/tls-lineage" 2>/dev/null || true)" = "$lineage" ]; then
-    install -o root -g kkdesk-server -m 0640 "$lineage/fullchain.pem" "$install_dir/fullchain.pem"
-    install -o root -g kkdesk-server -m 0640 "$lineage/privkey.pem" "$install_dir/privkey.pem"
+    install -o root -g godesk-server -m 0640 "$lineage/fullchain.pem" "$install_dir/fullchain.pem"
+    install -o root -g godesk-server -m 0640 "$lineage/privkey.pem" "$install_dir/privkey.pem"
     if [ "\${1:-}" = '--copy-only' ]; then exit 0; fi
-    systemctl try-restart kkdesk-server.service
+    systemctl try-restart godesk-server.service
 fi
 EOF
 if [[ $mode == --ip ]]; then
@@ -409,10 +406,10 @@ fi
 if [[ -n $binary ]]; then
   replace_file "$server" "$installed_binary" 0755
 fi
-replace_file "$work_dir/kkdesk-server.service" "$unit_file" 0644
+replace_file "$work_dir/godesk-server.service" "$unit_file" 0644
 systemctl daemon-reload
-systemctl enable kkdesk-server.service
-systemctl restart kkdesk-server.service
+systemctl enable godesk-server.service
+systemctl restart godesk-server.service
 
 health_args=()
 if [[ $mode == --ip ]]; then
@@ -420,12 +417,12 @@ if [[ $mode == --ip ]]; then
     [[ -s $identity_file ]] && break
     sleep 1
   done
-  [[ -s $identity_file ]] || fail 'server identity was not created. Run sudo journalctl -u kkdesk-server -n 50 --no-pager'
+  [[ -s $identity_file ]] || fail 'server identity was not created. Run sudo journalctl -u godesk-server -n 50 --no-pager'
   openssl pkey -in "$identity_file" -pubout -out "$work_dir/public.pem"
   health_args=(--insecure --pinnedpubkey "$work_dir/public.pem")
 fi
 if ! check_health "$service_host" "$listen_port" 127.0.0.1 "${health_args[@]}"; then
-  fail 'health check failed. Run sudo journalctl -u kkdesk-server -n 50 --no-pager'
+  fail 'health check failed. Run sudo journalctl -u godesk-server -n 50 --no-pager'
 fi
 printf '\n服务地址  %s\n' "$service_url"
 if [[ $mode == --ip ]]; then
@@ -438,4 +435,4 @@ if [[ $mode == --ip ]]; then
 elif "$installed_binary" -help 2>&1 | grep -- '-web-token' >/dev/null; then
   printf '网页版入口  %s/\n' "$service_url"
 fi
-printf "读取客户端服务密钥  sudo sed -n 's/^KKDESK_SERVER_TOKEN=//p' %s\n" "$env_file"
+printf "读取客户端服务密钥  sudo sed -n 's/^GODESK_SERVER_TOKEN=//p' %s\n" "$env_file"

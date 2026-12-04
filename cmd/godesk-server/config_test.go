@@ -55,7 +55,7 @@ func TestSeparateWebConfig(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.WebACME != "203-0-113-10.sslip.io" || cfg.WebACMECache != filepath.Join(filepath.Dir(identity), "kkdesk-web-acme") {
+	if cfg.WebACME != "203-0-113-10.sslip.io" || cfg.WebACMECache != filepath.Join(filepath.Dir(identity), "godesk-web-acme") {
 		t.Fatalf("unexpected ACME defaults: %+v", cfg)
 	}
 	if cfg.Listen != ":8443" || cfg.webEnabled() {

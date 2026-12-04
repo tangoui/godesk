@@ -48,15 +48,15 @@ type serverConfig struct {
 func parseConfig(args []string) (serverConfig, error) {
 	var cfg serverConfig
 	var configPath string
-	flags := flag.NewFlagSet("kkdesk-server", flag.ContinueOnError)
+	flags := flag.NewFlagSet("godesk-server", flag.ContinueOnError)
 	flags.SetOutput(os.Stderr)
 	flags.StringVar(&configPath, "config", "", "optional JSON configuration file")
 	flags.StringVar(&cfg.Listen, "listen", defaultListen, "signaling listen address")
 	flags.StringVar(&cfg.ACME, "acme", "", "domain for automatic Let's Encrypt HTTPS (requires public TCP 443)")
-	flags.StringVar(&cfg.ACMECache, "acme-cache", "kkdesk-acme", "directory used to persist ACME account keys and certificates")
+	flags.StringVar(&cfg.ACMECache, "acme-cache", "godesk-acme", "directory used to persist ACME account keys and certificates")
 	flags.StringVar(&cfg.WebListen, "web-listen", "", "separate browser HTTPS listen address in IP public-key mode")
 	flags.StringVar(&cfg.WebACME, "web-acme", "", "Let's Encrypt domain for the web listener, or auto for the public IP's sslip.io name (requires public TCP 443)")
-	flags.StringVar(&cfg.WebACMECache, "web-acme-cache", "", "web ACME cache directory (defaults to kkdesk-web-acme beside the TLS identity)")
+	flags.StringVar(&cfg.WebACMECache, "web-acme-cache", "", "web ACME cache directory (defaults to godesk-web-acme beside the TLS identity)")
 	flags.StringVar(&cfg.WebCert, "web-tls-cert", "", "web listener TLS certificate PEM including chain")
 	flags.StringVar(&cfg.WebKey, "web-tls-key", "", "web listener TLS private key PEM")
 	flags.StringVar(&cfg.WebToken, "web-token", "", "optional password for browser connections (separate from the service token)")
@@ -162,7 +162,7 @@ func (cfg *serverConfig) configureWebListener() error {
 	}
 	cfg.WebACME = host
 	if cfg.WebACMECache == "" {
-		cfg.WebACMECache = filepath.Join(filepath.Dir(cfg.Identity), "kkdesk-web-acme")
+		cfg.WebACMECache = filepath.Join(filepath.Dir(cfg.Identity), "godesk-web-acme")
 	}
 	return nil
 }

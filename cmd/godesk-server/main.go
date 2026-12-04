@@ -1,4 +1,4 @@
-// kkdesk-server provides device rendezvous and TURN for kkdesk.
+// godesk-server provides device rendezvous and TURN for GoDesk.
 package main
 
 import (
@@ -35,12 +35,12 @@ func run(args []string) error {
 		return err
 	}
 
-	token, secret := os.Getenv("KKDESK_SERVER_TOKEN"), os.Getenv("KKDESK_TURN_SECRET")
+	token, secret := os.Getenv("GODESK_SERVER_TOKEN"), os.Getenv("GODESK_TURN_SECRET")
 	if len(token) < 32 || len(secret) < 32 || token == secret {
-		return errors.New("set distinct KKDESK_SERVER_TOKEN and KKDESK_TURN_SECRET values of at least 32 characters")
+		return errors.New("set distinct GODESK_SERVER_TOKEN and GODESK_TURN_SECRET values of at least 32 characters")
 	}
 	if cfg.WebToken == token {
-		return errors.New("web-token must be different from KKDESK_SERVER_TOKEN")
+		return errors.New("web-token must be different from GODESK_SERVER_TOKEN")
 	}
 	ip := net.ParseIP(cfg.PublicIP).To4()
 	if ip == nil || cfg.MinPort < 1024 || cfg.MaxPort < cfg.MinPort || cfg.MaxPort > 65535 {
@@ -63,7 +63,7 @@ func run(args []string) error {
 		if err != nil {
 			return fmt.Errorf("load TLS identity: %w", err)
 		}
-		log.Printf("kkdesk server public key: %s", publicKey)
+		log.Printf("godesk server public key: %s", publicKey)
 	case cfg.ACME != "":
 		manager := &autocert.Manager{Prompt: autocert.AcceptTOS, Cache: autocert.DirCache(cfg.ACMECache), HostPolicy: autocert.HostWhitelist(cfg.ACME)}
 		tlsConfig = manager.TLSConfig()
@@ -115,16 +115,16 @@ func run(args []string) error {
 	if cfg.WebListen != "" {
 		servers = append(servers, newHTTPServer(cfg.WebListen, separateWebHandler(cfg, broker, matchesWebHost), browserTLS))
 	}
-	log.Printf("kkdesk signaling on %s, TURN UDP on %s, relay range %d–%d", cfg.Listen, relay.UDPAddr, cfg.MinPort, cfg.MaxPort)
+	log.Printf("godesk signaling on %s, TURN UDP on %s, relay range %d–%d", cfg.Listen, relay.UDPAddr, cfg.MinPort, cfg.MaxPort)
 	if relay.TCPAddr != nil {
-		log.Printf("kkdesk TURN TCP on %s", relay.TCPAddr)
+		log.Printf("godesk TURN TCP on %s", relay.TCPAddr)
 	}
 	if cfg.webEnabled() {
-		log.Printf("kkdesk browser controller enabled, TURN TLS on %s", relay.TLSAddr)
+		log.Printf("godesk browser controller enabled, TURN TLS on %s", relay.TLSAddr)
 	} else if cfg.WebListen != "" {
-		log.Printf("kkdesk browser controller on separate HTTPS listener %s", cfg.WebListen)
+		log.Printf("godesk browser controller on separate HTTPS listener %s", cfg.WebListen)
 	} else if cfg.Identity != "" {
-		log.Print("kkdesk browser controller disabled: add -web-listen with a browser-trusted certificate to use it in IP public-key mode")
+		log.Print("godesk browser controller disabled: add -web-listen with a browser-trusted certificate to use it in IP public-key mode")
 	}
 	return serveHTTP(ctx, servers)
 }
