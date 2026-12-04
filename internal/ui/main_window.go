@@ -141,6 +141,8 @@ func OpenMain(o MainOptions) (*Main, error) {
 		Resizable: true,
 		Centered:  true,
 		Hidden:    o.Hidden,
+		// Windows and Linux draw their own title bar (see captionBar).
+		Appearance: mainAppearance(),
 	}}, m.page, ui.RunnerOptions{})
 	if err != nil {
 		return nil, err
@@ -209,7 +211,6 @@ func (m *Main) ShowError(msg string) {
 }
 
 func (m *Main) page(c *ui.Context) {
-	th := c.Theme
 	hs := m.o.Host.State()
 	if hs.PairingCancellation != m.pairingCancellation {
 		m.pairingCancellation = hs.PairingCancellation
@@ -217,6 +218,18 @@ func (m *Main) page(c *ui.Context) {
 	}
 	m.screenRecording.update(hs.Enabled, &m.o.Form.ScreenRecordingPromptShown, screenRecordingMissing)
 	m.refreshAccessibility(c)
+	ui.Column(c, func() {
+		if ownCaption() {
+			m.captionBar(c)
+		}
+		m.body(c, hs)
+	}, layout.Grow(1))
+	m.dialogs(c, hs)
+}
+
+// body is the sidebar and the current page.
+func (m *Main) body(c *ui.Context, hs app.HostState) {
+	th := c.Theme
 	ui.Row(c, func() {
 		m.sidebar(c, hs)
 		ui.Column(c, func() {
@@ -247,6 +260,10 @@ func (m *Main) page(c *ui.Context) {
 			}
 		}, layout.Grow(1)).Bg(th.BgLayout)
 	}, layout.Grow(1))
+}
+
+// dialogs shows at most one modal: incoming requests first.
+func (m *Main) dialogs(c *ui.Context, hs app.HostState) {
 	// Incoming requests first: they time out, the user's own check does not.
 	if request := m.o.Host.PairingRequest(); request != nil {
 		m.pairingConfirm(c, request)
@@ -276,16 +293,9 @@ func (m *Main) page(c *ui.Context) {
 func (m *Main) sidebar(c *ui.Context, hs app.HostState) {
 	th := c.Theme
 	ui.Column(c, func() {
-		ui.Row(c, func() {
-			if mark := brandMark(); mark != nil {
-				ui.Image(c, mark).Size(24, 24) // its own blue plate: fine on light and dark
-			} else {
-				ui.Row(c, func() {
-					ui.Icon(c, icon.Monitor).Size(14).Color(th.TextOnPrimary)
-				}, layout.Size(24, 24), layout.Center()).Bg(th.Primary.Base).Radius(6)
-			}
-			ui.Text(c, "GoDesk").Strong().NoWrap()
-		}, layout.Gap(8), layout.Middle(), layout.PadVH(4, 16))
+		if !ownCaption() {
+			brandRow(c)
+		}
 		ui.Menu(c, navItems, &m.nav).Show()
 		ui.Spacer(c)
 		ui.Column(c, func() {
