@@ -1,35 +1,35 @@
 # 发版
 
-kkdesk 的发布和自动更新用的是 Tango 的 `service/updater`：每个 GitHub Release 带一份签名清单 `latest.json`，客户端从 `https://github.com/tangoui/kkdesk/releases/latest/download/latest.json` 获取最新版本（`internal/update`）。
+GoDesk 的发布和自动更新用的是 Tango 的 `service/updater`：每个 GitHub Release 带一份签名清单 `latest.json`，客户端从 `https://github.com/tangoui/godesk/releases/latest/download/latest.json` 获取最新版本（`internal/update`）。
 
 ## 发布一个版本
 
-1. 把 `tan.json` 里的 `"version"` 改成新版本号，例如 `0.1.1`，可选地写一份更新说明 `docs/releases/0.1.1.md`（会显示在更新窗口和 Release 页面上）。
+1. 把 `tan.json` 里的 `"version"` 改成新版本号，例如 `0.3.0`，可选地写一份更新说明 `docs/releases/0.3.0.md`（会显示在更新窗口和 Release 页面上）。
 2. 合并到 main 后打标签并推送：
 
    ```sh
-   git tag v0.1.1
-   git push origin v0.1.1
+   git tag v0.3.0
+   git push origin v0.3.0
    ```
 
 3. GitHub Actions 的 **Release** 工作流（`.github/workflows/release.yml`）会：
    - 检查标签和 `tan.json` 的版本一致；
-   - 构建 macOS（Apple 芯片、Intel，临时签名）、Windows（x64）、Linux（x64、arm64）客户端和 `kkdesk-server`；
-   - 下载上一个 Release 的文件，生成到新版本的二进制补丁；
+   - 构建 macOS（Apple 芯片、Intel，临时签名）、Windows（x64）、Linux（x64、arm64）客户端和 `godesk-server`；
+   - 对上一版 GoDesk 的发布文件生成增量补丁；
    - 用发布密钥签名 `latest.json`，连同所有文件和 `SHA256SUMS` 发布成 GitHub Release。
 
-发布后，已安装的客户端在 24 小时内会检查到新版本。
+已安装 GoDesk 的客户端会在发布后 24 小时内检查到更新。首次从旧版本迁移请按照 [0.3.0 发布说明](../releases/0.3.0.md) 手动安装。
 
 ## 产物
 
 | 文件 | 内容 |
 |---|---|
 | `latest.json` | 签名的更新清单 |
-| `kkdesk-<版本>-darwin-arm64.app.tar.gz`、`…-darwin-amd64.app.tar.gz` | macOS 应用 |
-| `kkdesk-<版本>-windows-amd64.exe` | Windows 程序 |
-| `kkdesk-<版本>-linux-amd64.tar.gz`、`…-linux-arm64.tar.gz` | Linux 程序目录 |
-| `kkdesk-<旧版本>-to-<版本>-<平台>.patch` | 增量补丁 |
-| `kkdesk-server-<版本>-linux-amd64.tar.gz`、`…-linux-arm64.tar.gz` | 跨网服务 |
+| `godesk-<版本>-darwin-arm64.app.tar.gz`、`…-darwin-amd64.app.tar.gz` | macOS 应用 |
+| `godesk-<版本>-windows-amd64.exe` | Windows 程序 |
+| `godesk-<版本>-linux-amd64.tar.gz`、`…-linux-arm64.tar.gz` | Linux 程序目录 |
+| `godesk-<旧版本>-to-<版本>-<平台>.patch` | 增量补丁 |
+| `godesk-server-<版本>-linux-amd64.tar.gz`、`…-linux-arm64.tar.gz` | 跨网服务 |
 | `SHA256SUMS` | 所有文件的 SHA-256 |
 
 ## 密钥
@@ -58,8 +58,8 @@ macOS 包目前是**临时签名**（`codesign --sign -`），不需要证书。
 scripts/rehearse-update.sh
 ```
 
-脚本会构建并签名两个版本（0.0.1 和 0.0.2，用 0.0.x 是为了不影响真实版本），用发布密钥签名 0.0.2 的清单（包含从 0.0.1 的补丁），在 `127.0.0.1:8765` 上提供下载，然后运行端到端测试 `TestE2EUpdate`：0.0.1 在「设置 › 通用」里检查更新、下载、安装并重启到 0.0.2，新版本确认启动成功。需要本机有更新私钥（默认 `~/.config/kkdesk-release/update.key`）。应用和发版一样临时签名；设置 `TANGO_SIGN_IDENTITY` 可以改用指定的证书签名。
+脚本会构建并签名两个版本（0.0.1 和 0.0.2，用 0.0.x 是为了不影响真实版本），用发布密钥签名 0.0.2 的清单（包含从 0.0.1 的补丁），在 `127.0.0.1:8765` 上提供下载，然后运行端到端测试 `TestE2EUpdate`：0.0.1 在「设置 › 通用」里检查更新、下载、安装并重启到 0.0.2，新版本确认启动成功。需要本机有更新私钥（默认 `~/.config/godesk-release/update.key`）。应用和发版一样临时签名；设置 `TANGO_SIGN_IDENTITY` 可以改用指定的证书签名。
 
 ## 本地测试其他清单
 
-环境变量 `KKDESK_UPDATE_URL` 可以把清单地址换成本地服务器（只接受 http/https），签名仍然用内置公钥校验。`KKDESK_NO_UPDATE` 关闭自动更新。
+环境变量 `GODESK_UPDATE_URL` 可以把清单地址换成本地服务器（只接受 http/https），签名仍然用内置公钥校验。`GODESK_NO_UPDATE` 关闭自动更新。

@@ -1,4 +1,4 @@
-# kkdesk 手机端品牌图标
+# GoDesk 手机端品牌图标
 
 - [iPhone 12 Pro 启动器图标](iphone-launcher.png)
 - [iPhone 12 Pro 冷启动动画中的标识](iphone-startup-transition.png)

@@ -28,13 +28,13 @@ tan dev
 想在同一台 Mac 上再开一个独立实例（例如测试控制端），用另一个配置目录：
 
 ```sh
-KKDESK_CONFIG_DIR=/tmp/kkdesk-b go run . -listen :21119
+GODESK_CONFIG_DIR=/tmp/godesk-b go run . -listen :21119
 ```
 
 ## 构建 macOS 版
 
 ```sh
-CGO_ENABLED=1 go build -o kkdesk .
+CGO_ENABLED=1 go build -o godesk .
 ```
 
 ## 交叉编译 Windows 版
@@ -45,18 +45,18 @@ CGO_ENABLED=1 go build -o kkdesk .
 scripts/build-windows.sh
 ```
 
-产物放在 `outputs/kkdesk-spike/win/<日期>-<序号>/`（可用 `OUT_ROOT` 改位置），包括：
+产物放在 `outputs/godesk-spike/win/<日期>-<序号>/`（可用 `OUT_ROOT` 改位置），包括：
 
-- `kkdesk.exe`：windows/amd64，cgo + mingw-w64 静态链接，只依赖系统 DLL（脚本会用 objdump 检查）；
+- `godesk.exe`：windows/amd64，cgo + mingw-w64 静态链接，只依赖系统 DLL（脚本会用 objdump 检查）；
 - `README.txt`：给测试者的中文说明；
 - `build.log`：构建日志。
 
-`kkdesk.exe` 是控制台程序：运行时会同时打开一个 PowerShell 窗口显示诊断信息，主窗口照常打开。
+`godesk.exe` 是控制台程序：运行时会同时打开一个 PowerShell 窗口显示诊断信息，主窗口照常打开。
 
 ## 构建跨网服务
 
 ```sh
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o kkdesk-server ./cmd/kkdesk-server
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o godesk-server ./cmd/godesk-server
 ```
 
 部署见 [部署跨网服务](/deploy/server)。
@@ -74,4 +74,4 @@ pnpm build     # 输出到 docs/.vitepress/dist
 
 `docs/superpowers/`、`docs/design/` 和 `docs/spike-report.md` 是内部的设计记录，不进文档站。
 
-文档站发布在 <https://tangoui.github.io/kkdesk/>。main 分支上 `docs/` 有改动时，GitHub Actions（`.github/workflows/docs-pages.yml`）会自动构建并发布。
+文档站发布在 <https://tangoui.github.io/godesk/>。main 分支上 `docs/` 有改动时，GitHub Actions（`.github/workflows/docs-pages.yml`）会自动构建并发布。

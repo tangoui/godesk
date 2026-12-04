@@ -1,12 +1,14 @@
-# kkdesk
+# GoDesk
 
 [English](README.md) | **简体中文** | [日本語](README.ja.md)
+
+> GoDesk 原名 kkdesk，0.3.0 起改名且不兼容旧版本。 [0.3.0](docs/releases/0.3.0.md)
 
 用 [Tango](https://github.com/tangoui/tango) 写的原生远程桌面：Go 程序，自绘界面，远端画面用系统原生视频视图显示，两端都用硬件 H.264 编解码。
 
 一个程序两种角色：被控端共享本机屏幕，控制端查看或控制对方。局域网可用地址和密码连接。异地设备可用自托管跨网服务，通过设备码连接。不依赖第三方云服务，不需要注册账号。
 
-> **现状：0.2.0，新增网页版控制端。** 两端都需要 0.1.0 或更新版本（连接认证 v2 与更早的构建不兼容）。macOS 版没有开发者证书签名，暂不支持 macOS 锁屏远控。
+> macOS 发布包目前为临时签名，锁屏远控需要另行签名的构建。
 
 ## 界面截图
 
@@ -37,7 +39,7 @@
 - **安全**：被控端用设备身份给每次应答签名，控制端用设备码或记住的局域网身份核对；密码只在 DTLS 加密通道里验证；连续输错会暂停密码登录。
 - **我的设备**：通讯录（分组、在线探测）、会话记录、固定密码与临时密码更换策略，数据只存本机。
 - **手机端**（Flutter，`mobile/`）：扫码配对、远程控制电脑、浏览和传输电脑文件。
-- **自托管跨网服务**（`kkdesk-server`）：设备码信令和 TURN 中继，客户端自动选择 WebRTC 直连或中继。
+- **自托管跨网服务**（`godesk-server`）：设备码信令和 TURN 中继，客户端自动选择 WebRTC 直连或中继。
 - **网页版控制端**：在 Chrome、Edge、Safari、Firefox 里直接控制电脑，不用安装。跨网时由自托管服务端提供网页（域名证书，IP 部署可用 `IP连字符.sslip.io`）；局域网可在被控端开启 `http://被控IP:21119/` 网页入口。「连接前需要确认」开启时，网页连接同样要被控端允许。[网页版使用说明](docs/guide/web.md)
 
 ## 平台现状
@@ -59,7 +61,7 @@
 
 ## 开始使用
 
-按系统和架构下载安装包。macOS 打开 DMG 后，把 kkdesk 拖到「应用程序」。Windows x64 运行 `setup.exe`，安装到当前用户目录。Linux x64 或 ARM64 可直接使用 AppImage，也可在 Debian 或 Ubuntu 上安装 deb。 [GitHub Releases](https://github.com/tangoui/kkdesk/releases)
+按系统和架构下载安装包。macOS 打开 DMG 后，把 GoDesk 拖到「应用程序」。Windows x64 运行 `godesk-<版本>-windows-amd64-setup.exe`，安装到当前用户目录。Linux x64 或 ARM64 可直接使用 AppImage，也可在 Debian 或 Ubuntu 上安装 deb。 [GitHub Releases](https://github.com/tangoui/godesk/releases)
 
 ## 构建与运行
 
@@ -67,47 +69,47 @@
 
 ```sh
 tan dev                                   # 打开主窗口，热重载
-CGO_ENABLED=1 go build -o kkdesk .         # macOS 构建
-./kkdesk -host                            # 被控端：打印本机地址和临时密码
-./kkdesk -connect 192.168.1.20:21118 -password 123456   # 控制端
-./kkdesk -selftest                        # 采集、编码、注入自检
+CGO_ENABLED=1 go build -o godesk .         # macOS 构建
+./godesk -host                            # 被控端：打印本机地址和临时密码
+./godesk -connect 192.168.1.20:21118 -password 123456   # 控制端
+./godesk -selftest                        # 采集、编码、注入自检
 ```
 
 Windows 版在 macOS 上交叉编译（需要 mingw-w64）：
 
 ```sh
-scripts/build-windows.sh                  # 产出 kkdesk.exe 和说明
+scripts/build-windows.sh                  # 产出 godesk.exe 和说明
 ```
 
 测量：`scripts/loopback.sh <输出目录> [秒数]`（本机自连），汇总用 `go run ./scripts/summary <日志...>`。
 
 ## 自托管跨网服务
 
-`kkdesk-server` 提供设备码信令和 TURN 中继。客户端自动选择 WebRTC 直连或中继。服务端可在有公网 IPv4 的 Linux 服务器上使用 IP + 公钥或域名 HTTPS。[IP + 公钥安装与客户端配置](https://tangoui.github.io/kkdesk/deploy/server.html#公网-ip-与服务器公钥)
+`godesk-server` 提供设备码信令和 TURN 中继。客户端自动选择 WebRTC 直连或中继。服务端可在有公网 IPv4 的 Linux 服务器上使用 IP + 公钥或域名 HTTPS。[IP + 公钥安装与客户端配置](https://tangoui.github.io/godesk/deploy/server.html#公网-ip-与服务器公钥)
 
-Debian 或 Ubuntu 上可以单独下载安装脚本。先把域名解析到服务器，并按部署指南开放端口。运行以下命令，将域名和 IPv4 替换成实际值。脚本会准备证书、密钥和开机启动服务。[服务器部署指南](https://tangoui.github.io/kkdesk/deploy/server.html#一键安装)
+Debian 或 Ubuntu 上可以单独下载安装脚本。先把域名解析到服务器，并按部署指南开放端口。运行以下命令，将域名和 IPv4 替换成实际值。脚本会准备证书、密钥和开机启动服务。[服务器部署指南](https://tangoui.github.io/godesk/deploy/server.html#一键安装)
 
 ```sh
-curl -fsSL -o install-server.sh https://raw.githubusercontent.com/tangoui/kkdesk/main/scripts/install-server.sh &&
+curl -fsSL -o install-server.sh https://raw.githubusercontent.com/tangoui/godesk/main/scripts/install-server.sh &&
   sudo bash install-server.sh desk.example.com 203.0.113.10
 ```
 
-如果 GitHub Raw 连接被重置，或安装时下载 Go 和依赖太慢，可以从 CDN 下载脚本，或上传预编译的 Linux 二进制安装。[下载故障与加速](https://tangoui.github.io/kkdesk/deploy/server.html#下载缓慢或连接被重置)
+如果 GitHub Raw 连接被重置，或安装时下载 Go 和依赖太慢，可以从 CDN 下载脚本，或上传预编译的 Linux 二进制安装。[下载故障与加速](https://tangoui.github.io/godesk/deploy/server.html#下载缓慢或连接被重置)
 
 ### 手动部署
 
 ```sh
-CGO_ENABLED=0 go build -o kkdesk-server ./cmd/kkdesk-server
-export KKDESK_SERVER_TOKEN="$(openssl rand -hex 32)"
-export KKDESK_TURN_SECRET="$(openssl rand -hex 32)"
-./kkdesk-server -listen :443 \
+CGO_ENABLED=0 go build -o godesk-server ./cmd/godesk-server
+export GODESK_SERVER_TOKEN="$(openssl rand -hex 32)"
+export GODESK_TURN_SECRET="$(openssl rand -hex 32)"
+./godesk-server -listen :443 \
   -tls-cert /path/to/fullchain.pem -tls-key /path/to/privkey.pem \
   -turn-public-ip 203.0.113.10 -turn-host desk.example.com -turn-tls-listen :5349
 ```
 
 把示例域名和 IP 改成服务器的实际值。默认端口为信令 TCP 443（由上面的命令指定）、TURN UDP 3478、UDP 中继范围 49160–49259，以及命令启用的 TURN over TLS TCP 5349。服务器通过 NAT 时，需要映射相应的端口并支持对公布的公网地址进行回环转发。重启服务时使用相同的密钥。
 
-1. 两台电脑在「设置 → 跨网连接」填写同一个 HTTPS 地址和 `KKDESK_SERVER_TOKEN`。TURN 密钥只留在服务器。
+1. 两台电脑在「设置 → 跨网连接」填写同一个 HTTPS 地址和 `GODESK_SERVER_TOKEN`。TURN 密钥只留在服务器。
 2. 被控端开启「允许被远程控制」，从连接页复制以 `GD-` 开头的设备码。
 3. 控制端填写对方设备码和临时密码或固定密码，再点「连接」。如果开启了连接确认，被控端需要点接受。设备码在重启后仍可使用。
 4. 没有装客户端时，用浏览器打开服务端网页（`https://域名/`，IP 部署为 `https://IP连字符.sslip.io/`），同样填设备码和密码连接。
@@ -116,7 +118,7 @@ export KKDESK_TURN_SECRET="$(openssl rand -hex 32)"
 
 ### 服务端配置文件
 
-可以把部署参数放到 `server.json`，再运行 `./kkdesk-server -config server.json`。配置文件的键名与命令行参数相同，去掉开头的 `-`。未填写的参数使用默认值，启动时显式提供的命令行参数优先。完整参数可通过 `./kkdesk-server -help` 查看。
+可以把部署参数放到 `server.json`，再运行 `./godesk-server -config server.json`。配置文件的键名与命令行参数相同，去掉开头的 `-`。未填写的参数使用默认值，启动时显式提供的命令行参数优先。完整参数可通过 `./godesk-server -help` 查看。
 
 ```json
 {
@@ -131,15 +133,15 @@ export KKDESK_TURN_SECRET="$(openssl rand -hex 32)"
 }
 ```
 
-`KKDESK_SERVER_TOKEN` 和 `KKDESK_TURN_SECRET` 仍通过环境变量设置。信令连接数包含在线设备和正在配对的控制端。缩短 TURN 凭据有效期会影响长时间中继会话的续期。
+`GODESK_SERVER_TOKEN` 和 `GODESK_TURN_SECRET` 仍通过环境变量设置。信令连接数包含在线设备和正在配对的控制端。缩短 TURN 凭据有效期会影响长时间中继会话的续期。
 
 部署后可以运行 `curl -fsS https://desk.example.com/healthz`。返回 `ok` 表示 HTTPS 信令服务正在响应。中继端口是否可用，可以用 `-relay-only` 从两台客户端实际连接验证。
 
 ## 配置
 
-「设置」和「我的设备」保存在本机的 `kkdesk.json`：macOS `~/Library/Application Support/kkdesk/`，Windows `%APPDATA%\kkdesk\`。环境变量 `KKDESK_CONFIG_DIR` 指定另一个目录（例如在 `tan dev` 旁边再开一个测试实例）。命令行参数（`-listen`、`-password`、`-fps`、`-bitrate`、`-autoaccept`）优先于配置文件；给了 `-password` 或 `-host` 时临时密码在本次运行中不更换。文件损坏时会备份为 `kkdesk.json.bad` 并用默认设置启动。
+「设置」和「我的设备」保存在本机的 `godesk.json`：macOS `~/Library/Application Support/godesk/`，Windows `%APPDATA%\godesk\`。环境变量 `GODESK_CONFIG_DIR` 指定另一个目录（例如在 `tan dev` 旁边再开一个测试实例）。命令行参数（`-listen`、`-password`、`-fps`、`-bitrate`、`-autoaccept`）优先于配置文件；给了 `-password` 或 `-host` 时临时密码在本次运行中不更换。文件损坏时会备份为 `godesk.json.bad` 并用默认设置启动。
 
-四个导航页面的端到端测试：`TANGO_E2E=1 KKDESK_E2E_NAV=/tmp/kkdesk-nav go test -run E2ENav -v .`（独立配置目录，端口 21918 → 21919）。
+四个导航页面的端到端测试：`TANGO_E2E=1 GODESK_E2E_NAV=/tmp/godesk-nav go test -run E2ENav -v .`（独立配置目录，端口 21918 → 21919）。
 
 ## 权限
 
@@ -148,4 +150,4 @@ export KKDESK_TURN_SECRET="$(openssl rand -hex 32)"
 
 ## 许可证
 
-kkdesk 使用 [GNU AGPL-3.0](LICENSE) 授权。
+GoDesk 使用 [GNU AGPL-3.0](LICENSE) 授权。

@@ -4,14 +4,14 @@ import { defineConfig } from 'vitepress'
 // the same directory are internal and stay out of it.
 export default defineConfig({
   lang: 'zh-CN',
-  title: 'kkdesk',
+  title: 'GoDesk',
   description: '用 Tango 写的远程桌面：局域网直连与自托管跨网连接',
-  // Published on GitHub Pages at https://tangoui.github.io/kkdesk/.
-  base: '/kkdesk/',
+  // Published on GitHub Pages at https://tangoui.github.io/godesk/.
+  base: '/godesk/',
   cleanUrls: true,
   lastUpdated: true,
   srcExclude: ['superpowers/**', 'design/**', 'spike-report.md', 'README.md'],
-  head: [['link', { rel: 'icon', type: 'image/svg+xml', href: '/kkdesk/logo.svg' }]],
+  head: [['link', { rel: 'icon', type: 'image/svg+xml', href: '/godesk/logo.svg' }]],
   themeConfig: {
     logo: '/logo.svg', // the blue tile reads on light and dark
     nav: [
@@ -98,6 +98,6 @@ export default defineConfig({
     footer: {
       message: '以 <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0</a> 许可证发布 · 基于 Tango 构建',
     },
-    socialLinks: [{ icon: 'github', link: 'https://github.com/tangoui/kkdesk' }],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/tangoui/godesk' }],
   },
 })

@@ -1,6 +1,8 @@
-# kkdesk
+# GoDesk
 
 [English](README.md) | [简体中文](README.zh-CN.md) | **日本語**
+
+> GoDesk の旧名は kkdesk です。0.3.0 から名称が変わり、以前のバージョンとの互換性はありません。 [0.3.0](docs/releases/0.3.0.md)
 
 Go と [Tango](https://github.com/tangoui/tango) で作ったネイティブのリモートデスクトップです。UI は自前で描画し、リモート画面は OS ネイティブのビデオビューで表示します。両端ともハードウェア H.264 でエンコード・デコードします。
 
@@ -8,7 +10,7 @@ Go と [Tango](https://github.com/tangoui/tango) で作ったネイティブの�
 
 > アプリの画面は現在中国語のみです。以下の設定名は訳語です。
 
-> **現状：0.2.0。** ブラウザーからの操作に対応しました。両端とも 0.1.0 以降が必要です（接続認証 v2 は以前のビルドと互換性がありません）。macOS 版は Developer ID で署名されていないため、macOS のロック画面からの遠隔操作には対応していません。
+> macOS の配布版は Developer ID で署名されていないため、ロック画面の操作には別途署名したビルドが必要です。
 
 ## スクリーンショット
 
@@ -35,7 +37,7 @@ Go と [Tango](https://github.com/tangoui/tango) で作ったネイティブの�
 - **セキュリティ**：ホストは応答ごとにデバイス ID で署名し、コントローラーはデバイスコードまたは LAN アドレスごとに記憶した ID と照合します。パスワードは暗号化された DTLS チャネル内でのみ検証し、連続して間違えるとパスワードでのログインを一時停止します。
 - **マイデバイス**：グループとオンライン確認付きのアドレス帳、セッション履歴、固定パスワードと一時パスワードの更新ポリシー。データはすべてローカルに保存されます。
 - **モバイルアプリ**（Flutter、`mobile/`）：QR コードでペアリングし、コンピューターを操作、ファイルを閲覧・転送できます。
-- **セルフホストのネットワーク越えサービス**（`kkdesk-server`）：デバイスコードのシグナリングと TURN リレー。クライアントは WebRTC の直接接続かリレーを自動で選びます。
+- **セルフホストのネットワーク越えサービス**（`godesk-server`）：デバイスコードのシグナリングと TURN リレー。クライアントは WebRTC の直接接続かリレーを自動で選びます。
 - **ブラウザー版コントローラー**：Chrome、Edge、Safari、Firefox からインストールなしでコンピューターを操作できます。ネットワーク越えではセルフホストのサーバーがページを提供し（ドメイン証明書、IP 構成では `IPをハイフン区切り.sslip.io`）、LAN ではホスト側で `http://ホストIP:21119/` の Web 入口を任意で有効にできます。「接続前に確認する」がオンなら、ブラウザーからの接続もホストで承認します。[Web 版ガイド](docs/guide/web.md)
 
 ## 対応プラットフォーム
@@ -50,13 +52,13 @@ Go と [Tango](https://github.com/tangoui/tango) で作ったネイティブの�
 
 ## はじめかた
 
-OS と CPU に合ったインストーラーをダウンロードしてください。macOS では DMG を開き、kkdesk を「アプリケーション」にドラッグします。Windows x64 では `setup.exe` を実行し、現在のユーザー用にインストールします。Linux x64 または ARM64 では AppImage を使うか、Debian や Ubuntu に deb をインストールします。 [GitHub Releases](https://github.com/tangoui/kkdesk/releases)
+OS と CPU に合ったインストーラーをダウンロードしてください。macOS では DMG を開き、GoDesk を「アプリケーション」にドラッグします。Windows x64 では `godesk-<バージョン>-windows-amd64-setup.exe` を実行し、現在のユーザー用にインストールします。Linux x64 または ARM64 では AppImage を使うか、Debian や Ubuntu に deb をインストールします。 [GitHub Releases](https://github.com/tangoui/godesk/releases)
 
 1. 操作される側のコンピューターで **リモート操作を許可** をオンにします。接続ページに LAN アドレス、一時パスワード、そしてネットワーク越えサービスを設定していれば `GD-…` で始まるデバイスコードが表示されます。
 2. 操作する側でアドレスまたはデバイスコードとパスワードを入力し、**接続** を押します。「接続前に確認する」がオンの場合は、ホスト側で承認します。
 3. アプリがなくても、サーバーの Web ページ（またはホストの LAN Web 入口）をブラウザーで開いて同じ手順で接続できます。
 
-macOS のホストには「画面収録」の権限が、操作されるには「アクセシビリティ」の権限が必要です。詳しくは [ユーザーガイド](https://tangoui.github.io/kkdesk/)（中国語）を参照してください。
+macOS のホストには「画面収録」の権限が、操作されるには「アクセシビリティ」の権限が必要です。詳しくは [ユーザーガイド](https://tangoui.github.io/godesk/)（中国語）を参照してください。
 
 ## ソースからビルド
 
@@ -64,23 +66,23 @@ Go 1.27 と [`tan`](https://github.com/tangoui/tango/tree/main/cmd/tan) が必�
 
 ```sh
 tan dev                                    # ホットリロード付きでメインウィンドウを起動
-CGO_ENABLED=1 go build -o kkdesk .          # macOS 向けビルド
-./kkdesk -host                             # ホスト：アドレスと一時パスワードを表示
-./kkdesk -connect 192.168.1.20:21118 -password 123456   # コントローラー
-./kkdesk -selftest                         # キャプチャ・エンコード・入力のセルフテスト
-scripts/build-windows.sh                   # macOS 上で kkdesk.exe をクロスビルド（mingw-w64 が必要）
+CGO_ENABLED=1 go build -o godesk .          # macOS 向けビルド
+./godesk -host                             # ホスト：アドレスと一時パスワードを表示
+./godesk -connect 192.168.1.20:21118 -password 123456   # コントローラー
+./godesk -selftest                         # キャプチャ・エンコード・入力のセルフテスト
+scripts/build-windows.sh                   # macOS 上で godesk.exe をクロスビルド（mingw-w64 が必要）
 ```
 
 ## セルフホストのネットワーク越えサービス
 
-`kkdesk-server` はパブリック IPv4 を持つ Linux サーバーで動き、ドメインと HTTPS、または IP アドレスと公開鍵のピン留めのどちらでも使えます。Debian / Ubuntu の場合：
+`godesk-server` はパブリック IPv4 を持つ Linux サーバーで動き、ドメインと HTTPS、または IP アドレスと公開鍵のピン留めのどちらでも使えます。Debian / Ubuntu の場合：
 
 ```sh
-curl -fsSL -o install-server.sh https://raw.githubusercontent.com/tangoui/kkdesk/main/scripts/install-server.sh &&
+curl -fsSL -o install-server.sh https://raw.githubusercontent.com/tangoui/godesk/main/scripts/install-server.sh &&
   sudo bash install-server.sh desk.example.com 203.0.113.10
 ```
 
-その後、両方のコンピューターの「設定 › ネットワーク越え接続」に同じサーバーアドレスとサービストークンを入力します。ポート、手動セットアップ、設定ファイルについては [デプロイガイド](https://tangoui.github.io/kkdesk/deploy/server.html)（中国語）を参照してください。
+その後、両方のコンピューターの「設定 › ネットワーク越え接続」に同じサーバーアドレスとサービストークンを入力します。ポート、手動セットアップ、設定ファイルについては [デプロイガイド](https://tangoui.github.io/godesk/deploy/server.html)（中国語）を参照してください。
 
 ## ライセンス
 

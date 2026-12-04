@@ -1,6 +1,6 @@
 # 架构
 
-kkdesk 是一个 Go 程序，平台相关的部分用 cgo 写在各自的包里，接口与平台无关。界面用 [Tango](https://github.com/tangoui/tango) 自绘，远端画面是嵌进窗口的系统原生视频视图（`uihost.NativeHost`）。
+GoDesk 是一个 Go 程序，平台相关的部分用 cgo 写在各自的包里，接口与平台无关。界面用 [Tango](https://github.com/tangoui/tango) 自绘，远端画面是嵌进窗口的系统原生视频视图（`uihost.NativeHost`）。
 
 ## 两条流水线
 
@@ -29,9 +29,9 @@ kkdesk 是一个 Go 程序，平台相关的部分用 cgo 写在各自的包里�
 | `internal/winmedia` | Windows 采集、编解码、显示共用的 Direct3D 11 设备。 |
 | `internal/files` | 文件传输协议的客户端和服务端。 |
 | `internal/clipsync` | 剪贴板同步：轮询本机剪贴板、发送变化、写入收到的内容、防回弹。 |
-| `internal/config` | 本机配置和通讯录（`kkdesk.json`），原子写入，损坏时备份并用默认值。 |
+| `internal/config` | 本机配置和通讯录（`godesk.json`），原子写入，损坏时备份并用默认值。 |
 | `internal/stats` | 每帧时间戳、每秒汇总的 JSON Lines 统计和汇总工具。 |
-| `cmd/kkdesk-server` | 自托管跨网服务：信令 + TURN。 |
+| `cmd/godesk-server` | 自托管跨网服务：信令 + TURN。 |
 
 ## 局域网信令
 
@@ -51,7 +51,7 @@ kkdesk 是一个 Go 程序，平台相关的部分用 cgo 写在各自的包里�
 
 ## 跨网信令
 
-被控端用 WebSocket 连到 `kkdesk-server`，以设备码上线并保持连接；控制端用设备码请求配对，服务端转发 offer 和 answer，并给双方签发 TURN 临时凭据。之后的 WebRTC 连接与局域网相同，由 ICE 决定直连还是走 TURN 中继。
+被控端用 WebSocket 连到 `godesk-server`，以设备码上线并保持连接；控制端用设备码请求配对，服务端转发 offer 和 answer，并给双方签发 TURN 临时凭据。之后的 WebRTC 连接与局域网相同，由 ICE 决定直连还是走 TURN 中继。
 
 ## WebRTC 会话
 
@@ -82,7 +82,7 @@ kkdesk 是一个 Go 程序，平台相关的部分用 cgo 写在各自的包里�
 
 - 控制消息是 JSON 文本：请求带 `id` 和 `op`（hello、home、list、stat、mkdir、download、upload_begin、end、cancel），回复 `{"id":n,"ok":true,...}` 或带错误码的失败回复。
 - 文件内容是二进制消息：`[1 字节类型][8 字节传输 id][8 字节偏移][数据]`，每块最多 63 KiB，保持在 SCTP 消息上限以内。
-- 每个文件以 `{"op":"end","sha256":...}` 结束，接收方校验大小和 SHA-256，再把临时文件 `.<名称>.kkdesk-part` 改成正式名字。
+- 每个文件以 `{"op":"end","sha256":...}` 结束，接收方校验大小和 SHA-256，再把临时文件 `.<名称>.godesk-part` 改成正式名字。
 - 发送方按 `BufferedAmount` 做流量控制（高水位 4 MiB，低水位 1 MiB）。
 
 ## 延迟怎么测

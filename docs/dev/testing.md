@@ -26,15 +26,15 @@ GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go vet ./cmd/... ./internal/rendezvous/...
 
 ## 桌面端到端测试
 
-端到端测试会启动真实的 kkdesk 窗口，通过 Tango 的自动化通道操作界面。窗口在后台打开，不抢前台。只有设置了 `TANGO_E2E=1` 才会运行。
+端到端测试会启动真实的 GoDesk 窗口，通过 Tango 的自动化通道操作界面。窗口在后台打开，不抢前台。只有设置了 `TANGO_E2E=1` 才会运行。
 
 | 测试 | 命令 | 覆盖 |
 |---|---|---|
-| 导航页面 | `TANGO_E2E=1 KKDESK_E2E_NAV=/tmp/kkdesk-nav go test -run E2ENav -v .` | 我的设备、远程会话、文件传输、设置的主要操作；监听端口 21918 → 21919。 |
-| 文件传输 | `TANGO_E2E=1 KKDESK_E2E_FILES=/tmp/kkdesk-files go test -run E2EFiles -v .` | 文件窗口的浏览、上传下载、取消。 |
+| 导航页面 | `TANGO_E2E=1 GODESK_E2E_NAV=/tmp/godesk-nav go test -run E2ENav -v .` | 我的设备、远程会话、文件传输、设置的主要操作；监听端口 21918 → 21919。 |
+| 文件传输 | `TANGO_E2E=1 GODESK_E2E_FILES=/tmp/godesk-files go test -run E2EFiles -v .` | 文件窗口的浏览、上传下载、取消。 |
 | 跨网连接 | `TANGO_E2E=1 go test -run E2ERemote -v .` | 本机起信令和 TURN 服务（强制走中继），两个实例用设备码连接。 |
 
-加 `KKDESK_E2E_SHOTS=<目录>` 会把界面截图存到该目录（本文档里的截图就是这样来的）。每个测试用自己的配置目录，不会动你平时用的配置。
+加 `GODESK_E2E_SHOTS=<目录>` 会把界面截图存到该目录（本文档里的截图就是这样来的）。每个测试用自己的配置目录，不会动你平时用的配置。
 
 ## 自连测量
 
@@ -61,4 +61,4 @@ go run ./scripts/summary host.jsonl view.jsonl
 
 ## Windows 自检
 
-在 Windows 上运行 `.\kkdesk.exe -selftest`，它会依次检查 DXGI 采集、Media Foundation 编码和 SendInput 注入，结果写进 `kkdesk-selftest.log`，编码出的码流存为 `selftest.h264`，可以用播放器检查。
+在 Windows 上运行 `.\godesk.exe -selftest`，它会依次检查 DXGI 采集、Media Foundation 编码和 SendInput 注入，结果写进 `godesk-selftest.log`，编码出的码流存为 `selftest.h264`，可以用播放器检查。

@@ -1,13 +1,13 @@
 # 简介
 
-kkdesk 是一个用 [Tango](https://github.com/tangoui/tango) 写的远程桌面。它是一个 Go 程序，界面自绘，远端画面用系统原生的视频视图显示。
+GoDesk 是一个用 [Tango](https://github.com/tangoui/tango) 写的远程桌面。它是一个 Go 程序，界面自绘，远端画面用系统原生的视频视图显示。
 
-一个 kkdesk 同时有两种角色：
+一个 GoDesk 同时有两种角色：
 
 - **被控端**：共享本机屏幕，接受别人的键盘鼠标操作。
 - **控制端**：查看或控制别的电脑。
 
-两台电脑都装同一个 kkdesk，谁控制谁只取决于谁去连谁。各平台的远控角色见下方的平台现状。
+两台电脑都装同一个 GoDesk，谁控制谁只取决于谁去连谁。各平台的远控角色见下方的平台现状。
 
 ## 界面截图
 
@@ -43,7 +43,7 @@ kkdesk 是一个用 [Tango](https://github.com/tangoui/tango) 写的远程桌面
 | 功能 | 说明 |
 |---|---|
 | 局域网连接 | 输入对方的「地址:端口」和 6 位临时密码（数字和大小写字母混合），对方确认后连接。见 [局域网连接](./connect-lan)。 |
-| 跨网连接 | 自己部署 `kkdesk-server`，用 `KD-` 开头的设备码连接异地电脑。见 [跨网连接](./remote)。 |
+| 跨网连接 | 自己部署 `godesk-server`，用 `GD-` 开头的设备码连接异地电脑。见 [跨网连接](./remote)。 |
 | 三种连接方式 | 远程控制、仅查看、传文件（只开文件窗口，不共享屏幕）。 |
 | 控制中心 | 会话中切换画质和帧率、切换仅查看、打开文件传输、退出远控。见 [远程控制与控制中心](./control)。 |
 | 文件传输 | 浏览对方的文件，上传下载文件和文件夹，校验完整性。见 [文件传输](./file-transfer)。 |
@@ -68,7 +68,7 @@ kkdesk 是一个用 [Tango](https://github.com/tangoui/tango) 写的远程桌面
 局域网：  控制端 ──── 信令（TCP，口令挑战）────▶ 被控端
                ◀──── WebRTC 视频 + 数据通道 ────▶      不经过任何服务器
 
-跨网：    控制端 ──▶ kkdesk-server（设备码信令） ◀── 被控端
+跨网：    控制端 ──▶ godesk-server（设备码信令） ◀── 被控端
                ◀──── WebRTC 直连，打不通时走 TURN 中继 ────▶
 ```
 
@@ -76,6 +76,6 @@ kkdesk 是一个用 [Tango](https://github.com/tangoui/tango) 写的远程桌面
 
 ## 许可证
 
-kkdesk（客户端和 `kkdesk-server`）以 [GNU Affero 通用公共许可证第 3 版（AGPL-3.0）](https://www.gnu.org/licenses/agpl-3.0.html) 发布，全文见仓库根目录的 [`LICENSE`](https://github.com/tangoui/kkdesk/blob/main/LICENSE)。
+GoDesk（客户端和 `godesk-server`）以 [GNU Affero 通用公共许可证第 3 版（AGPL-3.0）](https://www.gnu.org/licenses/agpl-3.0.html) 发布，全文见仓库根目录的 [`LICENSE`](https://github.com/tangoui/godesk/blob/main/LICENSE)。
 
-简单说：可以自由使用、修改和分发；分发修改后的版本时要以同样的许可证公开源代码。AGPL 比 GPL 多一条：**如果你修改了 kkdesk（例如 `kkdesk-server`）并通过网络向别人提供服务，也要向这些用户提供修改后的源代码。** 只是原样部署、自己使用不受影响。具体以许可证原文为准。
+简单说：可以自由使用、修改和分发；分发修改后的版本时要以同样的许可证公开源代码。AGPL 比 GPL 多一条：**如果你修改了 GoDesk（例如 `godesk-server`）并通过网络向别人提供服务，也要向这些用户提供修改后的源代码。** 只是原样部署、自己使用不受影响。具体以许可证原文为准。

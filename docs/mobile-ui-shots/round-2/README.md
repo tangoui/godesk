@@ -1,4 +1,4 @@
-# kkdesk 第二轮界面截图
+# GoDesk 第二轮界面截图
 
 [iPhone 12 Pro 真机首页](iphone/devices.png) · [真机传输页](iphone/transfers.png)
 
@@ -33,10 +33,10 @@
 | 剪贴板 | [查看](ios/light/22-clipboard.png) | [查看](ios/dark/22-clipboard.png) | [查看](android/light/22-clipboard.png) | [查看](android/dark/22-clipboard.png) |
 | 远程键盘 | [查看](ios/light/28-remote-keyboard.png) | [查看](ios/dark/28-remote-keyboard.png) | [查看](android/light/28-remote-keyboard.png) | [查看](android/dark/28-remote-keyboard.png) |
 
-在 `mobile/` 目录运行以下命令，并将 `KKDESK_SHOT_PLATFORM` 设为 `ios` 或 `android`。Android 需要设置 `ANDROID_HOME`，并先确认系统的首次全屏提示。
+在 `mobile/` 目录运行以下命令，并将 `GODESK_SHOT_PLATFORM` 设为 `ios` 或 `android`。Android 需要设置 `ANDROID_HOME`，并先确认系统的首次全屏提示。
 
 ```sh
-flutter drive -d "$KKDESK_SHOT_DEVICE" --debug \
+flutter drive -d "$GODESK_SHOT_DEVICE" --debug \
   --target integration_test/demo_screens.dart \
   --driver test_driver/ui_round_two_test.dart
 ```

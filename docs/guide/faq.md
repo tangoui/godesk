@@ -2,7 +2,7 @@
 
 ## 一直提示「端口被系统保留」
 
-Windows 上装了 Hyper-V、WSL 或 Docker 时，系统会整段保留端口（一段往往 100 个以上）。新版 kkdesk 会自动换一个系统分配的空闲端口并保存为默认端口，下次启动不会再提示。仍然有问题时，用下面的命令查看保留范围，在「设置 › 局域网」里填一个范围外的端口：
+Windows 上装了 Hyper-V、WSL 或 Docker 时，系统会整段保留端口（一段往往 100 个以上）。新版 GoDesk 会自动换一个系统分配的空闲端口并保存为默认端口，下次启动不会再提示。仍然有问题时，用下面的命令查看保留范围，在「设置 › 局域网」里填一个范围外的端口：
 
 ```powershell
 netsh interface ipv4 show excludedportrange protocol=tcp
@@ -20,36 +20,36 @@ netsh interface ipv4 show excludedportrange protocol=tcp
 
 ## 连接超时
 
-- 被控端的防火墙拦截了连接：Windows 上在防火墙里允许 kkdesk（专用网络，必要时也勾上公用网络）。
-- 两台电脑不在同一张网络里：从一边 `ping` 另一边的地址试试，不通就不是 kkdesk 的问题。
+- 被控端的防火墙拦截了连接：Windows 上在防火墙里允许 GoDesk（专用网络，必要时也勾上公用网络）。
+- 两台电脑不在同一张网络里：从一边 `ping` 另一边的地址试试，不通就不是 GoDesk 的问题。
 - 被控端在二级路由或运营商的 NAT 后面：外面的电脑访问不到它的私网地址，只能用 [跨网连接](./remote)。
 
 ## 本机地址里有一个连不上的 192.168.x.1
 
-那多半是 Hyper-V、WSL、Docker 或虚拟机的虚拟网卡，别的电脑访问不到。kkdesk 会把实际上网用的地址排在第一个，把虚拟网卡排在最后，请把第一个地址告诉对方。
+那多半是 Hyper-V、WSL、Docker 或虚拟机的虚拟网卡，别的电脑访问不到。GoDesk 会把实际上网用的地址排在第一个，把虚拟网卡排在最后，请把第一个地址告诉对方。
 
 ## 对方能看到画面，但操作没反应
 
 - 被控端是 macOS：需要「辅助功能」权限。
 - 控制端处于「仅查看」：在控制中心取消勾选「仅查看」。
 - 连接的是本机自己：自连会强制仅查看。
-- 被控端是 Windows 且对方在操作管理员窗口或 UAC 弹窗：以普通权限运行的 kkdesk 操作不了它们。
+- 被控端是 Windows 且对方在操作管理员窗口或 UAC 弹窗：以普通权限运行的 GoDesk 操作不了它们。
 
 ## Linux 提示切换到 X11
 
-要让别人控制这台电脑，请退出桌面会话，在登录界面选择 X11 会话后再登录。Ubuntu 上的选项是「Ubuntu on Xorg」。在 Wayland 会话中发起远控时，kkdesk 会使用 XWayland。
+要让别人控制这台电脑，请退出桌面会话，在登录界面选择 X11 会话后再登录。Ubuntu 上的选项是「Ubuntu on Xorg」。在 Wayland 会话中发起远控时，GoDesk 会使用 XWayland。
 
 ## Linux 提示缺少 H.264 编解码器或画面组件
 
-Ubuntu 上的 GTK sink 由 `gstreamer1.0-gtk3` 提供，GL 元素由 `gstreamer1.0-gl` 提供。软件编码器 x264 来自 `gstreamer1.0-plugins-ugly`，软件解码器 avdec_h264 来自 `gstreamer1.0-libav`。`h264parse` 和系统 OpenH264 元素来自 `gstreamer1.0-plugins-bad`。按系统软件源安装对应包后重启 kkdesk。可以从思科下载 OpenH264 时，kkdesk 会先征求同意。离线安装可预装系统插件。
+Ubuntu 上的 GTK sink 由 `gstreamer1.0-gtk3` 提供，GL 元素由 `gstreamer1.0-gl` 提供。软件编码器 x264 来自 `gstreamer1.0-plugins-ugly`，软件解码器 avdec_h264 来自 `gstreamer1.0-libav`。`h264parse` 和系统 OpenH264 元素来自 `gstreamer1.0-plugins-bad`。按系统软件源安装对应包后重启 GoDesk。可以从思科下载 OpenH264 时，GoDesk 会先征求同意。离线安装可预装系统插件。
 
 ## Linux 怎么确认使用了硬件编解码
 
-在两边各建立一次远控，再查看配置目录的 `kkdesk.log`。`vah264enc`、`vaapih264enc`、`vah264dec` 和 `vaapih264dec` 表示选中 VA-API。可以用 `vainfo` 检查显卡驱动是否暴露 H.264 编码和解码入口，用 `gst-inspect-1.0 vah264enc` 或 `gst-inspect-1.0 vah264dec` 检查插件。x264enc、avdec_h264 和 OpenH264 使用软件编解码。
+在两边各建立一次远控，再查看配置目录的 `godesk.log`。`vah264enc`、`vaapih264enc`、`vah264dec` 和 `vaapih264dec` 表示选中 VA-API。可以用 `vainfo` 检查显卡驱动是否暴露 H.264 编码和解码入口，用 `gst-inspect-1.0 vah264enc` 或 `gst-inspect-1.0 vah264dec` 检查插件。x264enc、avdec_h264 和 OpenH264 使用软件编解码。
 
 ## Windows 锁屏后无法操作
 
-在 Windows「设置 › 安全 › 锁屏时允许远程操作」查看组件状态。安装或更新后，从设置页提示的安装位置启动 kkdesk。复连仍要满足现有的连接批准设置。锁屏界面要求 Ctrl+Alt+Del 时，检查 Windows 是否允许服务模拟该组合键。
+在 Windows「设置 › 安全 › 锁屏时允许远程操作」查看组件状态。安装或更新后，从设置页提示的安装位置启动 GoDesk。复连仍要满足现有的连接批准设置。锁屏界面要求 Ctrl+Alt+Del 时，检查 Windows 是否允许服务模拟该组合键。
 
 ## 用 tan dev 运行时，屏幕录制权限怎么给
 
@@ -67,6 +67,6 @@ Ubuntu 上的 GTK sink 由 `gstreamer1.0-gtk3` 提供，GL 元素由 `gstreamer1
 
 ## 反馈问题时附什么
 
-- 被控端的自检结果：`kkdesk -selftest` 生成的 `kkdesk-selftest.log`；
+- 被控端的自检结果：`godesk -selftest` 生成的 `godesk-selftest.log`；
 - 问题界面的截图；
 - 两边的系统版本，以及是局域网还是跨网连接。

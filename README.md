@@ -1,6 +1,8 @@
-# kkdesk
+# GoDesk
 
 **English** | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
+
+> GoDesk was formerly kkdesk. The rename takes effect in 0.3.0, which is incompatible with earlier releases. [0.3.0](docs/releases/0.3.0.md)
 
 A native remote desktop written in Go with [Tango](https://github.com/tangoui/tango). The UI is self-drawn and the remote screen is shown in the system's native video view, with hardware H.264 on both ends.
 
@@ -8,7 +10,7 @@ One app, two roles: share this computer's screen, or view and control another on
 
 > The app's interface is currently in Chinese; the names of settings below are translations.
 
-> **Status: 0.2.0.** Adds the browser controller. Both ends must run 0.1.0 or later (connection authentication v2 is not compatible with earlier builds). The macOS app is not signed with a Developer ID, so macOS lock screen access is not available.
+> The macOS app is currently signed without a Developer ID, so macOS lock screen access requires a separately signed build.
 
 ## Screenshots
 
@@ -35,7 +37,7 @@ One app, two roles: share this computer's screen, or view and control another on
 - **Security**: the host signs every answer with its device identity; the controller checks it against the device code or the identity remembered for that LAN address; the password is proven only inside the encrypted DTLS channel; repeated wrong passwords pause password logins.
 - **My devices**: address book with groups and online checks, session history, fixed or rotating temporary passwords. Everything is stored locally.
 - **Mobile app** (Flutter, `mobile/`): pair by QR code, control a computer, browse and transfer its files.
-- **Self-hosted cross-network service** (`kkdesk-server`): device-code signaling and a TURN relay; clients pick a direct WebRTC path or the relay automatically.
+- **Self-hosted cross-network service** (`godesk-server`): device-code signaling and a TURN relay; clients pick a direct WebRTC path or the relay automatically.
 - **Browser controller**: control a computer from Chrome, Edge, Safari or Firefox without installing anything. Across networks the self-hosted server serves the page (a domain certificate, or `IP-with-dashes.sslip.io` for IP installs); on a LAN the host can optionally serve it at `http://host-IP:21119/`. The host always confirms browser connections when *Ask before connecting* is on. [Web guide](docs/guide/web.md)
 
 ## Platforms
@@ -50,13 +52,13 @@ One app, two roles: share this computer's screen, or view and control another on
 
 ## Getting started
 
-Download the installer for your system and architecture. Open the DMG and drag kkdesk to Applications on macOS. On Windows x64, run `setup.exe` to install for the current user. On Linux x64 or ARM64, use the AppImage or install the deb on Debian or Ubuntu. [GitHub Releases](https://github.com/tangoui/kkdesk/releases)
+Download the installer for your system and architecture. Open the DMG and drag GoDesk to Applications on macOS. On Windows x64, run `godesk-<version>-windows-amd64-setup.exe` to install for the current user. On Linux x64 or ARM64, use the AppImage or install the deb on Debian or Ubuntu. [GitHub Releases](https://github.com/tangoui/godesk/releases)
 
 1. On the computer to be controlled, turn on **Allow remote control**. The Connect page shows its LAN addresses, a temporary password and, with a cross-network service configured, its `GD-…` device code.
 2. On the controlling computer, enter the address or device code and the password, then **Connect**. If *Ask before connecting* is on, the host accepts the request.
 3. Without the app, open the server's web page (or the host's LAN web entry) in a browser and connect the same way.
 
-macOS hosts need the *Screen Recording* permission, and *Accessibility* to be controlled. See the [user guide](https://tangoui.github.io/kkdesk/) (Chinese) for details.
+macOS hosts need the *Screen Recording* permission, and *Accessibility* to be controlled. See the [user guide](https://tangoui.github.io/godesk/) (Chinese) for details.
 
 ## Build from source
 
@@ -64,23 +66,23 @@ Requires Go 1.27 and [`tan`](https://github.com/tangoui/tango/tree/main/cmd/tan)
 
 ```sh
 tan dev                                    # run the main window with hot reload
-CGO_ENABLED=1 go build -o kkdesk .          # macOS build
-./kkdesk -host                             # host: print addresses and a temporary password
-./kkdesk -connect 192.168.1.20:21118 -password 123456   # controller
-./kkdesk -selftest                         # capture, encode and input self test
-scripts/build-windows.sh                   # cross-build kkdesk.exe on macOS (needs mingw-w64)
+CGO_ENABLED=1 go build -o godesk .          # macOS build
+./godesk -host                             # host: print addresses and a temporary password
+./godesk -connect 192.168.1.20:21118 -password 123456   # controller
+./godesk -selftest                         # capture, encode and input self test
+scripts/build-windows.sh                   # cross-build godesk.exe on macOS (needs mingw-w64)
 ```
 
 ## Self-hosted cross-network service
 
-`kkdesk-server` runs on a Linux server with a public IPv4 address, with either a domain and HTTPS or an IP address and a pinned public key. On Debian or Ubuntu:
+`godesk-server` runs on a Linux server with a public IPv4 address, with either a domain and HTTPS or an IP address and a pinned public key. On Debian or Ubuntu:
 
 ```sh
-curl -fsSL -o install-server.sh https://raw.githubusercontent.com/tangoui/kkdesk/main/scripts/install-server.sh &&
+curl -fsSL -o install-server.sh https://raw.githubusercontent.com/tangoui/godesk/main/scripts/install-server.sh &&
   sudo bash install-server.sh desk.example.com 203.0.113.10
 ```
 
-Then enter the same server address and service token on both computers under *Settings › Cross-network*. See the [deployment guide](https://tangoui.github.io/kkdesk/deploy/server.html) (Chinese) for ports, manual setup and the configuration file.
+Then enter the same server address and service token on both computers under *Settings › Cross-network*. See the [deployment guide](https://tangoui.github.io/godesk/deploy/server.html) (Chinese) for ports, manual setup and the configuration file.
 
 ## License
 

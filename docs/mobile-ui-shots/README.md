@@ -1,4 +1,4 @@
-# kkdesk 手机端第 1 期模拟器截图
+# GoDesk 手机端第 1 期模拟器截图
 
 [第二轮真机反馈版截图](round-2/README.md)包含三栏导航、传输页和更新后的弹窗。另附[新版图标和启动画面](brand/README.md)。
 
@@ -19,10 +19,10 @@
 | 我的 | [iOS](ios/13-mine.png) | [Android](android/13-mine.png) |
 | 设备 · 深色 | [iOS](ios/14-devices-dark.png) | [Android](android/14-devices-dark.png) |
 
-在 `mobile/` 目录运行截图脚本。将 `KKDESK_SHOT_PLATFORM` 设为 `ios` 或 `android`，并将 `KKDESK_SHOT_DEVICE` 设为对应的模拟器 ID。Android 需设置 `ANDROID_HOME`。脚本通过模拟器采集整屏，包含系统状态栏和系统软键盘。扫码取景和桌面视频使用设计稿中的演示内容。Android 模拟器首次进入沉浸模式时，确认系统的全屏提示后再采集。
+在 `mobile/` 目录运行截图脚本。将 `GODESK_SHOT_PLATFORM` 设为 `ios` 或 `android`，并将 `GODESK_SHOT_DEVICE` 设为对应的模拟器 ID。Android 需设置 `ANDROID_HOME`。脚本通过模拟器采集整屏，包含系统状态栏和系统软键盘。扫码取景和桌面视频使用设计稿中的演示内容。Android 模拟器首次进入沉浸模式时，确认系统的全屏提示后再采集。
 
 ```sh
-flutter drive -d "$KKDESK_SHOT_DEVICE" --debug \
+flutter drive -d "$GODESK_SHOT_DEVICE" --debug \
   --target integration_test/demo_screens.dart \
   --driver test_driver/demo_screens_test.dart
 ```
