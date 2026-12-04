@@ -36,6 +36,7 @@ import (
 	"github.com/tangoui/tango/uihost"
 
 	"github.com/tangoui/godesk/internal/app"
+	"github.com/tangoui/godesk/internal/codec"
 	"github.com/tangoui/godesk/internal/config"
 	"github.com/tangoui/godesk/internal/lockscreen"
 	"github.com/tangoui/godesk/internal/pairing"
@@ -376,6 +377,10 @@ func run(o options, handedOff bool) error {
 		a.OnEventKind(tango.EventReopen, func(tango.AppEvent) { reopenMain() })
 	}
 	a.OnReady(func() {
+		// Start the slow first GStreamer load (Linux) in the background. It
+		// must wait until the toolkit is loaded: loading both libraries at
+		// the same time can deadlock the dynamic loader.
+		codec.Prepare()
 		if o.connect == "" {
 			if mainWin.Load() == nil {
 				openMain(false, "")

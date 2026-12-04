@@ -113,11 +113,13 @@ const (
 
 // HostState is a snapshot for the UI.
 type HostState struct {
-	Enabled  bool // listening wanted (SetEnabled(true)), even while a busy port is retried
-	Phase    HostPhase
-	Addrs    []string // local IPv4 addresses
-	Port     int
-	Password string // temporary password
+	// CodecPreparing: the video codecs are still loading (Linux first start).
+	CodecPreparing bool
+	Enabled        bool // listening wanted (SetEnabled(true)), even while a busy port is retried
+	Phase          HostPhase
+	Addrs          []string // local IPv4 addresses
+	Port           int
+	Password       string // temporary password
 	// PasswordSince is when the temporary password was made.
 	PasswordSince time.Time
 	Rotate        string    // temporary password policy (config.Rotate*)
@@ -560,6 +562,7 @@ func (h *Host) State() HostState {
 		s.RemoteCode = h.remote.code
 	}
 	s.RemoteErr = h.remote.err
+	s.CodecPreparing = codec.Preparing()
 	s.WebLANAddresses, s.WebLANError = h.webLAN.urls(h.addrs), h.webLAN.err
 	if tcp, err := net.ResolveTCPAddr("tcp", h.cfg.Addr); err == nil && tcp.Port != 0 {
 		s.Port = tcp.Port

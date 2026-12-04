@@ -129,6 +129,9 @@ func (m *Main) hostCard(c *ui.Context, hs app.HostState) {
 		if st := hostStatus(hs); st != "" {
 			ui.Text(c, st).Size(12).Tertiary()
 		}
+		if hs.CodecPreparing {
+			c.WakeAt(time.Now().Add(500 * time.Millisecond)) // until the codecs are ready
+		}
 		if hs.PasswordLockSeconds > 0 {
 			ui.Alert(c, "warning", fmt.Sprintf("有人多次输错密码，已暂停接受其密码连接 %d 秒；刷新临时密码可立即解除", hs.PasswordLockSeconds)).ShowIcon(true).Show()
 		}
@@ -153,6 +156,9 @@ func hostStatus(hs app.HostState) string {
 	case app.HostListening:
 		if hs.Notice != "" {
 			return hs.Notice
+		}
+		if hs.CodecPreparing {
+			return "正在准备视频编解码器，首次启动可能需要几分钟…"
 		}
 		return "等待连接…"
 	case app.HostPending:

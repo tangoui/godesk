@@ -104,7 +104,9 @@ func newGStreamerEncoder(w, h, fps, bps int, out EncodeOutput) (Encoder, error) 
 			}
 			err := a.PushBytes(c.src, probe, 0, uint64(time.Second)/uint64(fps))
 			if err == nil {
-				sample, pullErr := c.pull(time.Second)
+				// Software encoders on a busy machine can take a few
+				// seconds for the first frame.
+				sample, pullErr := c.pull(5 * time.Second)
 				switch {
 				case pullErr != nil:
 					err = pullErr
