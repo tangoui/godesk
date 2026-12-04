@@ -9,7 +9,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/tangoui/kkdesk/internal/winmedia"
+	"github.com/tangoui/godesk/internal/winmedia"
 )
 
 var procSetWindowPos = syscall.NewLazyDLL("user32.dll").NewProc("SetWindowPos")

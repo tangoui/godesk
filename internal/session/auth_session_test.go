@@ -10,7 +10,7 @@ import (
 
 	"github.com/pion/webrtc/v4"
 
-	"github.com/tangoui/kkdesk/internal/input"
+	"github.com/tangoui/godesk/internal/input"
 )
 
 func TestLANV2GreetingAndSignedAnswer(t *testing.T) {

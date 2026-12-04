@@ -15,8 +15,8 @@ import (
 	"github.com/tangoui/tango/ui/text"
 	"github.com/tangoui/tango/ui/theme"
 
-	"github.com/tangoui/kkdesk/internal/app"
-	"github.com/tangoui/kkdesk/internal/config"
+	"github.com/tangoui/godesk/internal/app"
+	"github.com/tangoui/godesk/internal/config"
 )
 
 // settingsState is the 设置 page: the selected group and the drafts of the

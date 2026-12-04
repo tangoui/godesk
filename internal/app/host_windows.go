@@ -5,7 +5,7 @@ package app
 import (
 	"syscall"
 
-	"github.com/tangoui/kkdesk/internal/stats"
+	"github.com/tangoui/godesk/internal/stats"
 )
 
 var (

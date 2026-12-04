@@ -4,9 +4,9 @@ import (
 	"context"
 	"time"
 
-	"github.com/tangoui/kkdesk/internal/capture"
-	"github.com/tangoui/kkdesk/internal/codec"
-	"github.com/tangoui/kkdesk/internal/stats"
+	"github.com/tangoui/godesk/internal/capture"
+	"github.com/tangoui/godesk/internal/codec"
+	"github.com/tangoui/godesk/internal/stats"
 )
 
 type encoderWarmup struct {

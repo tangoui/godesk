@@ -10,8 +10,8 @@ import (
 	"github.com/tangoui/tango/ui/icon"
 	"github.com/tangoui/tango/ui/layout"
 
-	"github.com/tangoui/kkdesk/internal/app"
-	"github.com/tangoui/kkdesk/internal/files"
+	"github.com/tangoui/godesk/internal/app"
+	"github.com/tangoui/godesk/internal/files"
 )
 
 type jobState int

@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/tangoui/kkdesk/internal/gst"
+	"github.com/tangoui/godesk/internal/gst"
 )
 
 var displaySinks = [...]string{"gtkglsink", "gtksink"}

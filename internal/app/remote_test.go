@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tangoui/kkdesk/internal/rendezvous"
+	"github.com/tangoui/godesk/internal/rendezvous"
 )
 
 func TestRemoteFileSession(t *testing.T) {

@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tangoui/kkdesk/internal/winmedia"
+	"github.com/tangoui/godesk/internal/winmedia"
 )
 
 // After the shared device is replaced (what a display change now does), a

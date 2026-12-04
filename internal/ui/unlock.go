@@ -5,8 +5,8 @@ import (
 	"github.com/tangoui/tango/ui"
 	"github.com/tangoui/tango/ui/layout"
 
-	"github.com/tangoui/kkdesk/internal/app"
-	"github.com/tangoui/kkdesk/internal/session"
+	"github.com/tangoui/godesk/internal/app"
+	"github.com/tangoui/godesk/internal/session"
 )
 
 func lockScreenReason(state session.LockScreenState) string {

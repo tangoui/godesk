@@ -8,9 +8,9 @@ import (
 	"github.com/tangoui/tango/ui/layout"
 	"github.com/tangoui/tango/ui/text"
 
-	"github.com/tangoui/kkdesk/internal/app"
-	"github.com/tangoui/kkdesk/internal/config"
-	"github.com/tangoui/kkdesk/internal/rendezvous"
+	"github.com/tangoui/godesk/internal/app"
+	"github.com/tangoui/godesk/internal/config"
+	"github.com/tangoui/godesk/internal/rendezvous"
 )
 
 func (m *Main) remoteDeviceCode(c *ui.Context, hs app.HostState) {

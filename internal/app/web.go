@@ -13,8 +13,8 @@ import (
 
 	"github.com/coder/websocket"
 
-	"github.com/tangoui/kkdesk/internal/session"
-	"github.com/tangoui/kkdesk/web"
+	"github.com/tangoui/godesk/internal/session"
+	"github.com/tangoui/godesk/web"
 )
 
 const DefaultWebLANAddr = ":21119"

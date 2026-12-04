@@ -12,8 +12,8 @@ import (
 
 	"github.com/pion/webrtc/v4"
 
-	"github.com/tangoui/kkdesk/internal/pairing"
-	"github.com/tangoui/kkdesk/internal/stats"
+	"github.com/tangoui/godesk/internal/pairing"
+	"github.com/tangoui/godesk/internal/stats"
 )
 
 const (

@@ -10,7 +10,7 @@ import (
 	"unsafe"
 
 	"github.com/ebitengine/purego"
-	"github.com/tangoui/kkdesk/internal/linuxx11"
+	"github.com/tangoui/godesk/internal/linuxx11"
 )
 
 // XImage prefix and XShmSegmentInfo from the LP64 X11 headers.

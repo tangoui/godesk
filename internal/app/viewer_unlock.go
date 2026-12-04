@@ -7,9 +7,9 @@ import (
 	"errors"
 	"time"
 
-	"github.com/tangoui/kkdesk/internal/pairing"
-	"github.com/tangoui/kkdesk/internal/session"
-	"github.com/tangoui/kkdesk/internal/unlockcred"
+	"github.com/tangoui/godesk/internal/pairing"
+	"github.com/tangoui/godesk/internal/session"
+	"github.com/tangoui/godesk/internal/unlockcred"
 )
 
 type viewerUnlock struct {

@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/tangoui/kkdesk/internal/openh264"
+	"github.com/tangoui/godesk/internal/openh264"
 )
 
 var confirmOpenH264 func(context.Context) bool

@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tangoui/kkdesk/internal/input"
+	"github.com/tangoui/godesk/internal/input"
 )
 
 const testPassword = "123456"

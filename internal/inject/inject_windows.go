@@ -9,7 +9,7 @@ import (
 	"syscall"
 	"unsafe"
 
-	"github.com/tangoui/kkdesk/internal/input"
+	"github.com/tangoui/godesk/internal/input"
 )
 
 // The Windows backend calls user32 directly (no cgo).

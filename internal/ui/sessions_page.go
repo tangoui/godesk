@@ -9,8 +9,8 @@ import (
 	"github.com/tangoui/tango/ui/layout"
 	"github.com/tangoui/tango/ui/text"
 
-	"github.com/tangoui/kkdesk/internal/app"
-	"github.com/tangoui/kkdesk/internal/config"
+	"github.com/tangoui/godesk/internal/app"
+	"github.com/tangoui/godesk/internal/config"
 )
 
 // sessionsPage is 远程会话: the sessions this machine started and the one

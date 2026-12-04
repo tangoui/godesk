@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tangoui/kkdesk/internal/config"
-	"github.com/tangoui/kkdesk/internal/pairing"
-	"github.com/tangoui/kkdesk/internal/rendezvous"
-	"github.com/tangoui/kkdesk/internal/session"
+	"github.com/tangoui/godesk/internal/config"
+	"github.com/tangoui/godesk/internal/pairing"
+	"github.com/tangoui/godesk/internal/rendezvous"
+	"github.com/tangoui/godesk/internal/session"
 )
 
 func testHostIdentity(t *testing.T) *pairing.Store {

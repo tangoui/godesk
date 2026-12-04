@@ -10,10 +10,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/tangoui/kkdesk/internal/capture"
-	"github.com/tangoui/kkdesk/internal/codec"
-	"github.com/tangoui/kkdesk/internal/inject"
-	"github.com/tangoui/kkdesk/internal/winmedia"
+	"github.com/tangoui/godesk/internal/capture"
+	"github.com/tangoui/godesk/internal/codec"
+	"github.com/tangoui/godesk/internal/inject"
+	"github.com/tangoui/godesk/internal/winmedia"
 )
 
 // SelftestConfig configures Selftest.

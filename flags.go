@@ -11,8 +11,8 @@ import (
 
 	"github.com/tangoui/tango/sys/autostart"
 
-	"github.com/tangoui/kkdesk/internal/app"
-	"github.com/tangoui/kkdesk/internal/config"
+	"github.com/tangoui/godesk/internal/app"
+	"github.com/tangoui/godesk/internal/config"
 )
 
 type options struct {

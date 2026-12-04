@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/ebitengine/purego"
-	"github.com/tangoui/kkdesk/internal/gst"
+	"github.com/tangoui/godesk/internal/gst"
 )
 
 func TestLinuxDisplayPipeline(t *testing.T) {

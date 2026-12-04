@@ -5,8 +5,8 @@ import (
 	"context"
 	"errors"
 
-	"github.com/tangoui/kkdesk/internal/capture"
-	"github.com/tangoui/kkdesk/internal/input"
+	"github.com/tangoui/godesk/internal/capture"
+	"github.com/tangoui/godesk/internal/input"
 )
 
 var (

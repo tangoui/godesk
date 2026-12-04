@@ -9,7 +9,7 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/tangoui/kkdesk/internal/session"
+	"github.com/tangoui/godesk/internal/session"
 )
 
 // Temporary passwords are 6 characters mixing digits, upper- and lowercase

@@ -10,7 +10,7 @@ import (
 	"github.com/coder/websocket"
 	"github.com/coder/websocket/wsjson"
 
-	"github.com/tangoui/kkdesk/internal/rendezvous"
+	"github.com/tangoui/godesk/internal/rendezvous"
 )
 
 func (p *Peer) WebClient() rendezvous.WebClient { return p.webClient }

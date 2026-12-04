@@ -6,7 +6,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/tangoui/kkdesk/internal/session"
+	"github.com/tangoui/godesk/internal/session"
 )
 
 func TestLinuxCursorName(t *testing.T) {

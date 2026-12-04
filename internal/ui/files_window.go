@@ -21,8 +21,8 @@ import (
 	"github.com/tangoui/tango/ui/text"
 	"github.com/tangoui/tango/uihost"
 
-	"github.com/tangoui/kkdesk/internal/app"
-	"github.com/tangoui/kkdesk/internal/files"
+	"github.com/tangoui/godesk/internal/app"
+	"github.com/tangoui/godesk/internal/files"
 )
 
 // fileRowH is the height of one file row (the prototype's .file: 7px

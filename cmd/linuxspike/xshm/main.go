@@ -13,7 +13,7 @@ import (
 	"unsafe"
 
 	"github.com/ebitengine/purego"
-	"github.com/tangoui/kkdesk/cmd/linuxspike/internal/probe"
+	"github.com/tangoui/godesk/cmd/linuxspike/internal/probe"
 )
 
 // Prefix of XImage and all of XShmSegmentInfo from the X11 headers (LP64).

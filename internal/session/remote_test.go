@@ -11,8 +11,8 @@ import (
 
 	"github.com/coder/websocket"
 
-	"github.com/tangoui/kkdesk/internal/pairing"
-	"github.com/tangoui/kkdesk/internal/rendezvous"
+	"github.com/tangoui/godesk/internal/pairing"
+	"github.com/tangoui/godesk/internal/rendezvous"
 )
 
 func TestRemoteVideoAndInputThroughTURN(t *testing.T) {

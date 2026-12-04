@@ -5,9 +5,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/tangoui/kkdesk/internal/config"
-	"github.com/tangoui/kkdesk/internal/privacy"
-	"github.com/tangoui/kkdesk/internal/session"
+	"github.com/tangoui/godesk/internal/config"
+	"github.com/tangoui/godesk/internal/privacy"
+	"github.com/tangoui/godesk/internal/session"
 )
 
 const privacyConsentTimeout = 30 * time.Second

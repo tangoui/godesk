@@ -9,8 +9,8 @@ import (
 	tin "github.com/tangoui/tango/ui/input"
 	"github.com/tangoui/tango/ui/layout"
 
-	"github.com/tangoui/kkdesk/internal/display"
-	"github.com/tangoui/kkdesk/internal/session"
+	"github.com/tangoui/godesk/internal/display"
+	"github.com/tangoui/godesk/internal/session"
 )
 
 func remoteCursor(shape session.CursorShape) tin.Cursor {

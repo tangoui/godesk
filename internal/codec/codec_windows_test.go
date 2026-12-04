@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tangoui/kkdesk/internal/winmedia"
+	"github.com/tangoui/godesk/internal/winmedia"
 )
 
 const dxgiFormatNV12 = 103

@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tangoui/kkdesk/internal/capture"
-	"github.com/tangoui/kkdesk/internal/config"
-	"github.com/tangoui/kkdesk/internal/privacy"
-	"github.com/tangoui/kkdesk/internal/session"
+	"github.com/tangoui/godesk/internal/capture"
+	"github.com/tangoui/godesk/internal/config"
+	"github.com/tangoui/godesk/internal/privacy"
+	"github.com/tangoui/godesk/internal/session"
 )
 
 type blockedCaptureClose struct {

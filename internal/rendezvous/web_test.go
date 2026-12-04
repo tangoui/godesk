@@ -11,7 +11,7 @@ import (
 	"github.com/coder/websocket"
 	"github.com/pion/webrtc/v4"
 
-	"github.com/tangoui/kkdesk/internal/pairing"
+	"github.com/tangoui/godesk/internal/pairing"
 )
 
 func TestWebSignaling(t *testing.T) {

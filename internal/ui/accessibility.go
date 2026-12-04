@@ -10,7 +10,7 @@ import (
 	"github.com/tangoui/tango/ui"
 	"github.com/tangoui/tango/ui/layout"
 
-	"github.com/tangoui/kkdesk/internal/inject"
+	"github.com/tangoui/godesk/internal/inject"
 )
 
 type accessibilityGuide struct {

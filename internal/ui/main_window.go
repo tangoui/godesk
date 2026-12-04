@@ -26,11 +26,11 @@ import (
 	"github.com/tangoui/tango/ui/text"
 	"github.com/tangoui/tango/uihost"
 
-	"github.com/tangoui/kkdesk/internal/app"
-	"github.com/tangoui/kkdesk/internal/clipsync"
-	"github.com/tangoui/kkdesk/internal/config"
-	"github.com/tangoui/kkdesk/internal/inject"
-	"github.com/tangoui/kkdesk/internal/rendezvous"
+	"github.com/tangoui/godesk/internal/app"
+	"github.com/tangoui/godesk/internal/clipsync"
+	"github.com/tangoui/godesk/internal/config"
+	"github.com/tangoui/godesk/internal/inject"
+	"github.com/tangoui/godesk/internal/rendezvous"
 )
 
 // Connection modes of the 控制其他电脑 form.

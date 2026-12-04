@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tangoui/kkdesk/internal/config"
-	"github.com/tangoui/kkdesk/internal/session"
+	"github.com/tangoui/godesk/internal/config"
+	"github.com/tangoui/godesk/internal/session"
 )
 
 // dialFiles connects a files-only viewer and returns it, or the error.

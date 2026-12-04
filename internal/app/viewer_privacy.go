@@ -1,6 +1,6 @@
 package app
 
-import "github.com/tangoui/kkdesk/internal/session"
+import "github.com/tangoui/godesk/internal/session"
 
 type viewerPrivacy struct {
 	on, lockAfter, pending bool

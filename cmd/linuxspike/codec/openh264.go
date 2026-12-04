@@ -10,7 +10,7 @@ import (
 	"unsafe"
 
 	"github.com/ebitengine/purego"
-	"github.com/tangoui/kkdesk/cmd/linuxspike/internal/probe"
+	"github.com/tangoui/godesk/cmd/linuxspike/internal/probe"
 )
 
 // LP64 layouts from OpenH264 v2.6.0 codec_api.h and codec_app_def.h.

@@ -10,8 +10,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/tangoui/kkdesk/internal/gst"
-	"github.com/tangoui/kkdesk/internal/openh264"
+	"github.com/tangoui/godesk/internal/gst"
+	"github.com/tangoui/godesk/internal/openh264"
 )
 
 var decoderElements = [...]string{"vah264dec", "vaapih264dec", "avdec_h264", "openh264dec"}

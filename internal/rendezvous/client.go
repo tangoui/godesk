@@ -16,7 +16,7 @@ import (
 	"github.com/coder/websocket/wsjson"
 	"github.com/pion/webrtc/v4"
 
-	"github.com/tangoui/kkdesk/internal/pairing"
+	"github.com/tangoui/godesk/internal/pairing"
 )
 
 const (

@@ -12,9 +12,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/tangoui/kkdesk/internal/capture"
-	"github.com/tangoui/kkdesk/internal/codec"
-	"github.com/tangoui/kkdesk/internal/stats"
+	"github.com/tangoui/godesk/internal/capture"
+	"github.com/tangoui/godesk/internal/codec"
+	"github.com/tangoui/godesk/internal/stats"
 )
 
 // Version is the build version (git describe), set by main from -ldflags.

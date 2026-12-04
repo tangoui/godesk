@@ -15,7 +15,7 @@ const (
 	// ManifestURL is the signed manifest (latest.json) of the newest
 	// release. GitHub redirects it to the asset of the latest release; the
 	// files it lists have absolute URLs of that release.
-	ManifestURL = "https://github.com/tangoui/kkdesk/releases/latest/download/latest.json"
+	ManifestURL = "https://github.com/tangoui/godesk/releases/latest/download/latest.json"
 	// PublicKey verifies the manifest (tan keygen; the private key is the
 	// TANGO_UPDATE_KEY secret of the release workflow).
 	PublicKey = "3jqU7A3Q7d3I1KjTQWbh4gf9+zOBDn1bIqYNJqy9imI="

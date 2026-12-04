@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tangoui/kkdesk/internal/linuxx11"
+	"github.com/tangoui/godesk/internal/linuxx11"
 )
 
 func TestXImageBGRA(t *testing.T) {

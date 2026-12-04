@@ -23,9 +23,9 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/tangoui/kkdesk/internal/capture"
-	"github.com/tangoui/kkdesk/internal/input"
-	"github.com/tangoui/kkdesk/internal/winmedia"
+	"github.com/tangoui/godesk/internal/capture"
+	"github.com/tangoui/godesk/internal/input"
+	"github.com/tangoui/godesk/internal/winmedia"
 )
 
 func PlatformStart() StartFunc { return startWindows }

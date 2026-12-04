@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/tangoui/kkdesk/internal/session"
+	"github.com/tangoui/godesk/internal/session"
 )
 
 func TestHostCursorPublishesFirstShapeAndChanges(t *testing.T) {

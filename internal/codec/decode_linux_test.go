@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tangoui/kkdesk/internal/gst"
+	"github.com/tangoui/godesk/internal/gst"
 )
 
 func TestLinuxDecoderPipeline(t *testing.T) {

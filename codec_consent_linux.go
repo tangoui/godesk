@@ -5,7 +5,7 @@ package main
 import (
 	"context"
 
-	"github.com/tangoui/kkdesk/internal/codec"
+	"github.com/tangoui/godesk/internal/codec"
 	"github.com/tangoui/tango"
 	"github.com/tangoui/tango/sys/dialog"
 )

@@ -9,7 +9,7 @@ import (
 
 	tin "github.com/tangoui/tango/ui/input"
 
-	"github.com/tangoui/kkdesk/internal/files"
+	"github.com/tangoui/godesk/internal/files"
 )
 
 func selNames(sel map[string]bool, names []string) []string {

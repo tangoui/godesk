@@ -6,7 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/tangoui/kkdesk/internal/lockscreen"
+	"github.com/tangoui/godesk/internal/lockscreen"
 	"github.com/tangoui/tango/sys/autostart"
 )
 

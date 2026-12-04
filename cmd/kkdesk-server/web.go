@@ -13,8 +13,8 @@ import (
 
 	"golang.org/x/crypto/acme/autocert"
 
-	"github.com/tangoui/kkdesk/internal/rendezvous"
-	"github.com/tangoui/kkdesk/web"
+	"github.com/tangoui/godesk/internal/rendezvous"
+	"github.com/tangoui/godesk/web"
 )
 
 func webTLS(cfg serverConfig) (*tls.Config, func(string) bool, error) {

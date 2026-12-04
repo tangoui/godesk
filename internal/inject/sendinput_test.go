@@ -4,7 +4,7 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/tangoui/kkdesk/internal/input"
+	"github.com/tangoui/godesk/internal/input"
 )
 
 // The Win32 INPUT layout on 64-bit Windows: DWORD type, 4 bytes padding, then

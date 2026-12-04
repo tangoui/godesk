@@ -65,7 +65,7 @@ import "C"
 import (
 	"sync"
 
-	"github.com/tangoui/kkdesk/internal/session"
+	"github.com/tangoui/godesk/internal/session"
 )
 
 type darwinCursorFingerprint struct {

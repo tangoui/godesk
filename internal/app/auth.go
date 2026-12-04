@@ -5,7 +5,7 @@ import (
 	"log"
 	"time"
 
-	"github.com/tangoui/kkdesk/internal/session"
+	"github.com/tangoui/godesk/internal/session"
 )
 
 func identityError(err error) error {

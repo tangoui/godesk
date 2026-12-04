@@ -11,7 +11,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/tangoui/kkdesk/internal/capture"
+	"github.com/tangoui/godesk/internal/capture"
 )
 
 func TestMacLockScreenUnsignedRequiresSignature(t *testing.T) {

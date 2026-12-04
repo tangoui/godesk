@@ -12,9 +12,9 @@ import (
 
 	"github.com/pion/webrtc/v4"
 
-	"github.com/tangoui/kkdesk/internal/pairing"
-	"github.com/tangoui/kkdesk/internal/rendezvous"
-	"github.com/tangoui/kkdesk/internal/stats"
+	"github.com/tangoui/godesk/internal/pairing"
+	"github.com/tangoui/godesk/internal/rendezvous"
+	"github.com/tangoui/godesk/internal/stats"
 )
 
 // ErrProbe marks a port probe or a mobile exchange handed off by Accept.

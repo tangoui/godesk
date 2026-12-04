@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tangoui/kkdesk/internal/capture"
-	"github.com/tangoui/kkdesk/internal/lockscreen"
-	"github.com/tangoui/kkdesk/internal/session"
-	"github.com/tangoui/kkdesk/internal/unlockcred"
+	"github.com/tangoui/godesk/internal/capture"
+	"github.com/tangoui/godesk/internal/lockscreen"
+	"github.com/tangoui/godesk/internal/session"
+	"github.com/tangoui/godesk/internal/unlockcred"
 )
 
 type testUnlockStore struct {

@@ -2,7 +2,7 @@
 
 package app
 
-import "github.com/tangoui/kkdesk/internal/stats"
+import "github.com/tangoui/godesk/internal/stats"
 
 // PrepareProcess does nothing on this platform.
 func PrepareProcess() {}

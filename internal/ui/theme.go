@@ -8,7 +8,7 @@ import (
 	"github.com/tangoui/tango/ui/theme"
 	"github.com/tangoui/tango/uihost"
 
-	"github.com/tangoui/kkdesk/internal/config"
+	"github.com/tangoui/godesk/internal/config"
 )
 
 // themeSetting is 设置 › 通用 › 主题 (config.Theme*). The main window and

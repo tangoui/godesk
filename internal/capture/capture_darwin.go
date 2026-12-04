@@ -19,7 +19,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/tangoui/kkdesk/internal/stats"
+	"github.com/tangoui/godesk/internal/stats"
 )
 
 // HasPermission reports whether the process may record the screen

@@ -14,17 +14,17 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/tangoui/kkdesk/internal/clipsync"
-	"github.com/tangoui/kkdesk/internal/codec"
-	"github.com/tangoui/kkdesk/internal/config"
-	"github.com/tangoui/kkdesk/internal/display"
-	"github.com/tangoui/kkdesk/internal/files"
-	"github.com/tangoui/kkdesk/internal/input"
-	"github.com/tangoui/kkdesk/internal/pairing"
-	"github.com/tangoui/kkdesk/internal/rendezvous"
-	"github.com/tangoui/kkdesk/internal/session"
-	"github.com/tangoui/kkdesk/internal/stats"
-	"github.com/tangoui/kkdesk/internal/unlockcred"
+	"github.com/tangoui/godesk/internal/clipsync"
+	"github.com/tangoui/godesk/internal/codec"
+	"github.com/tangoui/godesk/internal/config"
+	"github.com/tangoui/godesk/internal/display"
+	"github.com/tangoui/godesk/internal/files"
+	"github.com/tangoui/godesk/internal/input"
+	"github.com/tangoui/godesk/internal/pairing"
+	"github.com/tangoui/godesk/internal/rendezvous"
+	"github.com/tangoui/godesk/internal/session"
+	"github.com/tangoui/godesk/internal/stats"
+	"github.com/tangoui/godesk/internal/unlockcred"
 )
 
 // DialTimeout bounds connecting, authenticating and negotiating.

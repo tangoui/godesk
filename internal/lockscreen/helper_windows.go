@@ -26,9 +26,9 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/tangoui/kkdesk/internal/inject"
-	"github.com/tangoui/kkdesk/internal/input"
-	"github.com/tangoui/kkdesk/internal/winmedia"
+	"github.com/tangoui/godesk/internal/inject"
+	"github.com/tangoui/godesk/internal/input"
+	"github.com/tangoui/godesk/internal/winmedia"
 )
 
 // helperDesktopAccess is what the helper asks of the input desktop:

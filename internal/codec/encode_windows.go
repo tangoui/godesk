@@ -20,7 +20,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/tangoui/kkdesk/internal/winmedia"
+	"github.com/tangoui/godesk/internal/winmedia"
 )
 
 // Result codes from encode_windows.h.

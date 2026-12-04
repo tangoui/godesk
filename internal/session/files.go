@@ -5,9 +5,9 @@ import (
 
 	"github.com/pion/webrtc/v4"
 
-	"github.com/tangoui/kkdesk/internal/files"
+	"github.com/tangoui/godesk/internal/files"
 
-	"github.com/tangoui/kkdesk/internal/pairing"
+	"github.com/tangoui/godesk/internal/pairing"
 )
 
 // Mode is what a connection is for, chosen by the controller.

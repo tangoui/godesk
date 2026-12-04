@@ -15,7 +15,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/tangoui/kkdesk/internal/input"
+	"github.com/tangoui/godesk/internal/input"
 )
 
 // HasPermission reports whether the process is trusted for Accessibility

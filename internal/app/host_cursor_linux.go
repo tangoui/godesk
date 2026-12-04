@@ -8,8 +8,8 @@ import (
 	"unsafe"
 
 	"github.com/ebitengine/purego"
-	"github.com/tangoui/kkdesk/internal/linuxx11"
-	"github.com/tangoui/kkdesk/internal/session"
+	"github.com/tangoui/godesk/internal/linuxx11"
+	"github.com/tangoui/godesk/internal/session"
 )
 
 // XFixesCursorImage, LP64.

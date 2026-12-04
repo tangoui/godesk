@@ -98,7 +98,7 @@ import (
 	"fmt"
 	"unsafe"
 
-	"github.com/tangoui/kkdesk/internal/winmedia"
+	"github.com/tangoui/godesk/internal/winmedia"
 )
 
 // newSolidNV12 creates a w×h NV12 texture filled with (y, u, v) on

@@ -19,11 +19,11 @@ import (
 	"github.com/pion/webrtc/v4"
 	"golang.org/x/net/proxy"
 
-	"github.com/tangoui/kkdesk/internal/input"
+	"github.com/tangoui/godesk/internal/input"
 
-	"github.com/tangoui/kkdesk/internal/pairing"
-	"github.com/tangoui/kkdesk/internal/rendezvous"
-	"github.com/tangoui/kkdesk/internal/stats"
+	"github.com/tangoui/godesk/internal/pairing"
+	"github.com/tangoui/godesk/internal/rendezvous"
+	"github.com/tangoui/godesk/internal/stats"
 )
 
 const (

@@ -3,7 +3,7 @@ package app
 import (
 	"testing"
 
-	"github.com/tangoui/kkdesk/internal/config"
+	"github.com/tangoui/godesk/internal/config"
 )
 
 func TestSessionsRegistry(t *testing.T) {

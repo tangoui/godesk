@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/tangoui/kkdesk/internal/gst"
+	"github.com/tangoui/godesk/internal/gst"
 )
 
 var encoderElements = [...]string{"vah264enc", "vaapih264enc", "x264enc", "openh264enc"}

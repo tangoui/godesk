@@ -10,7 +10,7 @@ import (
 	"github.com/tangoui/tango/ui/input"
 	"github.com/tangoui/tango/ui/layout"
 
-	"github.com/tangoui/kkdesk/internal/app"
+	"github.com/tangoui/godesk/internal/app"
 )
 
 // Permissions shown on the confirmation and the controlled panel.

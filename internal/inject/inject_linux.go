@@ -9,8 +9,8 @@ import (
 	"time"
 
 	"github.com/ebitengine/purego"
-	"github.com/tangoui/kkdesk/internal/input"
-	"github.com/tangoui/kkdesk/internal/linuxx11"
+	"github.com/tangoui/godesk/internal/input"
+	"github.com/tangoui/godesk/internal/linuxx11"
 )
 
 type xtestAPI struct {

@@ -10,7 +10,7 @@ import (
 
 	"github.com/coder/websocket"
 
-	"github.com/tangoui/kkdesk/internal/pairing"
+	"github.com/tangoui/godesk/internal/pairing"
 )
 
 func identityTestServer(t *testing.T) (Config, context.Context) {

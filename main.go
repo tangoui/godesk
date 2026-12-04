@@ -35,15 +35,15 @@ import (
 	"github.com/tangoui/tango/sys/single"
 	"github.com/tangoui/tango/uihost"
 
-	"github.com/tangoui/kkdesk/internal/app"
-	"github.com/tangoui/kkdesk/internal/config"
-	"github.com/tangoui/kkdesk/internal/lockscreen"
-	"github.com/tangoui/kkdesk/internal/pairing"
-	"github.com/tangoui/kkdesk/internal/privacy"
-	"github.com/tangoui/kkdesk/internal/rendezvous"
-	"github.com/tangoui/kkdesk/internal/stats"
-	appui "github.com/tangoui/kkdesk/internal/ui"
-	"github.com/tangoui/kkdesk/internal/update"
+	"github.com/tangoui/godesk/internal/app"
+	"github.com/tangoui/godesk/internal/config"
+	"github.com/tangoui/godesk/internal/lockscreen"
+	"github.com/tangoui/godesk/internal/pairing"
+	"github.com/tangoui/godesk/internal/privacy"
+	"github.com/tangoui/godesk/internal/rendezvous"
+	"github.com/tangoui/godesk/internal/stats"
+	appui "github.com/tangoui/godesk/internal/ui"
+	"github.com/tangoui/godesk/internal/update"
 )
 
 // State is what survives a hot reload under tan dev: exported,

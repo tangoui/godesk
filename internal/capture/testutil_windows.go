@@ -19,7 +19,7 @@ static void *mmcaptestDevice(void *tex) {
 */
 import "C"
 
-import "github.com/tangoui/kkdesk/internal/winmedia"
+import "github.com/tangoui/godesk/internal/winmedia"
 
 // textureDevice returns the ID3D11Device* a texture was created on.
 func textureDevice(tex uintptr) uintptr {

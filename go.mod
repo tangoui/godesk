@@ -1,4 +1,4 @@
-module github.com/tangoui/kkdesk
+module github.com/tangoui/godesk
 
 go 1.27
 

@@ -18,7 +18,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/tangoui/kkdesk/internal/winmedia"
+	"github.com/tangoui/godesk/internal/winmedia"
 )
 
 // Results from decode_windows.h and mferror.h.

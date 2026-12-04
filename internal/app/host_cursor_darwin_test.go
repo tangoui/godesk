@@ -5,7 +5,7 @@ package app
 import (
 	"testing"
 
-	"github.com/tangoui/kkdesk/internal/session"
+	"github.com/tangoui/godesk/internal/session"
 )
 
 func TestDarwinCursorMapping(t *testing.T) {

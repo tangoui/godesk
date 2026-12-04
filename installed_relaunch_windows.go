@@ -12,7 +12,7 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/tangoui/kkdesk/internal/lockscreen"
+	"github.com/tangoui/godesk/internal/lockscreen"
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 )

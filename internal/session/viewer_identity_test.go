@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tangoui/kkdesk/internal/pairing"
+	"github.com/tangoui/godesk/internal/pairing"
 )
 
 // A controller with an identity proves it to the host, which sees the key

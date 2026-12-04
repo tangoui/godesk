@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tangoui/kkdesk/internal/files"
+	"github.com/tangoui/godesk/internal/files"
 )
 
 // TestFilesOnlySession connects a files-only viewer to a host over

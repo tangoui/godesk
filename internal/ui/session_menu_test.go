@@ -6,8 +6,8 @@ import (
 
 	"github.com/tangoui/tango/sys/menu"
 
-	"github.com/tangoui/kkdesk/internal/app"
-	"github.com/tangoui/kkdesk/internal/session"
+	"github.com/tangoui/godesk/internal/app"
+	"github.com/tangoui/godesk/internal/session"
 )
 
 func TestUnlockMenuVisibility(t *testing.T) {

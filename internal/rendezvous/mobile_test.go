@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tangoui/kkdesk/internal/pairing"
+	"github.com/tangoui/godesk/internal/pairing"
 )
 
 func TestMobileRelayAndPresence(t *testing.T) {

@@ -5,8 +5,8 @@ package app
 import (
 	"os"
 
-	"github.com/tangoui/kkdesk/internal/linuxx11"
-	"github.com/tangoui/kkdesk/internal/stats"
+	"github.com/tangoui/godesk/internal/linuxx11"
+	"github.com/tangoui/godesk/internal/stats"
 )
 
 // PrepareProcess selects XWayland before GTK initializes.

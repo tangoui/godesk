@@ -132,7 +132,7 @@ import (
 	"fmt"
 	"unsafe"
 
-	"github.com/tangoui/kkdesk/internal/winmedia"
+	"github.com/tangoui/godesk/internal/winmedia"
 )
 
 func newTestTexture(w, h int, nv12 bool, y, u, v uint8) (uintptr, error) {

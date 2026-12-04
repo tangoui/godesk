@@ -20,10 +20,10 @@ import (
 	"github.com/tangoui/tango/ui/theme"
 	"github.com/tangoui/tango/uihost"
 
-	"github.com/tangoui/kkdesk/internal/app"
-	"github.com/tangoui/kkdesk/internal/display"
-	"github.com/tangoui/kkdesk/internal/input"
-	"github.com/tangoui/kkdesk/internal/session"
+	"github.com/tangoui/godesk/internal/app"
+	"github.com/tangoui/godesk/internal/display"
+	"github.com/tangoui/godesk/internal/input"
+	"github.com/tangoui/godesk/internal/session"
 )
 
 // closeDelay keeps the session window up briefly after the session ends so

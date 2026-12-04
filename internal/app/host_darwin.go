@@ -5,9 +5,9 @@ package app
 import (
 	"os"
 
-	"github.com/tangoui/kkdesk/internal/capture"
-	"github.com/tangoui/kkdesk/internal/inject"
-	"github.com/tangoui/kkdesk/internal/stats"
+	"github.com/tangoui/godesk/internal/capture"
+	"github.com/tangoui/godesk/internal/inject"
+	"github.com/tangoui/godesk/internal/stats"
 )
 
 // Guidance texts for missing macOS permissions.

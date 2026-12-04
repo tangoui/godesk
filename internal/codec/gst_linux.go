@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/tangoui/kkdesk/internal/gst"
+	"github.com/tangoui/godesk/internal/gst"
 )
 
 const h264Caps = "video/x-h264,stream-format=byte-stream,alignment=au"

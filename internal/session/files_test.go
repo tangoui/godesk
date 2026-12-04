@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tangoui/kkdesk/internal/files"
+	"github.com/tangoui/godesk/internal/files"
 )
 
 // connectMode is connect with dial options.

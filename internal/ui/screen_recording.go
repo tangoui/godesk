@@ -10,7 +10,7 @@ import (
 	"github.com/tangoui/tango/ui"
 	"github.com/tangoui/tango/ui/layout"
 
-	"github.com/tangoui/kkdesk/internal/app"
+	"github.com/tangoui/godesk/internal/app"
 )
 
 type screenRecordingGuide struct {

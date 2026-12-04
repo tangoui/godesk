@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/tangoui/kkdesk/internal/files"
+	"github.com/tangoui/godesk/internal/files"
 )
 
 // TestMobileFileHost provides the production LAN signaling and file engine to
