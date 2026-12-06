@@ -11,6 +11,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/coder/websocket"
+	"github.com/coder/websocket/wsjson"
 	"github.com/pion/webrtc/v4"
 )
 
@@ -136,5 +138,34 @@ func TestPairingRequiresAccessAndForwardsOnlyMatchedSignaling(t *testing.T) {
 	msg, err := read(ctx, guest.conn)
 	if err != nil || msg.Type != "answer" || msg.SDP == nil || msg.SDP.SDP != "answer" {
 		t.Fatalf("guest did not receive the answer: %+v, %v", msg, err)
+	}
+}
+
+func TestOldServerCodeRejectionIsExplained(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		c, err := websocket.Accept(w, r, nil)
+		if err != nil {
+			return
+		}
+		defer c.CloseNow()
+		var m message
+		if err := wsjson.Read(r.Context(), c, &m); err != nil {
+			return
+		}
+		_ = wsjson.Write(r.Context(), c, message{Type: "error", Error: "设备码格式不正确"})
+	}))
+	defer srv.Close()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	c, _, err := websocket.Dial(ctx, "ws"+strings.TrimPrefix(srv.URL, "http"), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.CloseNow()
+	if err := write(ctx, c, message{Type: "register", Code: "GD-AAAAAAAAAAAA"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := read(ctx, c); !errors.Is(err, errOldServer) {
+		t.Fatalf("read error = %v, want errOldServer", err)
 	}
 }

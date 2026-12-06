@@ -106,11 +106,19 @@ type message struct {
 	OS       string `json:"os,omitempty"`
 }
 
+// errOldServer explains the error a kkdesk-server (before the GoDesk rename)
+// gives for every GD- code: clients check the code before sending it, so a
+// server that rejects its format does not know GoDesk codes.
+var errOldServer = errors.New("跨网服务还是旧版 kkdesk-server，不认识 GD- 开头的设备码。请把服务端升级为 godesk-server")
+
 func read(ctx context.Context, c *websocket.Conn) (message, error) {
 	var msg message
 	err := wsjson.Read(ctx, c, &msg)
 	if err == nil && msg.Type == "error" {
 		err = errors.New(msg.Error)
+		if msg.Error == "设备码格式不正确" {
+			err = errOldServer
+		}
 	}
 	return msg, err
 }
