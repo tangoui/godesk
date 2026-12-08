@@ -18,7 +18,7 @@
     "package": "godesk",
     "maintainer": "tango <903300326@qq.com>",
     "homepage": "https://github.com/tangoui/godesk",
-    "license": "AGPL-3.0-only",
+    "license": "MIT",
     "depends": [
       "libx11-6",
       "libxext6",

@@ -76,6 +76,6 @@ GoDesk 是一个用 [Tango](https://github.com/tangoui/tango) 写的远程桌面
 
 ## 许可证
 
-GoDesk（客户端和 `godesk-server`）以 [GNU Affero 通用公共许可证第 3 版（AGPL-3.0）](https://www.gnu.org/licenses/agpl-3.0.html) 发布，全文见仓库根目录的 [`LICENSE`](https://github.com/tangoui/godesk/blob/main/LICENSE)。
+GoDesk（客户端和 `godesk-server`）以 [MIT 许可证](https://opensource.org/license/mit) 发布，全文见仓库根目录的 [`LICENSE`](https://github.com/tangoui/godesk/blob/main/LICENSE)。
 
-简单说：可以自由使用、修改和分发；分发修改后的版本时要以同样的许可证公开源代码。AGPL 比 GPL 多一条：**如果你修改了 GoDesk（例如 `godesk-server`）并通过网络向别人提供服务，也要向这些用户提供修改后的源代码。** 只是原样部署、自己使用不受影响。具体以许可证原文为准。
+简单说：可以自由使用、修改、分发，也可以用于商业或闭源产品，只需在副本中保留版权声明和许可证文本。软件按「原样」提供，不附带任何担保。具体以许可证原文为准。

@@ -86,4 +86,4 @@ curl -fsSL -o install-server.sh https://raw.githubusercontent.com/tangoui/godesk
 
 ## ライセンス
 
-[GNU AGPL-3.0](LICENSE)
+[MIT](LICENSE)

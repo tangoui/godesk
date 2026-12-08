@@ -150,4 +150,4 @@ export GODESK_TURN_SECRET="$(openssl rand -hex 32)"
 
 ## 许可证
 
-GoDesk 使用 [GNU AGPL-3.0](LICENSE) 授权。
+GoDesk 使用 [MIT](LICENSE) 许可证。

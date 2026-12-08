@@ -86,4 +86,4 @@ Then enter the same server address and service token on both computers under *Se
 
 ## License
 
-[GNU AGPL-3.0](LICENSE)
+[MIT](LICENSE)
