@@ -10,8 +10,8 @@ import (
 	"github.com/tangoui/tango/automation"
 	"github.com/tangoui/tango/ui/a11y"
 
-	"github.com/tangoui/godesk/internal/config"
-	"github.com/tangoui/godesk/internal/rendezvous"
+	"github.com/tangoui/godesk/internal/core/config"
+	"github.com/tangoui/godesk/internal/core/rendezvous"
 )
 
 func TestE2ERemote(t *testing.T) {

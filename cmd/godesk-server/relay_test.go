@@ -13,8 +13,8 @@ import (
 	"github.com/pion/webrtc/v4"
 	"golang.org/x/net/proxy"
 
-	"github.com/tangoui/godesk/internal/pairing"
-	"github.com/tangoui/godesk/internal/rendezvous"
+	"github.com/tangoui/godesk/internal/core/pairing"
+	"github.com/tangoui/godesk/internal/core/rendezvous"
 )
 
 func TestPinnedMobileGuestTURNOverTCPRelayOnly(t *testing.T) {

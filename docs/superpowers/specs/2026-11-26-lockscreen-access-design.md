@@ -32,10 +32,10 @@
 
 ## 3. 现状
 
-- 被控端采集：`internal/capture`（macOS ScreenCaptureKit、Windows DXGI Desktop Duplication），注入：`internal/inject`（macOS CGEvent、Windows SendInput）。都在 kkdesk 主进程（普通用户权限）里运行。
-- Windows 锁屏时 DXGI 返回 `ACCESS_LOST`，采集自动重启（`internal/capture/restart.go`）但拿不到画面；`InjectLimits` 已写明普通权限进不了安全桌面。
+- 被控端采集：`internal/core/capture`（macOS ScreenCaptureKit、Windows DXGI Desktop Duplication），注入：`internal/core/inject`（macOS CGEvent、Windows SendInput）。都在 kkdesk 主进程（普通用户权限）里运行。
+- Windows 锁屏时 DXGI 返回 `ACCESS_LOST`，采集自动重启（`internal/core/capture/restart.go`）但拿不到画面；`InjectLimits` 已写明普通权限进不了安全桌面。
 - macOS 锁屏时采集也失败（隐私屏实现期间在本机实测到）。
-- 应用本身：macOS 是 `/Applications/kkdesk.app`（`tan build` + `tan sign`），Windows 是单个 `kkdesk.exe`（`scripts/build-windows.sh`，没有安装程序），有自动更新（`internal/update`）。
+- 应用本身：macOS 是 `/Applications/kkdesk.app`（`tan build` + `tan sign`），Windows 是单个 `kkdesk.exe`（`scripts/build-windows.sh`，没有安装程序），有自动更新（`internal/core/update`）。
 - 编码、WebRTC、认证都在主进程里。
 
 ## 4. 方案对比

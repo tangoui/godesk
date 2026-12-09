@@ -36,13 +36,13 @@
 
 ## 3. 现状（实现前必须读懂）
 
-- 屏幕采集只采主显示器：`internal/capture/capture_darwin.m` 用 `SCContentFilter initWithDisplay:excludingApplications:`，`ExcludeApp` 只在本机自连时用来排除 kkdesk 自己（`captureExcludeApp`）。`internal/capture/capture_windows.cpp` 用 DXGI Desktop Duplication，`ExcludeApp` 在 Windows 上被忽略。采集可能自动重启（`internal/capture/restart.go`），重启后排除设置必须仍然生效。
-- 输入注入：`internal/inject`（macOS CGEvent、Windows SendInput），坐标映射到主显示器。
-- meta 数据通道已有消息：`'a'` 辅助功能、`'p'/'o'` 时钟、`'x'` 剪贴板、`0x41/0x52` 密码认证、质量、bye 等，见 `internal/session/*.go`。认证通过前 meta 消息被闸门挡住（`peer_auth.go`），新消息同样只能在认证通过、`handle` 放行后生效。
-- 被控端设置：`internal/config/config.go`（如 `Confirm`），设置页 `internal/ui/settings_page.go` 的「安全」分区。
-- 被控端连接确认弹窗、会话面板：`internal/ui/host_overlay.go`。
-- 控制中心：`internal/ui/session_window.go` 用 Tango `sys/menu` 的 `menu.Popup` 原生菜单。
-- 会话生命周期：`internal/app/host.go` 的 `handle` → `stream`，结束时 `defer` 里清理。
+- 屏幕采集只采主显示器：`internal/core/capture/capture_darwin.m` 用 `SCContentFilter initWithDisplay:excludingApplications:`，`ExcludeApp` 只在本机自连时用来排除 kkdesk 自己（`captureExcludeApp`）。`internal/core/capture/capture_windows.cpp` 用 DXGI Desktop Duplication，`ExcludeApp` 在 Windows 上被忽略。采集可能自动重启（`internal/core/capture/restart.go`），重启后排除设置必须仍然生效。
+- 输入注入：`internal/core/inject`（macOS CGEvent、Windows SendInput），坐标映射到主显示器。
+- meta 数据通道已有消息：`'a'` 辅助功能、`'p'/'o'` 时钟、`'x'` 剪贴板、`0x41/0x52` 密码认证、质量、bye 等，见 `internal/core/session/*.go`。认证通过前 meta 消息被闸门挡住（`peer_auth.go`），新消息同样只能在认证通过、`handle` 放行后生效。
+- 被控端设置：`internal/core/config/config.go`（如 `Confirm`），设置页 `internal/ui/appui/settings_page.go` 的「安全」分区。
+- 被控端连接确认弹窗、会话面板：`internal/ui/appui/host_overlay.go`。
+- 控制中心：`internal/ui/appui/session_window.go` 用 Tango `sys/menu` 的 `menu.Popup` 原生菜单。
+- 会话生命周期：`internal/ui/app/host.go` 的 `handle` → `stream`，结束时 `defer` 里清理。
 
 ## 4. 方案（用户已认可）
 
@@ -94,7 +94,7 @@
 8. **不能让下面的应用停止绘制**：全不透明的置顶全屏窗口会让下面的窗口被判为"被遮挡"，Chrome、Electron、Safari 等会暂停渲染，控制端画面会卡住。macOS 设 `opaque = NO`、alpha 略低于 1（如 0.996），Windows alpha 254。真机验收必须确认：隐私屏开启时，控制端看到的浏览器视频持续刷新。
 9. **已知限制（接受，写进文档）**：Windows 的开始菜单、Alt+Tab 切换界面、通知中心、系统通知、UAC 安全桌面的层级高于普通置顶窗口，遮罩盖不住；要盖住需要 `uiAccess` 清单、代码签名和安装到受保护目录，本期不做。macOS 上遮罩能否盖住 ⌘Tab 切换器、通知、Spotlight，实现者在真机上确认并把结果写进文档。
 
-遮罩窗口用平台原生代码实现（与 `internal/capture`、`internal/display` 一样的 cgo .m / .cpp 方式；macOS 上窗口的创建、显示、撤掉必须在主线程执行，参照 `internal/display` 的做法），放在新包里（如 `internal/privacy`），Linux 和其他平台给一个返回"不支持"的实现。
+遮罩窗口用平台原生代码实现（与 `internal/core/capture`、`internal/ui/display` 一样的 cgo .m / .cpp 方式；macOS 上窗口的创建、显示、撤掉必须在主线程执行，参照 `internal/ui/display` 的做法），放在新包里（如 `internal/ui/privacy`），Linux 和其他平台给一个返回"不支持"的实现。
 
 ### 4.4 锁屏的实现
 
@@ -149,7 +149,7 @@
 每项先写失败测试再实现。
 
 - Go 单元测试：宽限期（意外断开 60 秒后锁、期间新会话取消、主动断开立即锁、本地快捷键取消；用可注入的时钟）；锁屏等确认的超时；权限判定（三档 × 请求开/关）；询问超时按拒绝；会话结束顺序（用可替换的锁屏和遮罩实现，断言"先锁后撤"，锁屏失败也会撤）；files-only 会话拒绝；认证前忽略；控制端勾选状态以回报为准。
-- `internal/session` 回环集成测试：新 meta 消息往返。
+- `internal/core/session` 回环集成测试：新 meta 消息往返。
 - 平台代码：遮罩和锁屏放在接口后面，app 层测试用假实现；平台实现至少有编译测试（`GOOS=windows` vet）和 macOS 上的冒烟测试（创建遮罩窗口、确认窗口属性：忽略鼠标、层级、不被采集——可用 `SCShareableContent` 截一帧验证遮罩不在画面里）。锁屏不在自动化测试里真正执行（会锁住测试机），macOS 锁屏由实现者手动验证一次并记录结果。
 - 全部检查：`gofmt -l .` 为空、`go vet ./...`、`go test -count=1 ./...`、相关包 `-race`、`GOOS=linux CGO_ENABLED=0 go vet ./...`、`GOOS=windows` + mingw 的 vet。
 - GUI 自动化测试按后台方式进行，不抢前台。

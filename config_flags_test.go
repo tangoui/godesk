@@ -6,7 +6,7 @@ import (
 
 	"github.com/tangoui/tango/sys/autostart"
 
-	"github.com/tangoui/godesk/internal/config"
+	"github.com/tangoui/godesk/internal/core/config"
 )
 
 func TestLoginItemArgumentsOpenNormalWindow(t *testing.T) {

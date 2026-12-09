@@ -26,10 +26,10 @@
 
 ## 2. 第一期信令与确认
 
-- [ ] 在 `internal/rendezvous` 增加测试，覆盖未登记的设备、旧登记、禁用网页、错误口令、每 IP 限流、网页来源标注和旧 join。关闭或取消的连接须释放并发名额。
-- [ ] 增加有签名的 web 登记能力和 `Server.WebSignaling`，由 broker 认定来源后复用 join 流程。在 `internal/app` 将网页来源带到现有确认队列，回归测试验证普通自动接受和已信任身份均不能替代网页确认。
+- [ ] 在 `internal/core/rendezvous` 增加测试，覆盖未登记的设备、旧登记、禁用网页、错误口令、每 IP 限流、网页来源标注和旧 join。关闭或取消的连接须释放并发名额。
+- [ ] 增加有签名的 web 登记能力和 `Server.WebSignaling`，由 broker 认定来源后复用 join 流程。在 `internal/ui/app` 将网页来源带到现有确认队列，回归测试验证普通自动接受和已信任身份均不能替代网页确认。
 - [ ] 在 `web/` 增加静态资源 Go handler，设置 CSP。在 `cmd/kkdesk-server` 按证书模式挂载页面和 WebSocket。添加 autocert 及 TCP/TLS TURN 支持，并保留 IP 公钥固定模式。
-- [ ] 验证 `go test -count=1 ./internal/rendezvous ./internal/app ./cmd/kkdesk-server`、静态资源与关闭模式、批次检查及提交。
+- [ ] 验证 `go test -count=1 ./internal/core/rendezvous ./internal/ui/app ./cmd/kkdesk-server`、静态资源与关闭模式、批次检查及提交。
 
 ## 3. 网页连接与会话
 
@@ -42,7 +42,7 @@
 ## 4. 第二期局域网入口
 
 - [ ] 增加配置、桌面安全页、地址复制及端口启动、关闭、重启测试。跨网设置改变时刷新 broker 登记。
-- [ ] 在 `internal/session` 复用 v2 握手的收发消息抽象，为 `/v1/lan` 新增 WebSocket 适配器。复用握手超时和来源限额，保留真实远端地址供密码限流。仅接受同源、仅允许网页会话。
+- [ ] 在 `internal/core/session` 复用 v2 握手的收发消息抽象，为 `/v1/lan` 新增 WebSocket 适配器。复用握手超时和来源限额，保留真实远端地址供密码限流。仅接受同源、仅允许网页会话。
 - [ ] 浏览器显示首次设备码比较，保存地址对应的身份，改变时终止连接。被控端只为网页 ICE 查询 mDNS。用 Chromium 实测候选结果并记录。
 - [ ] 验证 TCP 21118 和 21119 同时工作，检查关闭设置立即停止接入，执行各平台批次检查并提交。
 

@@ -16,7 +16,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final vector = (jsonDecode(
-    File('../internal/session/testdata/auth-v2.json').readAsStringSync(),
+    File('../internal/core/session/testdata/auth-v2.json').readAsStringSync(),
   ) as Map<String, dynamic>).cast<String, String>();
 
   test(

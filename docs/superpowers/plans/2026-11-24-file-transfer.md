@@ -4,7 +4,7 @@
 
 **Goal:** 控制端和被控端之间双向传文件和文件夹：浏览对方的目录，上传、下载、取消，显示进度；被控端可以随时关闭文件访问权限。
 
-**Architecture:** 在现有 WebRTC 连接上新增一条有序可靠的数据通道 `files`。控制端是客户端，被控端是文件服务器。控制消息用 JSON（带请求 id），文件内容用二进制分块（每块带传输 id 和偏移）。发送方用数据通道的 `BufferedAmount` / `OnBufferedAmountLow` 做流量控制。引擎在 `internal/files`（纯 Go，可在任何平台单测），界面是 Tango 自绘的「文件传输」窗口（`internal/ui`）。
+**Architecture:** 在现有 WebRTC 连接上新增一条有序可靠的数据通道 `files`。控制端是客户端，被控端是文件服务器。控制消息用 JSON（带请求 id），文件内容用二进制分块（每块带传输 id 和偏移）。发送方用数据通道的 `BufferedAmount` / `OnBufferedAmountLow` 做流量控制。引擎在 `internal/core/files`（纯 Go，可在任何平台单测），界面是 Tango 自绘的「文件传输」窗口（`internal/ui/appui`）。
 
 **Tech Stack:** Go、pion WebRTC 数据通道、Tango ui。
 
@@ -38,18 +38,18 @@
 
 ### Task F1: 传输引擎与会话接入（纯 Go）
 
-**Files:** `internal/files/{proto.go,server.go,client.go,transfer.go,names.go}` + 测试；`internal/session/peer.go`（新增 `files` 通道，`Peer.FileChannel()` 或直接 `Peer.Files() *files.Client / *files.Server`）；`internal/session` 的连接选项增加「仅传文件」模式。
+**Files:** `internal/core/files/{proto.go,server.go,client.go,transfer.go,names.go}` + 测试；`internal/core/session/peer.go`（新增 `files` 通道，`Peer.FileChannel()` 或直接 `Peer.Files() *files.Client / *files.Server`）；`internal/core/session` 的连接选项增加「仅传文件」模式。
 
 **Interfaces:**
 - `files.NewServer(ch Channel, allowed func() bool) *Server`；`files.NewClient(ch Channel) *Client`；`Channel` 是对数据通道的抽象（发文本、发二进制、OnMessage、BufferedAmount、OnBufferedAmountLow），便于用内存管道单测。
 - `Client.Home(ctx) (Home, error)`、`List(ctx, path) ([]Entry, error)`、`Mkdir(ctx, path) error`、`Download(ctx, remotePath, localDir string, progress func(Progress)) (*Transfer, error)`、`Upload(ctx, localPath, remoteDir string, progress func(Progress)) (*Transfer, error)`；`Transfer.Cancel()`、`Wait() (Result, error)`；`Progress{Name string; Done, Total int64; Files, FilesDone int; BytesPerSec float64}`。
-- 测试：内存管道上：列目录（排序、截断、隐藏文件标记）；下载与上传单文件（含 0 字节、5 MB、跨块边界）和目录树；重名改名；校验失败删除临时文件；取消；权限关闭中止；Windows 非法字符替换（纯函数）；然后在 `internal/session` 用真实 Peer（127.0.0.1）传 50 MB 文件，记录吞吐。
+- 测试：内存管道上：列目录（排序、截断、隐藏文件标记）；下载与上传单文件（含 0 字节、5 MB、跨块边界）和目录树；重名改名；校验失败删除临时文件；取消；权限关闭中止；Windows 非法字符替换（纯函数）；然后在 `internal/core/session` 用真实 Peer（127.0.0.1）传 50 MB 文件，记录吞吐。
 
-- [ ] 测试先行 → 实现 → `go test -race ./internal/files/ ./internal/session/` → 提交。
+- [ ] 测试先行 → 实现 → `go test -race ./internal/core/files/ ./internal/core/session/` → 提交。
 
 ### Task F2: 文件传输窗口与接线
 
-**Files:** `internal/ui/files_window.go`（及拆分）、`internal/app/viewer.go`（打开文件窗口、仅传文件模式）、`internal/app/host.go`（FileServer 权限与连接确认、右下角面板「文件传输」开关生效）、`main.go` / 主窗口「传文件」模式。
+**Files:** `internal/ui/appui/files_window.go`（及拆分）、`internal/ui/app/viewer.go`（打开文件窗口、仅传文件模式）、`internal/ui/app/host.go`（FileServer 权限与连接确认、右下角面板「文件传输」开关生效）、`main.go` / 主窗口「传文件」模式。
 
 - [ ] 实现界面与接线；Mac 自连（`-connect 127.0.0.1` 仅传文件模式）后台实测：浏览、上传一个文件夹、下载一个大文件、取消、关闭权限；截图对照原型。
 - [ ] Windows 交叉编译仍通过；提交。

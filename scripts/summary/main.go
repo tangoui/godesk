@@ -9,7 +9,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/tangoui/godesk/internal/stats"
+	"github.com/tangoui/godesk/internal/core/stats"
 )
 
 func ms(d time.Duration) string { return fmt.Sprintf("%.1f ms", float64(d)/float64(time.Millisecond)) }

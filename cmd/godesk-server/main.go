@@ -19,7 +19,7 @@ import (
 
 	"golang.org/x/crypto/acme/autocert"
 
-	"github.com/tangoui/godesk/internal/rendezvous"
+	"github.com/tangoui/godesk/internal/core/rendezvous"
 	"github.com/tangoui/godesk/web"
 )
 

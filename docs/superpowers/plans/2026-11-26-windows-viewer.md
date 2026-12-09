@@ -4,7 +4,7 @@
 
 **Goal:** 在 Windows 上连接另一台电脑（Mac 或 Windows）时能看到画面并控制它，而不是收到第一帧就断开。
 
-**Architecture:** 补上两个平台接口的 Windows 实现，`internal/app/viewer.go` 和 `internal/ui/session_window.go` 不改流程。`codec.NewDecoder` 用 Media Foundation H.264 解码器（`CLSID_MSH264DecoderMFT`，通过 `IMFDXGIDeviceManager` 在 `winmedia.Device()` 上硬解；没有 D3D11 解码能力时软解再上传），每帧裁掉对齐填充后拷进一张独立的 NV12 纹理交给回调。`display.View` 是一个自有的 HWND：Tango 的 `uihost.NativeHost` 把它挂成会话窗口的子窗口，并在 `PassInput` 下替它回答 `HTTRANSPARENT`，所以键鼠仍由 Tango 读取、沿用现有的 `forwardInput`。画面用 D3D11 视频处理器把 NV12 按等比缩放（黑边）画到 flip 模式交换链上。
+**Architecture:** 补上两个平台接口的 Windows 实现，`internal/ui/app/viewer.go` 和 `internal/ui/appui/session_window.go` 不改流程。`codec.NewDecoder` 用 Media Foundation H.264 解码器（`CLSID_MSH264DecoderMFT`，通过 `IMFDXGIDeviceManager` 在 `winmedia.Device()` 上硬解；没有 D3D11 解码能力时软解再上传），每帧裁掉对齐填充后拷进一张独立的 NV12 纹理交给回调。`display.View` 是一个自有的 HWND：Tango 的 `uihost.NativeHost` 把它挂成会话窗口的子窗口，并在 `PassInput` 下替它回答 `HTTRANSPARENT`，所以键鼠仍由 Tango 读取、沿用现有的 `forwardInput`。画面用 D3D11 视频处理器把 NV12 按等比缩放（黑边）画到 flip 模式交换链上。
 
 **Tech Stack:** Go 1.27、cgo（C++17，本机 Windows 构建，`go env CC` 当前为 zig cc，TDM-GCC 也可用）、Media Foundation H.264 解码 MFT、D3D11 Video Processor、DXGI 1.2 flip 交换链（`CreateSwapChainForHwnd`）、`DwmGetCompositionTimingInfo`。
 
@@ -34,11 +34,11 @@
 ### Task 1: Media Foundation H.264 解码器
 
 **Files:**
-- Replace: `internal/codec/decode_windows.go`（现在只返回 `ErrUnsupported`）
-- Create: `internal/codec/decode_windows.cpp`、`internal/codec/decode_windows.h`
-- Create: `internal/codec/testutil_windows.go`（测试用：生成纯色 NV12 纹理、读回 NV12 纹理某点的 Y 值）
-- Create: `internal/codec/codec_windows_test.go`
-- Modify: `internal/codec/codec.go`（`Decoder`/`DecodeOutput` 文档补上 Windows 的像素格式；包注释去掉「解码未实现」）
+- Replace: `internal/core/codec/decode_windows.go`（现在只返回 `ErrUnsupported`）
+- Create: `internal/core/codec/decode_windows.cpp`、`internal/core/codec/decode_windows.h`
+- Create: `internal/core/codec/testutil_windows.go`（测试用：生成纯色 NV12 纹理、读回 NV12 纹理某点的 Y 值）
+- Create: `internal/core/codec/codec_windows_test.go`
+- Modify: `internal/core/codec/codec.go`（`Decoder`/`DecodeOutput` 文档补上 Windows 的像素格式；包注释去掉「解码未实现」）
 
 **Interfaces:**
 - Produces: `func NewDecoder(out DecodeOutput) (Decoder, error)`（Windows）。回调里的 `pix` 是 `winmedia.Device()` 上一张 **独立的** w×h NV12 `ID3D11Texture2D*`（不是纹理数组的某一片，已裁掉填充），只在回调期间有效；接收方要保留就自己 `AddRef` 或拷贝。`captureAt` 原样透传。
@@ -81,7 +81,7 @@ func TestDecodeAfterClose(t *testing.T) {
 
 - [ ] **Step 2: 运行确认失败**
 
-Run: `go test ./internal/codec/ -run 'TestDecode' -v`
+Run: `go test ./internal/core/codec/ -run 'TestDecode' -v`
 Expected: FAIL，`codec: not supported on this platform`
 
 - [ ] **Step 3: 实现 `decode_windows.cpp`**
@@ -94,13 +94,13 @@ Expected: FAIL，`codec: not supported on this platform`
 
 - [ ] **Step 5: 运行测试通过**
 
-Run: `go test ./internal/codec/ -v -count=1`
+Run: `go test ./internal/core/codec/ -v -count=1`
 Expected: 新增 6 个测试 PASS，原有 `annexb` 测试仍 PASS
 
 - [ ] **Step 6: 提交**
 
 ```bash
-git add internal/codec/
+git add internal/core/codec/
 git commit -m "feat(codec): Media Foundation H.264 decoder on Windows"
 ```
 
@@ -109,10 +109,10 @@ git commit -m "feat(codec): Media Foundation H.264 decoder on Windows"
 ### Task 2: Windows 显示视图
 
 **Files:**
-- Create: `internal/display/display_windows.go`、`internal/display/display_windows.cpp`、`internal/display/display_windows.h`
-- Create: `internal/display/display_windows_test.go`
-- Modify: `internal/display/display_other.go`（构建标签改为 `!(darwin || windows) || !cgo`）
-- Modify: `internal/display/display.go`（包注释补上 Windows）
+- Create: `internal/ui/display/display_windows.go`、`internal/ui/display/display_windows.cpp`、`internal/ui/display/display_windows.h`
+- Create: `internal/ui/display/display_windows_test.go`
+- Modify: `internal/ui/display/display_other.go`（构建标签改为 `!(darwin || windows) || !cgo`）
+- Modify: `internal/ui/display/display.go`（包注释补上 Windows）
 
 **Interfaces:**
 - Consumes: Task 1 的回调像素（独立的 NV12 `ID3D11Texture2D*`）；`winmedia.Device()`。
@@ -145,7 +145,7 @@ func TestReleaseIdempotentWindows(t *testing.T) {
 
 - [ ] **Step 2: 运行确认失败**
 
-Run: `go test ./internal/display/ -v -count=1`
+Run: `go test ./internal/ui/display/ -v -count=1`
 Expected: 编译失败或 FAIL（`display: unsupported platform`）
 
 - [ ] **Step 3: 实现 `display_windows.cpp`**
@@ -158,13 +158,13 @@ Expected: 编译失败或 FAIL（`display: unsupported platform`）
 
 - [ ] **Step 5: 运行测试通过**
 
-Run: `go test ./internal/display/ -v -count=1`
+Run: `go test ./internal/ui/display/ -v -count=1`
 Expected: 5 个新测试和原有 `display_test.go` 全部 PASS
 
 - [ ] **Step 6: 提交**
 
 ```bash
-git add internal/display/
+git add internal/ui/display/
 git commit -m "feat(display): Windows video view with a flip swap chain"
 ```
 
@@ -173,9 +173,9 @@ git commit -m "feat(display): Windows video view with a flip swap chain"
 ### Task 3: 接通会话、实机验证、更新文档
 
 **Files:**
-- Modify: `internal/app/viewer.go:446-451`（创建解码器后记一行日志：`kkdesk viewer: decoder: <Info()>`；失败时的日志保持现状）
+- Modify: `internal/ui/app/viewer.go:446-451`（创建解码器后记一行日志：`kkdesk viewer: decoder: <Info()>`；失败时的日志保持现状）
 - Modify: `docs/guide/introduction.md:60,63`、`docs/dev/architecture.md:25-26`、`README.md`（若有平台支持表）
-- 不改：`internal/ui/session_window.go`（`display.New()` 在 Windows 上返回 HWND，Tango 负责嵌入和穿透输入）
+- 不改：`internal/ui/appui/session_window.go`（`display.New()` 在 Windows 上返回 HWND，Tango 负责嵌入和穿透输入）
 
 **Interfaces:**
 - Consumes: Task 1 的 `NewDecoder` + 可选 `Info() string`，Task 2 的 `display.View`。
@@ -194,10 +194,10 @@ Expected: 全部 PASS。若出现计时相关的偶发失败，单独重跑该�
   5. 「仅查看」模式：画面正常，输入不转发。
   6. 关闭会话窗口后进程内存回落、再次连接正常（连续连接 3 次）。
   7. 会话统计里的帧率、延迟有值（窗口菜单或日志 `kkdesk viewer: stats`）。
-- [ ] **Step 4: 更新文档**：`introduction.md` 表格里 Windows 的「控制端」一列改为「实机验证中」，说明改为「控制端：Media Foundation H.264 解码（优先硬件），D3D11 视频处理器上屏」；第 63 行删掉「Windows 作控制端看画面」。`architecture.md` 的 `internal/codec` 行改为「Windows：Media Foundation 编解码（优先硬件，回退软件）」，`internal/display` 行补上「Windows：自有 HWND + flip 交换链，由 Tango 嵌入会话窗口」，`internal/winmedia` 行改为「Windows 采集、编解码、显示共用的 Direct3D 11 设备」。
+- [ ] **Step 4: 更新文档**：`introduction.md` 表格里 Windows 的「控制端」一列改为「实机验证中」，说明改为「控制端：Media Foundation H.264 解码（优先硬件），D3D11 视频处理器上屏」；第 63 行删掉「Windows 作控制端看画面」。`architecture.md` 的 `internal/core/codec` 行改为「Windows：Media Foundation 编解码（优先硬件，回退软件）」，`internal/ui/display` 行补上「Windows：自有 HWND + flip 交换链，由 Tango 嵌入会话窗口」，`internal/core/winmedia` 行改为「Windows 采集、编解码、显示共用的 Direct3D 11 设备」。
 - [ ] **Step 5: 提交**
 
 ```bash
-git add internal/app/viewer.go docs/ README.md
+git add internal/ui/app/viewer.go docs/ README.md
 git commit -m "feat: Windows can view and control another computer"
 ```

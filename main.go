@@ -1,5 +1,5 @@
 // godesk is a remote desktop built with Tango. Its window is drawn by
-// package ui (no WebView); the remote screen is a native video view hosted
+// package appui (no WebView); the remote screen is a native video view hosted
 // with uihost.NativeHost.
 //
 // One binary, two roles: without flags it opens the main window (what
@@ -35,29 +35,27 @@ import (
 	"github.com/tangoui/tango/sys/single"
 	"github.com/tangoui/tango/uihost"
 
-	"github.com/tangoui/godesk/internal/app"
-	"github.com/tangoui/godesk/internal/codec"
-	"github.com/tangoui/godesk/internal/config"
-	"github.com/tangoui/godesk/internal/lockscreen"
-	"github.com/tangoui/godesk/internal/pairing"
-	"github.com/tangoui/godesk/internal/privacy"
-	"github.com/tangoui/godesk/internal/rendezvous"
-	"github.com/tangoui/godesk/internal/stats"
-	appui "github.com/tangoui/godesk/internal/ui"
-	"github.com/tangoui/godesk/internal/update"
+	"github.com/tangoui/godesk/internal/core/codec"
+	"github.com/tangoui/godesk/internal/core/config"
+	"github.com/tangoui/godesk/internal/core/pairing"
+	"github.com/tangoui/godesk/internal/core/rendezvous"
+	"github.com/tangoui/godesk/internal/core/stats"
+	"github.com/tangoui/godesk/internal/core/update"
+	"github.com/tangoui/godesk/internal/ui/app"
+	"github.com/tangoui/godesk/internal/ui/appui"
+	"github.com/tangoui/godesk/internal/ui/desktop"
+	"github.com/tangoui/godesk/internal/ui/lockscreen"
+	"github.com/tangoui/godesk/internal/ui/privacy"
 )
 
-// State is what survives a hot reload under tan dev: exported,
-// gob-encodable fields.
-type State struct {
-	Form appui.Form
-}
+// State keeps the main.State snapshot key used by tan dev.
+type State appui.State
 
 var st State
 
 // version overrides the version of tan.json, e.g. -ldflags
 // "-X main.version=$(git describe --tags --always --dirty)" for test builds
-// (which then do not update themselves: see internal/update).
+// (which then do not update themselves: see internal/core/update).
 var version = ""
 
 // tanJSON is the project file; its "version" is the release version (tan
@@ -91,7 +89,7 @@ func main() {
 		}
 		return
 	}
-	args, handedOff, err := waitForInstalledParent(os.Args[1:])
+	args, handedOff, err := desktop.WaitForInstalledParent(os.Args[1:])
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "godesk:", err)
 		os.Exit(1)
@@ -125,7 +123,7 @@ func main() {
 func run(o options, handedOff bool) error {
 	keepLoop := false // Host.Close can dispatch native cleanup to the main thread.
 	a := tango.New(tango.Options{Name: "GoDesk", ID: "com.godesk.desktop", QuitOnLastClose: &keepLoop})
-	configureCodecConsent(a)
+	desktop.ConfigureCodecConsent(a)
 	devRole := ""
 	if !releaseBuild {
 		devRole = os.Getenv("TANGO_DEV_ROLE")
@@ -175,29 +173,29 @@ func run(o options, handedOff bool) error {
 		}
 	}
 
-	var relaunch *installedRelaunch
+	var relaunch *desktop.InstalledRelaunch
 	var restartErr error
-	var install windowsDesktopInstall
+	var install desktop.WindowsDesktopInstall
 	if releaseBuild {
-		install = desktopInstall()
+		install = desktop.DesktopInstall()
 	}
 	_, configured := os.LookupEnv(config.EnvDir)
-	autoSwitch := claimed && wantsAutomaticInstalledRelaunch(os.Args[1:], configured, devRole, handedOff)
-	if platform := newInstalledAppPlatform(); platform != nil && dirErr == nil {
-		relaunch = &installedRelaunch{platform: platform, pending: filepath.Join(dir, "lockscreen-relaunch.pending")}
+	autoSwitch := claimed && desktop.WantsAutomaticInstalledRelaunch(os.Args[1:], configured, devRole, handedOff)
+	if platform := desktop.NewInstalledAppPlatform(); platform != nil && dirErr == nil {
+		relaunch = &desktop.InstalledRelaunch{Platform: platform, Pending: filepath.Join(dir, "lockscreen-relaunch.pending")}
 		if autoSwitch {
 			// A login item can still point at Program Files after the user
 			// copy has updated. Start the user copy so it can confirm the
 			// update and offer to update the component.
-			if install.stale {
-				if err := platform.StartInstalled(install.userExe); err == nil {
+			if install.Stale {
+				if err := platform.StartInstalled(install.UserExe); err == nil {
 					return nil
 				} else {
 					log.Printf("godesk: start updated user app: %v", err)
 				}
 			}
 			var switched bool
-			switched, restartErr = relaunch.attempt(true)
+			switched, restartErr = relaunch.Attempt(true)
 			if switched {
 				return nil
 			}
@@ -311,7 +309,7 @@ func run(o options, handedOff bool) error {
 	var restartAfterInstall func() error
 	if relaunch != nil {
 		restartInstalled = func() error {
-			switched, err := relaunch.attempt(false)
+			switched, err := relaunch.Attempt(false)
 			if switched {
 				a.Post(requestQuit)
 			}
@@ -330,11 +328,11 @@ func run(o options, handedOff bool) error {
 	var upd *updater.Updater
 	if releaseBuild && !o.host && o.connect == "" {
 		exe, _ := os.Executable()
-		userExe := install.userExe
-		if install.stale {
+		userExe := install.UserExe
+		if install.Stale {
 			userExe = "" // The running version is not the registered copy's version.
 		}
-		upd = update.ForDesktopInstall(update.New(app.Version, os.Getenv), runtime.GOOS, exe, os.Getenv("APPIMAGE"), install.protected, userExe)
+		upd = update.ForDesktopInstall(update.New(app.Version, os.Getenv), runtime.GOOS, exe, os.Getenv("APPIMAGE"), install.Protected, userExe)
 		if upd != nil {
 			upd.OnEvent = func(event updater.Event) {
 				if event.Kind == updater.EventReady {
@@ -358,7 +356,7 @@ func run(o options, handedOff bool) error {
 		mainWin.Store(m)
 		stats.Trace("main-open", time.Now())
 		if relaunch != nil {
-			if err := relaunch.confirm(); err != nil {
+			if err := relaunch.Confirm(); err != nil {
 				log.Printf("godesk: confirm installed lock screen app: %v", err)
 			}
 		}

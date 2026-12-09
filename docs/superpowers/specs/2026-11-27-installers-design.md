@@ -31,7 +31,7 @@ v0.1.0-beta.2 的 Release 里，Mac 只有 `.app.tar.gz`，Windows 只有裸的 
 
 需要实现者核对并处理的交互：
 1. **开始菜单 / 桌面快捷方式** 指向 `%LOCALAPPDATA%\Programs\kkdesk\kkdesk.exe`。装了锁屏组件后，从快捷方式启动会按现有"自动切到安装位置"逻辑切到 Program Files 那份——确认这条路径在安装程序场景下正常（版本一致才切，防循环保护有效）。
-2. **自动更新与锁屏组件**：装了组件后实际运行的是 Program Files 那份，更新器会尝试更新正在运行的 exe。读 `internal/update` 与 Tango updater 的 Windows 安装方式，弄清这时会发生什么（失败？提权？只更新了用户目录那份导致版本不一致？），并选一个让用户能顺利更新的做法：例如更新始终作用于用户目录那份，更新后组件显示"需要更新"、由用户在设置里一键更新组件（现有流程）。写进 `docs/guide/update.md`。如果需要改代码，先写失败测试。
+2. **自动更新与锁屏组件**：装了组件后实际运行的是 Program Files 那份，更新器会尝试更新正在运行的 exe。读 `internal/core/update` 与 Tango updater 的 Windows 安装方式，弄清这时会发生什么（失败？提权？只更新了用户目录那份导致版本不一致？），并选一个让用户能顺利更新的做法：例如更新始终作用于用户目录那份，更新后组件显示"需要更新"、由用户在设置里一键更新组件（现有流程）。写进 `docs/guide/update.md`。如果需要改代码，先写失败测试。
 3. **卸载**：卸载程序出现在"设置 › 应用"里。若检测到锁屏远控组件已安装，卸载时提示并提供一并卸载（需要管理员确认，调用现有 `kkdesk.exe -uninstall-service` 流程），用户拒绝则只卸载用户目录部分并说明组件仍在。卸载不删除用户配置目录 `%APPDATA%\kkdesk`（与常见做法一致；如 tan 的 NSIS 模板有选项，默认保留）。
 4. **安装完成后启动 kkdesk**（tan 的 runAfterInstall，若支持）。
 5. 资产名：`kkdesk-<版本>-windows-amd64-setup.exe`。原 `kkdesk-<版本>-windows-amd64.exe`（更新用）保留。

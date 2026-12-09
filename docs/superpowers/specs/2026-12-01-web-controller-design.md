@@ -27,13 +27,13 @@
 
 ## 3. 现状（以代码为准）
 
-- 局域网信令：裸 TCP 21118，每行一个 JSON（`internal/session/signal.go:63-93`）。浏览器不能开 TCP，不能直接用。
-- 跨网信令：`kkdesk-server` 的 WebSocket `/v1/signal`，用 `Authorization: Bearer <service token>` 认证（`internal/rendezvous/server.go:115-118`）。浏览器的 WebSocket 不能设请求头；而且 service token 不能给浏览器。
+- 局域网信令：裸 TCP 21118，每行一个 JSON（`internal/core/session/signal.go:63-93`）。浏览器不能开 TCP，不能直接用。
+- 跨网信令：`kkdesk-server` 的 WebSocket `/v1/signal`，用 `Authorization: Bearer <service token>` 认证（`internal/core/rendezvous/server.go:115-118`）。浏览器的 WebSocket 不能设请求头；而且 service token 不能给浏览器。
 - 服务端 TLS 有三种：CA 证书、`-tls-identity` 自签 Ed25519 证书加客户端公钥固定、仅回环明文（`cmd/kkdesk-server/main.go:42-71`）。浏览器只能用 CA 证书。
-- 跨网加入流程：`join{code}` → `ready{ice,relayOnly}` → `offer` → `answer`。被控端公钥和签名放在应答 SDP 的 `a=x-kkdesk-host-key:`、`a=x-kkdesk-host-sig:` 行里，控制端去掉这两行、校验签名，并核对 `DeviceCode(key) == code`（`internal/session/auth.go:17-60`、`internal/session/remote.go:36-41`）。设备码格式 `KD-` + 12 位 base32（`internal/pairing/store.go:112-129`）。
-- 认证 v2：签名内容、密码证明（HMAC-SHA256）、`meta` 通道上的 `0x49` 身份声明和 `0x41` 密码证明、`0x52` 结果和锁定，见 `internal/session/auth.go:70-89`、`internal/session/peer_auth.go`。
-- WebRTC 会话：控制端建 4 个数据通道 `input-move`（无序、不重传）、`input`、`meta`、`files`，全部打开才算就绪（`internal/session/peer.go:41-45,297-306,355-370`）；视频 H.264 Constrained Baseline（`profile-level-id=42e01f`、`packetization-mode=1`），RTX 103（`peer.go:29-31,160-173`）。输入、meta 帧、文件协议的二进制格式见 `internal/input/proto.go`、`internal/session/*.go`、`internal/files/proto.go`。
-- 手机端已用 Dart 重写过一遍，Go 与 Dart 共用金样本：`internal/session/testdata/auth-v2.json`、`mobile/test/fixtures/{pairing,files,meta}`。网页版沿用这些金样本。
+- 跨网加入流程：`join{code}` → `ready{ice,relayOnly}` → `offer` → `answer`。被控端公钥和签名放在应答 SDP 的 `a=x-kkdesk-host-key:`、`a=x-kkdesk-host-sig:` 行里，控制端去掉这两行、校验签名，并核对 `DeviceCode(key) == code`（`internal/core/session/auth.go:17-60`、`internal/core/session/remote.go:36-41`）。设备码格式 `KD-` + 12 位 base32（`internal/core/pairing/store.go:112-129`）。
+- 认证 v2：签名内容、密码证明（HMAC-SHA256）、`meta` 通道上的 `0x49` 身份声明和 `0x41` 密码证明、`0x52` 结果和锁定，见 `internal/core/session/auth.go:70-89`、`internal/core/session/peer_auth.go`。
+- WebRTC 会话：控制端建 4 个数据通道 `input-move`（无序、不重传）、`input`、`meta`、`files`，全部打开才算就绪（`internal/core/session/peer.go:41-45,297-306,355-370`）；视频 H.264 Constrained Baseline（`profile-level-id=42e01f`、`packetization-mode=1`），RTX 103（`peer.go:29-31,160-173`）。输入、meta 帧、文件协议的二进制格式见 `internal/core/input/proto.go`、`internal/core/session/*.go`、`internal/core/files/proto.go`。
+- 手机端已用 Dart 重写过一遍，Go 与 Dart 共用金样本：`internal/core/session/testdata/auth-v2.json`、`mobile/test/fixtures/{pairing,files,meta}`。网页版沿用这些金样本。
 - 局域网被控端只收集 UDP4 候选并关闭了 mDNS（`peer.go:180-189`），浏览器的 `.local` 主机候选无法解析。第二期要处理。
 
 ## 4. 方案
@@ -45,7 +45,7 @@
 - 加密：用 `@noble/ed25519`、`@noble/hashes`（HKDF、HMAC、SHA-256），不依赖 WebCrypto，第二期的 http 页面（非安全上下文）也能用。
 - 浏览器身份：首次打开时生成 Ed25519 种子存 IndexedDB，按桌面版规则对每台被控端派生控制端密钥并发送 `0x49` 身份声明，让被控端按身份单独计算输错锁定。连接页提供「清除」，用于公用电脑。
 - 视频：`RTCPeerConnection` 加 recvonly 视频收发器，`<video>` 播放；用 `requestVideoFrameCallback` 的 RTP 时间戳对上 `'c'` 帧里的采集时间，配合时钟 ping/pong 计算端到端延迟，口径同桌面版。
-- 输入：`KeyboardEvent.code` → HID usage 映射表（新增，与 `internal/input` 的表对照测试）；指针坐标按 `<video>` 实际画面区域（去掉黑边）归一化到 [0,1]；滚轮按逻辑像素；修饰键位同桌面版。全屏时 Chrome/Edge 用 Keyboard Lock API 锁 `MetaLeft`、`Tab`、`Escape` 等；其他浏览器提供组合键菜单（Ctrl+Alt+Del、Cmd+Tab、Win 等）。
+- 输入：`KeyboardEvent.code` → HID usage 映射表（新增，与 `internal/core/input` 的表对照测试）；指针坐标按 `<video>` 实际画面区域（去掉黑边）归一化到 [0,1]；滚轮按逻辑像素；修饰键位同桌面版。全屏时 Chrome/Edge 用 Keyboard Lock API 锁 `MetaLeft`、`Tab`、`Escape` 等；其他浏览器提供组合键菜单（Ctrl+Alt+Del、Cmd+Tab、Win 等）。
 - 剪贴板：对方→本机，显示在面板里，点击写入系统剪贴板；本机→对方，在画面上 Ctrl/Cmd+V 时取 `paste` 事件文字发送后再转发按键。不主动读剪贴板。
 - 文件：复用 `files` 通道协议；下载在 Chrome/Edge 用 File System Access 流式写盘，其他浏览器用内存 Blob（界面提示单文件建议 2 GB 内）；上传支持拖放。
 - 远程光标：`0x9b` 形状映射到 CSS cursor。

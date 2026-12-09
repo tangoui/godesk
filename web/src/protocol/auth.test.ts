@@ -14,7 +14,7 @@ import {
 
 const fixture = (path: string): Record<string, string> =>
 	JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
-const vector = fixture("../../../internal/session/testdata/auth-v2.json");
+const vector = fixture("../../../internal/core/session/testdata/auth-v2.json");
 const pairing = fixture("../../../mobile/test/fixtures/pairing/values.json");
 
 describe("Go authentication v2 fixtures", () => {

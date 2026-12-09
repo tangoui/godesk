@@ -15,8 +15,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/tangoui/godesk/internal/capture"
-	"github.com/tangoui/godesk/internal/codec"
+	"github.com/tangoui/godesk/internal/core/capture"
+	"github.com/tangoui/godesk/internal/core/codec"
 )
 
 func med(d []time.Duration) time.Duration {

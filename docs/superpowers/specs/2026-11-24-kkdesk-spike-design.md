@@ -81,14 +81,14 @@ kkdesk 是一个用 Tango 开发的远程桌面客户端（参考 RustDesk、ToD
 ```
 kkdesk/
   cmd/kkdesk/            程序入口（Tango 应用）
-  internal/capture/      屏幕采集：capture_darwin.go(ScreenCaptureKit) / capture_windows.go(DXGI Desktop Duplication)
+  internal/core/capture/      屏幕采集：capture_darwin.go(ScreenCaptureKit) / capture_windows.go(DXGI Desktop Duplication)
   internal/encode/       编码：encode_darwin.go(VideoToolbox) / encode_windows.go(Media Foundation)
-  internal/display/      解码与上屏：display_darwin.go(AVSampleBufferDisplayLayer) / display_windows.go(MF 解码 + DirectComposition)
-  internal/inject/       输入注入：inject_darwin.go(CGEventPost) / inject_windows.go(SendInput)
-  internal/input/        输入事件格式与键码映射（平台无关，可单测）
-  internal/session/      pion 连接、信令、轨道和数据通道、统计
-  internal/stats/        时钟同步、分段延迟、帧率和 CPU 采样
-  internal/ui/           验证用界面
+  internal/ui/display/      解码与上屏：display_darwin.go(AVSampleBufferDisplayLayer) / display_windows.go(MF 解码 + DirectComposition)
+  internal/core/inject/       输入注入：inject_darwin.go(CGEventPost) / inject_windows.go(SendInput)
+  internal/core/input/        输入事件格式与键码映射（平台无关，可单测）
+  internal/core/session/      pion 连接、信令、轨道和数据通道、统计
+  internal/core/stats/        时钟同步、分段延迟、帧率和 CPU 采样
+  internal/ui/appui/           验证用界面
   docs/
 ```
 

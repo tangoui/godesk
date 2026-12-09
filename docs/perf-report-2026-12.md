@@ -269,7 +269,7 @@ PORT=22940 DECODE_ONLY=1 KKDESK_EXCLUDE_SELF=0 \
   scripts/loopback.sh "$base/repro/decode" 30
 python3 scripts/perf-ui.py "$base/repro/bin/desktop-ui" "$base/repro/ui" \
   --allow-remote --idle-samples 12
-go test ./internal/stats -run '^$' -bench BenchmarkViewerFrameStats \
+go test ./internal/core/stats -run '^$' -bench BenchmarkViewerFrameStats \
   -benchmem -benchtime=50000x -count=5
 ```
 

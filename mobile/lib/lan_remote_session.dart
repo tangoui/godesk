@@ -38,7 +38,7 @@ class LanRemoteSession extends ChangeNotifier implements DesktopRemoteSession {
   Timer? _frameTimeout;
 
   /// How long to wait for the first picture once connected. The computer
-  /// may still be asking its user (up to 30 s, internal/app ConfirmTimeout,
+  /// may still be asking its user (up to 30 s, internal/ui/app ConfirmTimeout,
   /// after which it closes the session itself) and then starts capture, so
   /// this has to outlast both.
   static const firstFrameTimeout = Duration(seconds: 45);

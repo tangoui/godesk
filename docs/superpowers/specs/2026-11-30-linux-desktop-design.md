@@ -5,7 +5,7 @@
 
 ## 1. 为什么做
 
-kkdesk 的 Linux 版目前只能传文件：`internal/capture`、`internal/codec`、`internal/display`、`internal/inject` 在 Linux 上都是 `*_other.go` 的"不支持"实现。用户要在国内常见的 Linux 上用远程控制：**Ubuntu、统信 UOS、麒麟 Kylin**，既能被控也能当控制端。
+kkdesk 的 Linux 版目前只能传文件：`internal/core/capture`、`internal/core/codec`、`internal/ui/display`、`internal/core/inject` 在 Linux 上都是 `*_other.go` 的"不支持"实现。用户要在国内常见的 Linux 上用远程控制：**Ubuntu、统信 UOS、麒麟 Kylin**，既能被控也能当控制端。
 
 ## 2. 目标、非目标、反目标
 
@@ -73,7 +73,7 @@ Ubuntu/统信/麒麟默认不装 x264/libav，国产显卡的 VA-API 也不可�
 ### 4.3 显示：嵌入 GStreamer 的 GTK 视频组件
 
 - **Wayland 会话下的控制端**：kkdesk 在 `XDG_SESSION_TYPE=wayland` 时以 `GDK_BACKEND=x11`（XWayland）启动 GTK，嵌入与输入转发按 X11 路径工作。会话类型只看 `XDG_SESSION_TYPE`，不能用 `DISPLAY` 判断（Wayland 下也有 XWayland 的 `DISPLAY`）。
-- **两条管线**：解码器在视频 goroutine 懒创建，视图在 GTK 主线程创建。解码器从 `appsink` 取得带 buffer 与 caps 的 GstSample，交给 `Enqueue`。显示侧用 `gst_app_src_push_sample` 或设置 caps 后推送持有独立引用的 GstBuffer。解码侧在回调后归还样本引用。优先在两条管线之间共享 buffer，控制端阶段验证是否发生像素复制，并核对异步出帧时的统计时间戳。允许小改 `internal/app/viewer.go`。
+- **两条管线**：解码器在视频 goroutine 懒创建，视图在 GTK 主线程创建。解码器从 `appsink` 取得带 buffer 与 caps 的 GstSample，交给 `Enqueue`。显示侧用 `gst_app_src_push_sample` 或设置 caps 后推送持有独立引用的 GstBuffer。解码侧在回调后归还样本引用。优先在两条管线之间共享 buffer，控制端阶段验证是否发生像素复制，并核对异步出帧时的统计时间戳。允许小改 `internal/ui/app/viewer.go`。
 - GL 路径使用 `glupload ! glcolorconvert ! gtkglsink`，sink 接受 RGBA GLMemory。GL 元素缺失或初始化失败时用 `videoconvert ! gtksink`，由它接收系统内存中的 BGRx/BGRA。启动时检查实际选用的元素和管线状态。Ubuntu 的两个 GTK sink 来自 `gstreamer1.0-gtk3`，GL 元素来自 `gstreamer1.0-gl`，`h264parse` 来自 `gstreamer1.0-plugins-bad`。
 - 在 NativeHost 的 `Create` 中从 sink 获取并持有 `widget` 属性。等 Tango 挂载 widget 后，在 GTK 主线程让管线进入 PAUSED/PLAYING。释放时停止管线，再归还 widget 和管线的引用。
 - 阶段 0 已确认锁定版 Tango 的 PassInput 能从嵌入区转发移动、按下、释放和滚轮。键盘仍由显式设置的 Tango 焦点接收。

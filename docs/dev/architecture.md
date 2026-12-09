@@ -17,20 +17,20 @@ GoDesk 是一个 Go 程序，平台相关的部分用 cgo 写在各自的包里�
 | 包 | 职责 |
 |---|---|
 | `main`（根目录） | 解析命令行参数，读配置，创建被控端、主窗口或控制端。 |
-| `internal/ui` | 界面：主窗口（连接、我的设备、远程会话、文件传输、设置）、会话窗口、文件窗口、连接确认和被控面板。 |
-| `internal/app` | 把各部分接起来：`Host`（采集 → 编码 → 会话，会话输入 → 注入）和 `Viewer`（会话 → 解码 → 显示，界面输入 → 会话），以及在线探测、自检、诊断日志。 |
-| `internal/session` | 信令和 WebRTC 会话（pion v4）：视频轨、数据通道、画质请求、时钟同步、剪贴板消息。 |
-| `internal/rendezvous` | 跨网服务的信令客户端和服务端：设备码上线、配对、交换连接信息、签发 TURN 凭据。 |
-| `internal/capture` | 采集主显示器为 NV12 帧。macOS：ScreenCaptureKit；Windows：DXGI Desktop Duplication。 |
-| `internal/codec` | H.264 编解码。macOS：VideoToolbox 硬件编解码；Windows：Media Foundation 编解码（优先硬件，回退软件）。 |
-| `internal/display` | 原生视频视图，把视图里的指针位置换算成视频坐标。macOS：`AVSampleBufferDisplayLayer`；Windows：自有窗口 + flip 交换链，由 Tango 嵌入会话窗口。 |
-| `internal/inject` | 执行对方的键盘鼠标操作。macOS：`CGEventPost`；Windows：`SendInput`。 |
-| `internal/input` | 输入事件的二进制编码。 |
-| `internal/winmedia` | Windows 采集、编解码、显示共用的 Direct3D 11 设备。 |
-| `internal/files` | 文件传输协议的客户端和服务端。 |
-| `internal/clipsync` | 剪贴板同步：轮询本机剪贴板、发送变化、写入收到的内容、防回弹。 |
-| `internal/config` | 本机配置和通讯录（`godesk.json`），原子写入，损坏时备份并用默认值。 |
-| `internal/stats` | 每帧时间戳、每秒汇总的 JSON Lines 统计和汇总工具。 |
+| `internal/ui/appui` | 界面：主窗口（连接、我的设备、远程会话、文件传输、设置）、会话窗口、文件窗口、连接确认和被控面板。 |
+| `internal/ui/app` | 把各部分接起来：`Host`（采集 → 编码 → 会话，会话输入 → 注入）和 `Viewer`（会话 → 解码 → 显示，界面输入 → 会话），以及在线探测、自检、诊断日志。 |
+| `internal/core/session` | 信令和 WebRTC 会话（pion v4）：视频轨、数据通道、画质请求、时钟同步、剪贴板消息。 |
+| `internal/core/rendezvous` | 跨网服务的信令客户端和服务端：设备码上线、配对、交换连接信息、签发 TURN 凭据。 |
+| `internal/core/capture` | 采集主显示器为 NV12 帧。macOS：ScreenCaptureKit；Windows：DXGI Desktop Duplication。 |
+| `internal/core/codec` | H.264 编解码。macOS：VideoToolbox 硬件编解码；Windows：Media Foundation 编解码（优先硬件，回退软件）。 |
+| `internal/ui/display` | 原生视频视图，把视图里的指针位置换算成视频坐标。macOS：`AVSampleBufferDisplayLayer`；Windows：自有窗口 + flip 交换链，由 Tango 嵌入会话窗口。 |
+| `internal/core/inject` | 执行对方的键盘鼠标操作。macOS：`CGEventPost`；Windows：`SendInput`。 |
+| `internal/core/input` | 输入事件的二进制编码。 |
+| `internal/core/winmedia` | Windows 采集、编解码、显示共用的 Direct3D 11 设备。 |
+| `internal/core/files` | 文件传输协议的客户端和服务端。 |
+| `internal/core/clipsync` | 剪贴板同步：轮询本机剪贴板、发送变化、写入收到的内容、防回弹。 |
+| `internal/core/config` | 本机配置和通讯录（`godesk.json`），原子写入，损坏时备份并用默认值。 |
+| `internal/core/stats` | 每帧时间戳、每秒汇总的 JSON Lines 统计和汇总工具。 |
 | `cmd/godesk-server` | 自托管跨网服务：信令 + TURN。 |
 
 ## 局域网信令

@@ -39,12 +39,12 @@
 
 ## 3. 约束和现状
 
-- 每台电脑都有一把固定的 Ed25519 身份密钥：`internal/pairing/store.go`，`desktop-identity.key`。设备码由公钥算出：`DeviceCode() = "KD-" + base32(sha256(DeviceID(pub)))[:12]`，`DeviceID = sha256("kkdesk desktop id v1\0" || pub)[:16]`。因此任何人拿到一个公钥，都能核对它是否对应某个设备码。
+- 每台电脑都有一把固定的 Ed25519 身份密钥：`internal/core/pairing/store.go`，`desktop-identity.key`。设备码由公钥算出：`DeviceCode() = "KD-" + base32(sha256(DeviceID(pub)))[:12]`，`DeviceID = sha256("kkdesk desktop id v1\0" || pub)[:16]`。因此任何人拿到一个公钥，都能核对它是否对应某个设备码。
 - 身份密钥读不出来时（`pairing.Open` 失败），被控端现在会退回每次启动生成一个临时设备码（`rendezvous.NewCode()`）。v2 里被控端必须有身份才能接受连接，见 5.6。
 - 手机端已有 Ed25519（`cryptography: ^2.9.0`）和 SHA-256/HMAC（`crypto: ^3.0.8`）。
-- 数据通道：`input-move`、`input`、`meta`、`files`，四个全部打开后 Peer 进入就绪（`internal/session/peer.go`）。被控端的文件服务、输入注入、剪贴板都要等 `Host.handle` 放行后才启动，这一点保持不变。
-- 局域网信令：TCP 上每行一个 JSON（`internal/session/signal.go`）。被控端先发 `{"nonce"}`；手机配对路径靠回复 `{"mobile": …}` 分流（`SetMobileHandler`）。v2 必须保留"被控端先发第一条消息、手机配对靠回复分流"这个结构。
-- 跨网信令：controller → rendezvous → host 转发 offer，host → rendezvous → controller 转发 answer（`internal/session/remote.go`、`internal/app/remote.go`）。现在的 HMAC 是作为 SDP 属性 `a=x-kkdesk-auth:` 带过去的，rendezvous 原样转发 SDP。
+- 数据通道：`input-move`、`input`、`meta`、`files`，四个全部打开后 Peer 进入就绪（`internal/core/session/peer.go`）。被控端的文件服务、输入注入、剪贴板都要等 `Host.handle` 放行后才启动，这一点保持不变。
+- 局域网信令：TCP 上每行一个 JSON（`internal/core/session/signal.go`）。被控端先发 `{"nonce"}`；手机配对路径靠回复 `{"mobile": …}` 分流（`SetMobileHandler`）。v2 必须保留"被控端先发第一条消息、手机配对靠回复分流"这个结构。
+- 跨网信令：controller → rendezvous → host 转发 offer，host → rendezvous → controller 转发 answer（`internal/core/session/remote.go`、`internal/ui/app/remote.go`）。现在的 HMAC 是作为 SDP 属性 `a=x-kkdesk-auth:` 带过去的，rendezvous 原样转发 SDP。
 - 已有的修复要保留：改密码后拒绝"已用旧密码验证、还没放行"的连接（`Peer.AuthPassword` + `passwordCurrentLocked`）；局域网 4 路并发握手；单条信令 256 KiB 上限。
 
 ## 4. 方案对比（用户已选 A）
@@ -81,7 +81,7 @@ hostSig = Ed25519.Sign(hostKey,
 ### 5.2 局域网首次信任与核对
 
 - 控制端在本地记录"地址 → 被控端公钥"：
-  - 电脑：存进现有的地址簿（`internal/config/devices.go`），设备条目新增 `HostKey` 字段。手动输入地址连接时，也按地址在地址簿里查找。
+  - 电脑：存进现有的地址簿（`internal/core/config/devices.go`），设备条目新增 `HostKey` 字段。手动输入地址连接时，也按地址在地址簿里查找。
   - 手机：手机端目前**不保存**手动输入的地址（`mobile/lib/main.dart` 的 `_launchLan` 每次临时构造 `Computer(id: 'lan:$address')`，文件传输入口同样不落盘）。新增一份持久存储"地址 → 被控端公钥"，用手机端已有的存储方式（实现者按现有代码选 shared_preferences 或 secure storage）。桌面连接和文件传输两个入口共用这份记录。
 - 第一次连接某个地址（没有记录）：接受对方公钥并记下来，连接界面的提示里显示对方的设备码，方便用户和对方屏幕上显示的设备码核对（不强制核对）。
 - 之后再连同一个地址：公钥必须一致。不一致时**拒绝连接**，不提供"仍然连接"按钮（我的决定：一键越过等于没核对）。
@@ -120,7 +120,7 @@ proof = HMAC-SHA256(key = password,
 
 现在的行为：手机扫码后，如果电脑已经存了这台手机的公钥，电脑回 `already_paired`；手机本地没有记录时，会提示"请先在电脑端「已配对手机」中移除后再扫码"。
 
-改为：电脑收到配对请求（扫码 `pair` 和手动配对码 `pair_manual` 两条路，它们在 `internal/app/pairing.go` 里共用 `requestPairing`）时，如果这台手机的公钥已在配对列表里，并且这次请求通过了对应的凭证校验（扫码为 `CodeProof`，手动配对码为现有的配对码校验）和手机签名校验，就直接回 `committed`（附上已存记录的 `bypass` 等字段），与新配对成功时的消息一致，并带上本次交换的 nonce。手机按"配对成功"处理并补存记录。
+改为：电脑收到配对请求（扫码 `pair` 和手动配对码 `pair_manual` 两条路，它们在 `internal/ui/app/pairing.go` 里共用 `requestPairing`）时，如果这台手机的公钥已在配对列表里，并且这次请求通过了对应的凭证校验（扫码为 `CodeProof`，手动配对码为现有的配对码校验）和手机签名校验，就直接回 `committed`（附上已存记录的 `bypass` 等字段），与新配对成功时的消息一致，并带上本次交换的 nonce。手机按"配对成功"处理并补存记录。
 
 - 安全性：二维码和手动配对码都只显示在这台电脑的屏幕上，能证明操作的人就在电脑前；手机签名证明是同一部手机。这与重新走一遍配对确认等价，因此不需要再弹确认框（我的决定）。
 - 手机端已有记录时（`devices.matchingComputer` 命中），行为不变。
@@ -155,7 +155,7 @@ proof = HMAC-SHA256(key = password,
 每项先写失败的测试，再实现。
 
 - Go 单元测试：签名与验签（被篡改的 offer/answer、换了公钥、设备码不符、属性不在行首）；证明的计算与校验（错密码、绑定的 SDP 不同）；锁定的计数、翻倍、上限、成功清零、暂停中不计数。
-- Go 集成测试（`internal/session`、`internal/app`，在本机回环上跑）：
+- Go 集成测试（`internal/core/session`、`internal/ui/app`，在本机回环上跑）：
   - 局域网：首次连接记下公钥；第二次连接身份不变则成功、身份变了则拒绝；密码错误；锁定。
   - 跨网：设备码不符被拒（用测试用 rendezvous，让另一把身份密钥冒用设备码注册）。
   - 用临时密码和固定密码连接，两种都要覆盖；改密码后拒绝的回归测试继续通过。
@@ -169,7 +169,7 @@ proof = HMAC-SHA256(key = password,
 - meta 消息的具体字节值、`metaAuthResult` 的编码格式。
 - `HostKey` 在地址簿 JSON 里的字段名和迁移细节：旧条目没有这个字段，按"首次连接"处理。
 - Go 和 Dart 共用测试向量文件的位置和格式。
-- 代码怎么分包：签名放 `internal/session` 还是 `internal/pairing`，按现有分层定。
+- 代码怎么分包：签名放 `internal/core/session` 还是 `internal/core/pairing`，按现有分层定。
 
 ## 8. 我替用户做的决定（请审阅时确认）
 

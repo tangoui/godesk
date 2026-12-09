@@ -4,7 +4,7 @@ name: Release
 # macOS (Apple silicon and Intel, ad-hoc signed), Windows (x64) and Linux (x64 and
 # arm64), plus godesk-server and an Android APK. It signs the update manifest (latest.json, with
 # binary patches from the previous release) and publishes a GitHub release.
-# Clients find it at releases/latest/download/latest.json (internal/update).
+# Clients find it at releases/latest/download/latest.json (internal/core/update).
 #
 # Secret: TANGO_UPDATE_KEY, the private update key from tan keygen.
 #

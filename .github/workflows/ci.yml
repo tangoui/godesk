@@ -90,7 +90,7 @@ jobs:
           CGO_ENABLED: "0"
         run: |
           go build -o "$RUNNER_TEMP/godesk-server" ./cmd/godesk-server
-          go test -c -o "$RUNNER_TEMP/godesk-web-fixture" ./internal/app
+          go test -c -o "$RUNNER_TEMP/godesk-web-fixture" ./internal/ui/app
       - name: Chromium integration
         working-directory: web
         run: |

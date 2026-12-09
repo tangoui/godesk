@@ -17,13 +17,13 @@
 - Preserve the LAN server-first greeting, mobile demultiplexing, four concurrent handshakes, and 256 KiB signal limit. The greeting is `{"version":2}`. Update its Go and Dart readers. The upgrade prompt is displayed by new clients. Release notes tell users to upgrade both participants.
 - A valid persistent host identity is required for admission. Use only existing cryptographic libraries.
 - Before each task commit and again after all tasks, run the matrix below from the worktree. Run the Flutter commands for any task that changes mobile files. Record exit status and key results.
-- Sign and hash the exact UTF-8 SDP sent over signaling. Use unpadded base64url for signatures and public keys. Both platforms read `internal/session/testdata/auth-v2.json`.
+- Sign and hash the exact UTF-8 SDP sent over signaling. Use unpadded base64url for signatures and public keys. Both platforms read `internal/core/session/testdata/auth-v2.json`.
 
 ```sh
 gofmt -l .
 go vet ./...
 go test -count=1 ./...
-go test -race -count=1 ./internal/session ./internal/app ./internal/pairing
+go test -race -count=1 ./internal/core/session ./internal/ui/app ./internal/core/pairing
 GOOS=linux CGO_ENABLED=0 go vet ./...
 GOOS=windows GOARCH=amd64 CGO_ENABLED=1 CC=x86_64-w64-mingw32-gcc CXX=x86_64-w64-mingw32-g++ go vet ./...
 (cd mobile && /Users/admin/development/flutter/bin/flutter pub get --offline &&
@@ -41,16 +41,16 @@ GOOS=windows GOARCH=amd64 CGO_ENABLED=1 CC=x86_64-w64-mingw32-gcc CXX=x86_64-w64
 
 ## Task 1 — Authentication primitives and fixed vectors
 
-**Files** — `internal/pairing/store.go`, `internal/session/auth.go`, `internal/session/auth_test.go`, `internal/session/testdata/auth-v2.json`.
+**Files** — `internal/core/pairing/store.go`, `internal/core/session/auth.go`, `internal/core/session/auth_test.go`, `internal/core/session/testdata/auth-v2.json`.
 
 - [ ] Write `TestAuthV2Vector`, `TestSignedRemoteAnswer`, and `TestPasswordLockout`. Assert fixture bytes, signature rejection for a changed offer, answer, or key, device-code mismatch, line-start rules for attributes, proof mismatch for a changed transcript or password, and the 5/30s/60s/15m/reset schedule. Check that paused attempts do not extend lockout.
-- [ ] Run `go test ./internal/session -run 'Test(AuthV2Vector|SignedRemoteAnswer|PasswordLockout)$'` and observe the missing implementation.
+- [ ] Run `go test ./internal/core/session -run 'Test(AuthV2Vector|SignedRemoteAnswer|PasswordLockout)$'` and observe the missing implementation.
 - [ ] Add `pairing.DeviceCode(public []byte) string` and `(*pairing.Store).SignHostAnswer(offer, answer string) string`, with verification beside the session proof helpers. Define `PasswordGate.Check(now time.Time, transcript PasswordTranscript, proof []byte, temporary, fixed string) (string, time.Duration)` and `PasswordGate.Remaining(now time.Time) time.Duration`. Serialize checking both candidates and updating the shared state. The attempt that starts a lockout returns wrong-password. Subsequent attempts get the remaining duration.
 - [ ] Run the targeted tests and full Go matrix, then commit.
 
 ## Task 2 — Go signaling, password admission, and status
 
-**Files** — `internal/session/{signal,remote,peer,mobile,quality}.go`, session integration tests, `internal/app/{host,remote,viewer,pairing}.go`, app tests, `main.go`, `internal/ui/connect_page.go`.
+**Files** — `internal/core/session/{signal,remote,peer,mobile,quality}.go`, session integration tests, `internal/ui/app/{host,remote,viewer,pairing}.go`, app tests, `main.go`, `internal/ui/appui/connect_page.go`.
 
 - [ ] Write loopback tests for signed LAN and rendezvous answers, both passwords, invalid or missing proofs, a wrong host identity, lockout shared across transports, and early meta/input/file/clipboard traffic. Update existing tests that exercised the retired no-password path to test the configured confirmation flow with a password.
 - [ ] Run the targeted tests and observe failures.
@@ -61,7 +61,7 @@ GOOS=windows GOARCH=amd64 CGO_ENABLED=1 CC=x86_64-w64-mingw32-gcc CXX=x86_64-w64
 
 ## Task 3 — Desktop LAN identity persistence
 
-**Files** — `internal/config/{devices,config_test}.go`, `internal/app/{viewer,app_test}.go`, `internal/ui/main_window.go`, `main.go`.
+**Files** — `internal/core/config/{devices,config_test}.go`, `internal/ui/app/{viewer,app_test}.go`, `internal/ui/appui/main_window.go`, `main.go`.
 
 - [ ] Write tests for migration of existing entries, manual address lookup, first successful connection, reconnect, mismatched host rejection, removal, and concurrent first use.
 - [ ] Run the targeted tests and observe failures.
@@ -70,7 +70,7 @@ GOOS=windows GOARCH=amd64 CGO_ENABLED=1 CC=x86_64-w64-mingw32-gcc CXX=x86_64-w64
 
 ## Task 4 — Recover committed pairings
 
-**Files** — `internal/app/{pairing,pairing_test}.go`, `mobile/lib/pairing/services.dart`, `mobile/test/pairing_integration_test.dart`.
+**Files** — `internal/ui/app/{pairing,pairing_test}.go`, `mobile/lib/pairing/services.dart`, `mobile/test/pairing_integration_test.dart`.
 
 - [ ] Write tests for requests signed by an already paired phone with valid and invalid invite proof, recovery across both invite types, and mobile persistence of a direct signed committed result. Exercise a lost final receipt.
 - [ ] Run the targeted Go and Flutter tests and observe failures.

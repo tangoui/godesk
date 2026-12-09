@@ -40,14 +40,14 @@
 ### 手机端结构
 
 Flutter 工程放在仓库 `mobile/`。
-- **媒体与数据通道**：`flutter_webrtc`（libwebrtc，H.264 硬解，`RTCVideoView` 显示）。电脑端编码为 H.264 Constrained Baseline（`internal/codec/vt_darwin.c`），libwebrtc 能直接解。不在手机上跑 Go 的 pion，因为那样要自己做解码和纹理上屏，正是最大风险所在。
-- **协议在 Dart 里重写**：局域网信令（`internal/session/signal.go`，TCP JSON 行 + HMAC 挑战）、跨网信令（`internal/rendezvous/client.go`，WSS）、输入事件二进制格式（`internal/input/proto.go`）、画质/多屏/时钟/剪贴板/文件数据通道（`internal/session/*.go`、`internal/files`）。
+- **媒体与数据通道**：`flutter_webrtc`（libwebrtc，H.264 硬解，`RTCVideoView` 显示）。电脑端编码为 H.264 Constrained Baseline（`internal/core/codec/vt_darwin.c`），libwebrtc 能直接解。不在手机上跑 Go 的 pion，因为那样要自己做解码和纹理上屏，正是最大风险所在。
+- **协议在 Dart 里重写**：局域网信令（`internal/core/session/signal.go`，TCP JSON 行 + HMAC 挑战）、跨网信令（`internal/core/rendezvous/client.go`，WSS）、输入事件二进制格式（`internal/core/input/proto.go`）、画质/多屏/时钟/剪贴板/文件数据通道（`internal/core/session/*.go`、`internal/core/files`）。
 - **兼容性靠金样本**：Go 侧加测试生成各协议的编码样本（JSON / 二进制）到 `mobile/test/fixtures/`，Dart 测试逐字节比对。以后任一端改协议，两边测试都会失败。
 - 本地存储：配对凭据和私钥放 `flutter_secure_storage`（iOS 钥匙串 / Android Keystore）；生物识别 `local_auth`；扫码 `mobile_scanner`。具体包和版本由实现方选择，记进计划。
 
 ### 配对协议（新增）
 
-- **电脑身份**：电脑端生成固定设备 ID 和 Ed25519 密钥对，存进本机配置。替代现在每次启动都变的 `KD-` 码（`internal/rendezvous/client.go` 的 `NewCode`）。跨网设备码改为由固定 ID 派生。
+- **电脑身份**：电脑端生成固定设备 ID 和 Ed25519 密钥对，存进本机配置。替代现在每次启动都变的 `KD-` 码（`internal/core/rendezvous/client.go` 的 `NewCode`）。跨网设备码改为由固定 ID 派生。
 - **二维码内容**：`kkdesk://pair?v=1&id=<设备ID>&c=<一次性配对码>&fp=<电脑公钥指纹>&s=<服务器地址>&t=<服务令牌>&lan=<局域网地址列表>`。没有配置服务器时省略 `s`、`t`。配对码 3 分钟过期、只能用一次，过期后二维码自动刷新。
   - `t`（`KKDESK_SERVER_TOKEN`）是共享服务令牌。二维码只在本机屏幕上显示，可以接受；文档里要写明。
 - **配对过程**：手机生成自己的 Ed25519 密钥对，经服务器（或局域网直连）向电脑发配对请求，内容包括手机公钥、名称、型号和配对码。双方用 `hash(配对码 ‖ 电脑公钥 ‖ 手机公钥)` 算出 4 位核对码并各自显示。电脑弹窗确认，弹窗里有「以后连接无需确认」复选框，默认不勾。确认后电脑保存手机公钥、名称、免确认标志，手机保存电脑 ID、公钥、服务器信息。
@@ -69,7 +69,7 @@ Flutter 工程放在仓库 `mobile/`。
 
 ## 约束
 
-- 本 worktree 分支 `feat/mobile` 从 origin/main 2c61b27 开出。主工作区里另一个会话（codex-0447）有大量未提交改动，涉及 `internal/rendezvous/server.go`、`internal/config`、`internal/ui/*`、`cmd/kkdesk-server`。不要去碰主工作区。本分支改这些文件时尽量做加法，方便以后合并。
+- 本 worktree 分支 `feat/mobile` 从 origin/main 2c61b27 开出。主工作区里另一个会话（codex-0447）有大量未提交改动，涉及 `internal/core/rendezvous/server.go`、`internal/core/config`、`internal/ui/appui/*`、`cmd/kkdesk-server`。不要去碰主工作区。本分支改这些文件时尽量做加法，方便以后合并。
 - 不改 Tango 仓库。
 - 提交身份已在仓库本地配置（tango <903300326@qq.com>），可以在本分支提交，不合并、不推送。
 - GUI 测试在后台进行，不抢前台焦点。

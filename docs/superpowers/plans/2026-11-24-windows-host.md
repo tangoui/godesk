@@ -4,7 +4,7 @@
 
 **Goal:** `kkdesk.exe -host` 在用户的 Windows 电脑上共享屏幕，Mac 上 `kkdesk -connect <Windows IP>` 看到并控制它；记录跨机器的分段延迟、帧率、CPU。
 
-**Architecture:** 沿用第 2 步的平台无关接口（`internal/capture`、`internal/codec`、`internal/inject` 的 `Start`/`NewEncoder`/`New`），新增 `_windows` 实现，用 cgo + mingw-w64 调 DXGI / D3D11 / Media Foundation / SendInput。Windows 上的帧在 GPU 里流转：Desktop Duplication 得到 BGRA 纹理 → D3D11 视频处理器转 NV12 → MF 硬件 H.264 编码器（通过 `IMFDXGIDeviceManager` 共享同一 D3D11 设备）。跨机器延迟靠数据通道上的时钟同步。Windows 不能在本机运行，所以每个组件都要有自检命令 `kkdesk.exe -selftest`，用户运行一次就能把诊断日志带回来。
+**Architecture:** 沿用第 2 步的平台无关接口（`internal/core/capture`、`internal/core/codec`、`internal/core/inject` 的 `Start`/`NewEncoder`/`New`），新增 `_windows` 实现，用 cgo + mingw-w64 调 DXGI / D3D11 / Media Foundation / SendInput。Windows 上的帧在 GPU 里流转：Desktop Duplication 得到 BGRA 纹理 → D3D11 视频处理器转 NV12 → MF 硬件 H.264 编码器（通过 `IMFDXGIDeviceManager` 共享同一 D3D11 设备）。跨机器延迟靠数据通道上的时钟同步。Windows 不能在本机运行，所以每个组件都要有自检命令 `kkdesk.exe -selftest`，用户运行一次就能把诊断日志带回来。
 
 **Tech Stack:** Go 1.27、cgo（C/C++，`x86_64-w64-mingw32-gcc` 16，mingw-w64 14 头文件）、DXGI 1.2 Desktop Duplication、D3D11 Video Processor、Media Foundation（H.264 MFT，硬件优先，软件兜底）、`SendInput`；pion WebRTC（已有）。
 
@@ -34,16 +34,16 @@
 
 ### Task W1: 跨机器时钟同步（纯 Go）
 
-**Files:** `internal/session/clock.go`、`internal/session/clock_test.go`；`internal/stats`（控制端用 offset 换算 Capture）；`internal/app/viewer.go` 接线（最小改动）。
+**Files:** `internal/core/session/clock.go`、`internal/core/session/clock_test.go`；`internal/core/stats`（控制端用 offset 换算 Capture）；`internal/ui/app/viewer.go` 接线（最小改动）。
 
 **Interfaces:** `type ClockSync struct{...}`；`func (p *Peer) ClockOffset() (offset, rtt time.Duration, ok bool)`（控制端，ok=false 表示样本不足）；被控端自动应答 ping。stats 新增字段 `clock_offset_ms`、`clock_rtt_ms`、`clock_synced`。
 
 - [ ] 测试先行：估计器在人为偏移（+3 s、−250 ms）和不对称延迟下误差 ≤ rtt/2；取最小 rtt 样本；Peer 往返测试在 127.0.0.1 上 offset≈0、ok 在 3 次 ping 内为 true。
-- [ ] 实现 → `go test -race ./internal/session/ ./internal/stats/` → 提交。
+- [ ] 实现 → `go test -race ./internal/core/session/ ./internal/core/stats/` → 提交。
 
 ### Task W2: Windows 采集与编码（cgo，Windows）
 
-**Files:** `internal/capture/capture_windows.go` + `capture_windows.cpp/.h`；`internal/codec/encode_windows.go` + `encode_windows.cpp/.h`；共享 D3D11 设备 `internal/winmedia/`（设备、视频处理器、日志）；`internal/codec/decode_windows.go` 本步可仍为 unsupported。
+**Files:** `internal/core/capture/capture_windows.go` + `capture_windows.cpp/.h`；`internal/core/codec/encode_windows.go` + `encode_windows.cpp/.h`；共享 D3D11 设备 `internal/core/winmedia/`（设备、视频处理器、日志）；`internal/core/codec/decode_windows.go` 本步可仍为 unsupported。
 
 **Interfaces:** 与 darwin 相同的 `capture.Start/Frame/Session`、`codec.NewEncoder/Encoder`；Windows 上 `Frame.Pixels` 是 NV12 `ID3D11Texture2D*`（同一 D3D11 设备，回调期间有效）。编码器 `Info()` 报告硬件/软件与 MFT 名称。
 
@@ -53,13 +53,13 @@
 
 ### Task W3: Windows 注入（cgo 或纯 syscall）
 
-**Files:** `internal/inject/inject_windows.go`（可用 `golang.org/x/sys/windows` 或 syscall 直接调 `SendInput`，不需要 cgo 更好）；HID → 扫描码表 `internal/input/keymap_windows_table.go`（无构建标签）+ 测试（与 Tango 表互为反函数，表数据复制进测试）。
+**Files:** `internal/core/inject/inject_windows.go`（可用 `golang.org/x/sys/windows` 或 syscall 直接调 `SendInput`，不需要 cgo 更好）；HID → 扫描码表 `internal/core/input/keymap_windows_table.go`（无构建标签）+ 测试（与 Tango 表互为反函数，表数据复制进测试）。
 
 - [ ] 测试先行（表、坐标换算到 65535 绝对坐标、滚轮换算）→ 实现 → 交叉编译 vet → 提交。
 
 ### Task W4: Windows 主机接线、自检与打包
 
-**Files:** `internal/app/host.go` 的平台相关部分拆到 `host_darwin.go`/`host_windows.go`（权限检查、排除自身窗口仅 darwin）；`internal/app/sysinfo_windows.go`（系统、显卡、显示器信息）；`selftest.go`（`-selftest` 标志）；`scripts/build-windows.sh`；README 模板。
+**Files:** `internal/ui/app/host.go` 的平台相关部分拆到 `host_darwin.go`/`host_windows.go`（权限检查、排除自身窗口仅 darwin）；`internal/ui/app/sysinfo_windows.go`（系统、显卡、显示器信息）；`selftest.go`（`-selftest` 标志）；`scripts/build-windows.sh`；README 模板。
 
 - [ ] Windows 上 `-host` 显示主窗口（Tango 自绘在 Windows 可用），打印 `kkdesk host listening on … password …`；控制端仍是 Mac。
 - [ ] `scripts/build-windows.sh` 产出 exe + README.txt 到 outputs/kkdesk-spike/win/<日期-序号>/；用 `x86_64-w64-mingw32-objdump -p kkdesk.exe | grep 'DLL Name'` 确认只依赖系统 DLL。

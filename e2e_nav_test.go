@@ -25,7 +25,7 @@ import (
 	"github.com/tangoui/tango/sys/autostart"
 	"github.com/tangoui/tango/ui/a11y"
 
-	"github.com/tangoui/godesk/internal/config"
+	"github.com/tangoui/godesk/internal/core/config"
 )
 
 func TestE2ENav(t *testing.T) {

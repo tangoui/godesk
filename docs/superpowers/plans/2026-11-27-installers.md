@@ -20,10 +20,10 @@
 
 ## Task 1 — Desktop update targets
 
-Files include `main.go`, `installed_relaunch_windows.go`, `installed_relaunch_other.go`, and `internal/update`.
+Files include `main.go`, `installed_relaunch_windows.go`, `installed_relaunch_other.go`, and `internal/core/update`.
 
 - [ ] Add failing tests for protected Windows images with and without a registered per-user copy, regular Windows exe updates, Linux AppImage/deb versus directory updates, and an existing platform control case.
-- [ ] Run `go test -count=1 ./internal/update` and verify the missing behavior.
+- [ ] Run `go test -count=1 ./internal/core/update` and verify the missing behavior.
 - [ ] Configure Tango's `Updater.Target` when the protected Windows process can locate the current user's installer registration. Let a normally started stale Program Files copy hand off to the registered user executable. Keep the existing matching-image test and handoff loop guard for switching to Program Files.
 - [ ] Disable the in-app updater from AppImage and the Debian system executable while the Linux manifest delivers a directory archive.
 - [ ] Run the focused tests and Windows vet/link. Commit as `fix(update): keep desktop installer updates out of managed paths`.

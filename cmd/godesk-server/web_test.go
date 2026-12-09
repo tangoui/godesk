@@ -24,8 +24,8 @@ import (
 	"github.com/coder/websocket/wsjson"
 	"github.com/pion/webrtc/v4"
 
-	"github.com/tangoui/godesk/internal/pairing"
-	"github.com/tangoui/godesk/internal/rendezvous"
+	"github.com/tangoui/godesk/internal/core/pairing"
+	"github.com/tangoui/godesk/internal/core/rendezvous"
 )
 
 func TestWebCertificateModes(t *testing.T) {

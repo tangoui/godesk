@@ -4,10 +4,10 @@
 
 ```sh
 go test ./...
-go test -race ./internal/session ./internal/app ./internal/clipsync
+go test -race ./internal/core/session ./internal/ui/app ./internal/core/clipsync
 ```
 
-`internal/session` 和 `internal/app` 的测试会在本机 loopback 上建立真实的 WebRTC 连接。
+`internal/core/session` 和 `internal/ui/app` 的测试会在本机 loopback 上建立真实的 WebRTC 连接。
 
 ## 推送前检查
 
@@ -21,7 +21,7 @@ GOOS=windows GOARCH=amd64 CGO_ENABLED=1 \
 改了跨网服务时，再检查 Linux 版：
 
 ```sh
-GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go vet ./cmd/... ./internal/rendezvous/...
+GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go vet ./cmd/... ./internal/core/rendezvous/...
 ```
 
 ## 桌面端到端测试

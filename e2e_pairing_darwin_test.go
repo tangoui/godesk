@@ -15,8 +15,8 @@ import (
 	"github.com/tangoui/tango/automation"
 	"github.com/tangoui/tango/ui/a11y"
 
-	"github.com/tangoui/godesk/internal/pairing"
-	"github.com/tangoui/godesk/internal/session"
+	"github.com/tangoui/godesk/internal/core/pairing"
+	"github.com/tangoui/godesk/internal/core/session"
 )
 
 func TestE2EPairingDialogs(t *testing.T) {

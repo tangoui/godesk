@@ -14,7 +14,7 @@ import (
 
 	"golang.org/x/net/idna"
 
-	"github.com/tangoui/godesk/internal/rendezvous"
+	"github.com/tangoui/godesk/internal/core/rendezvous"
 )
 
 const defaultListen = "127.0.0.1:8080"

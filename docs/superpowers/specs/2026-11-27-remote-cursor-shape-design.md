@@ -31,7 +31,7 @@ meta 通道新增"光标形状"消息（被控端 → 控制端，1 字节形状
 
 ### 控制端显示
 
-- 鼠标在远程画面（`internal/ui/session_window.go` 的 NativeView）上时显示对方形状；离开画面区域恢复正常界面光标。
+- 鼠标在远程画面（`internal/ui/appui/session_window.go` 的 NativeView）上时显示对方形状；离开画面区域恢复正常界面光标。
 - **Tango 依赖**：kkdesk 当前锁定的 Tango 版本中，`ui.NativeViewW` 已继承 `Box.Cursor(input.Cursor) *Box`。`uihost.NativeHostW` 嵌入 `NativeViewW`，可直接调用该方法，沿用三个桌面平台已有的光标机制。
 
 ## Tango 版本

@@ -80,7 +80,7 @@ it("encodes input and covers the HID usages in Go's macOS table", () => {
 		4, 0, 0, 0, 192, 0, 0, 128, 64, 0,
 	]);
 	const table = readFileSync(
-		new URL("../../../internal/input/keymap_darwin_table.go", import.meta.url),
+		new URL("../../../internal/core/input/keymap_darwin_table.go", import.meta.url),
 		"utf8",
 	);
 	const goUsages = [...table.matchAll(/(0x[0-9a-f]+): 0x/gi)].map((match) =>

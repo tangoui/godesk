@@ -1,6 +1,6 @@
 # 发版
 
-GoDesk 的发布和自动更新用的是 Tango 的 `service/updater`：每个 GitHub Release 带一份签名清单 `latest.json`，客户端从 `https://github.com/tangoui/godesk/releases/latest/download/latest.json` 获取最新版本（`internal/update`）。
+GoDesk 的发布和自动更新用的是 Tango 的 `service/updater`：每个 GitHub Release 带一份签名清单 `latest.json`，客户端从 `https://github.com/tangoui/godesk/releases/latest/download/latest.json` 获取最新版本（`internal/core/update`）。
 
 ## 发布一个版本
 
@@ -34,7 +34,7 @@ GoDesk 的发布和自动更新用的是 Tango 的 `service/updater`：每个 Gi
 
 ## 密钥
 
-仓库只需要一个 Actions 密钥 `TANGO_UPDATE_KEY`：更新签名私钥（`tan keygen` 生成），公钥写在 `internal/update/update.go`。
+仓库只需要一个 Actions 密钥 `TANGO_UPDATE_KEY`：更新签名私钥（`tan keygen` 生成），公钥写在 `internal/core/update/update.go`。
 
 ::: danger 更新私钥丢了或泄露了
 私钥丢失后，已安装的客户端再也收不到更新；泄露后别人可以给你的用户推送伪造的更新。私钥要离线备份，不要放进仓库。需要换钥匙时，先发一个同时信任新旧公钥（`Updater.PublicKeys`）的版本，再改用新钥匙签名。

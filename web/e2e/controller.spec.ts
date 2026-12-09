@@ -75,7 +75,7 @@ async function read(name: string) {
 test.beforeAll(async ({ request }, info) => {
 	if (!fixturePath || !serverPath)
 		throw new Error(
-			"Build godesk-server and go test -c ./internal/app, then set GODESK_WEB_SERVER and GODESK_WEB_FIXTURE.",
+			"Build godesk-server and go test -c ./internal/ui/app, then set GODESK_WEB_SERVER and GODESK_WEB_FIXTURE.",
 		);
 	dir = await mkdtemp(join(tmpdir(), "godesk-web-e2e-"));
 	folder = await mkdtemp(join(homedir(), "godesk-web-transfer-"));
